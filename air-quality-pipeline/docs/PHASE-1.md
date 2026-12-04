@@ -26,7 +26,7 @@
 | `docs/ARCHITECTURE.md`, `docs/PHASE-1.md` | Tham chiếu sơ đồ cho bản vẽ của nhóm, minh chứng và đối chiếu sai khác. |
 | `README.md`, `air-quality-pipeline/README.md`, Master Plan | Liên kết kết quả Phase 1, hướng dẫn chạy lại và đồng bộ tên tệp dashboard với hợp đồng v2.2. |
 
-Giữ nguyên mã Lambda, frontend, Athena SQL và SAM. Giới hạn ứng dụng vẫn là tối đa 92 ngày cho mỗi lần gọi backfill, còn script vận hành chia khoảng theo 30 ngày. Đồng hồ phân vùng và dữ liệu hiển thị tiếp tục dùng giờ Việt Nam dù hạ tầng dự kiến tại Sydney.
+Đợt bàn giao qua PR #1 chỉ cập nhật kiểm thử và tài liệu. Các sửa lỗi của đợt rà soát cuối nằm ở [mục H](#h-rà-soát-cuối-phase-1). Giới hạn ứng dụng là tối đa 92 ngày cho mỗi lần gọi backfill, còn script vận hành chia khoảng theo 30 ngày. Đồng hồ phân vùng và dữ liệu hiển thị dùng giờ Việt Nam với hạ tầng dự kiến tại Sydney.
 
 ### Sai khác đã ghi nhận
 
@@ -36,8 +36,8 @@ Giữ nguyên mã Lambda, frontend, Athena SQL và SAM. Giới hạn ứng dụn
 | Mô tả `past_days` tối đa 92 | Tài liệu nhà cung cấp ghi 0–92. Curl với 93 ở Hà Nội vẫn trả dữ liệu đủ ở lần kiểm tra này. Đây là quan sát ngoài phạm vi công bố. Ứng dụng tiếp tục tôn trọng giới hạn của Master Plan. [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) |
 | Mục 5 và roadmap có mô tả 7 alarms, heartbeat 1 period, `RecordsWritten` và các tên `.py` | SAM hiện có 8 alarms, heartbeat 2/2 period một giờ, các EMF `USAQI`, `CitiesFailed`, `DataAgeMinutes`, cùng runtime và tests Node.js. Giữ các hành vi hiện tại và ghi nhận để nhóm đối chiếu khi nghiệm thu phase liên quan. |
 | Mục 2.3 nói lỗi ghi S3 làm invocation thất bại | Lỗi ghi raw của một thành phố hiện được cô lập vào `CitiesFailed` và các thành phố khác tiếp tục. Lỗi ghi dashboard hoặc thất bại cả năm thành phố làm invocation thất bại. Nghiệm thu lỗi S3 thực tế thuộc phase triển khai. |
-| Một bản ghi thô cho mỗi giờ và cửa sổ 7 ngày | Tính đầy đủ khi ghi dựa trên số hàng, còn Q7 kiểm tra giờ trùng. Dashboard lưu tối đa 168 bản ghi mới nhất. Nếu nguồn thiếu giờ, phạm vi thời gian được phủ có thể dài hơn bảy ngày. |
-| Mục 9 ghi Codex review read-only | Yêu cầu triển khai Phase 1 mới nhất của chủ dự án cho phép cập nhật tests và tài liệu của repo. |
+| Một bản ghi thô cho mỗi giờ và cửa sổ 7 ngày | Writer kiểm tra giờ hợp lệ và duy nhất trước khi đếm dữ liệu. Dashboard v1 lưu tối đa 168 bản ghi mới nhất. Nếu nguồn thiếu giờ, phạm vi thời gian được phủ có thể dài hơn bảy ngày. |
+| Mục 9 ghi Codex review read-only | Yêu cầu rà soát cuối Phase 1 cho phép sửa lỗi trong phạm vi, cập nhật kiểm thử và tài liệu. |
 
 ## D. Testing
 
@@ -49,7 +49,7 @@ node tests/live-open-meteo.mjs
 sam validate --lint --profile fcaj-workshop --region ap-southeast-2
 ```
 
-`npm.cmd test` đạt **34/34** với Node.js 22.16.0. SAM lint **PASS** với cấu hình profile tại máy chỉ có Region, không có credentials. Lệnh curl chạy lúc **11:31:39 ngày 04/12/2026** theo giờ Việt Nam với các kết quả sau.
+Đợt bàn giao PR #1 có **34/34** test PASS. Đợt rà soát cuối có **38/38** test PASS với Node.js 22.16.0, cùng `sam validate --lint` và `sam build` offline PASS. Lệnh curl chạy lúc **11:31:39 ngày 04/12/2026** theo giờ Việt Nam với các kết quả sau.
 
 | Phép thử curl | HTTP | Phản hồi |
 |---|---:|---|
@@ -72,8 +72,38 @@ Tất cả phản hồi HTTP 200 có `timezone=Asia/Ho_Chi_Minh`, `utc_offset_se
 
 ## F. Acceptance
 
-**PARTIAL.** Đúng repo và đúng phạm vi P1 theo §10. Kiểm chứng API, khóa contract, dự toán và kiểm thử hồi quy đều đạt. Thay đổi triển khai chỉ nằm ở tests và tài liệu, còn checkpoint Phase 0 bảo toàn cấu hình và kết quả đã xác minh. Bản draw.io chính thức vẫn **UNVERIFIED**. Trưởng nhóm cần bổ sung bản tự vẽ và duyệt gate để đóng Phase 1.
+**PARTIAL.** Kiểm chứng API, contract v1, dự toán và kiểm thử hồi quy đạt. Bản draw.io chính thức vẫn **UNVERIFIED**. Để đóng Phase 1, nhóm cần bổ sung bản tự vẽ, xác minh sơ đồ với SAM, rồi chủ dự án xác nhận nghiệm thu. [Ma trận rà soát cuối](#h-rà-soát-cuối-phase-1)
 
 ## G. Next Phase
 
 Theo §10, **P2 — Ingest** gồm Lambda, data bucket, Scheduler và unit tests. Nghiệm thu yêu cầu dữ liệu thật theo giờ của năm thành phố xuất hiện trong các phân vùng S3. Hãy duyệt Phase 1 trước khi bắt đầu P2. Lần triển khai AWS, các thao tác có chi phí và các thay đổi tài khoản cần phê duyệt riêng.
+
+## H. Rà soát cuối Phase 1
+
+Ngày 04/12/2026, [PR #1](https://github.com/thiujt/AWS-Project/pull/1) đã merge qua `e3f808a` và nhánh `phase-1/design-validation` đã xóa từ remote. Nhánh `phase-1/final-review` lấy từ `main` tại [`d0edcdd`](https://github.com/thiujt/AWS-Project/commit/d0edcdddaa8d528b682759d59e13fa35e91f4635), giữ toàn bộ lịch sử của nhóm. Ba tệp bằng chứng Phase 0 gốc được giữ trong bản làm việc ban đầu.
+
+| Đóng góp sau `ee48137` | Kết quả đối chiếu |
+|---|---|
+| HoangBuuGCS220552 · `e3f808a` | Hoàn tất merge bàn giao Phase 0 và Phase 1 qua PR #1. |
+| thiujt · `a14b7f7` | Giao diện dashboard mới và font tự host. Fixture và web tiếp tục dùng `data/dashboard.json` v1. Máy chủ preview tại máy cần bổ sung kiểu MIME cho font và xử lý lỗi tải dashboard. |
+| thiujt · `e77d0b9` | Bản nháp Workshop VI/EN và một ảnh dashboard tại máy. Nhóm ghi nhận build Hugo 0.134.3. Ảnh các bước trên AWS thật và sơ đồ còn thiếu, thuộc hạng mục báo cáo. |
+| thiujt · `851bd34`, `23cb806`, `d0edcdd` | Đồng bộ tiến độ, ghi nhận kiểm tra sẵn sàng trên máy thiujt và bàn giao triển khai theo lượt. Quyết định xếp sơ đồ vào giai đoạn báo cáo vẫn để ngỏ tiêu chí sơ đồ của Phase 1. |
+
+| Tiêu chí | Trạng thái | Bằng chứng |
+|---|---|---|
+| §2.1–2.2 · Dịch vụ, luồng dữ liệu, quyền và ranh giới Sydney | **PASS** khi đối chiếu tĩnh | Scheduler → Lambda → Open-Meteo/S3, Glue/Athena, CloudWatch/SNS, CloudFront/OAC và policy khớp [tài liệu tham chiếu](ARCHITECTURE.md) và [SAM](../template.yaml). |
+| §2.2, §10, §14 · Sơ đồ chính thức và tệp XML | **UNVERIFIED** | `docs/architecture.drawio` và `docs/architecture.xml` vắng mặt trên GitHub ở mốc rà soát. Chưa thể mở trong diagrams.net hoặc đối chiếu bản vẽ chính thức. [DRAWIO-01 / DRAWIO-02](TASK-BOARD.md) |
+| §2.3–2.4, §10, §17 · Open-Meteo hourly và lịch sử | **PASS** | Dùng bằng chứng curl ở mục D cho cả năm thành phố. Timeout, HTTP 429/5xx, retry, lỗi một phần và mốc backfill 92 ngày có kiểm thử tại máy. Không gửi thêm request live trong đợt rà soát cuối. [Client tests](../tests/client.test.mjs) |
+| §3, §10 · JSON Lines, phân vùng, Athena, dashboard v1 | **PASS** cho đối chiếu định dạng | Lambda, Glue, SQL và web fixture dùng các trường của contract v1. Tệp `data/dashboard.json` và hành vi lỗi/khôi phục của preview có kiểm thử. [Contract](DATA-CONTRACT.md) · [Contract tests](../tests/contract.test.mjs) |
+| §7, §10 · Dự toán Sydney | **PASS** | Dự toán Phase 0 có 17 dòng `VALID` và làm tròn **$6,21/tháng**. SAM và giả định tính phí không đổi trong đợt này. [COST](COST.md) · [Dữ liệu Calculator](phase-0-calculator.json) |
+| §6, §11 · Bảo mật và kiểm thử | **PASS** trong phạm vi tại máy | 38/38 Node tests, SAM lint và build offline, 147 liên kết Markdown nội bộ hợp lệ. Rà soát 66 phiên bản tệp văn bản theo mẫu credentials, ID tài khoản và email. Các địa chỉ khớp mẫu thuộc miền ví dụ. [Phase 0](PHASE-0.md) giữ bằng chứng STS/IAM và MFA đăng ký trước đó. |
+| §10–11 · Chạy trên AWS | **UNVERIFIED** | Hoạt động thực của Scheduler, S3, Athena, CloudWatch/SNS và CloudFront chờ kiểm thử trên AWS sau phê duyệt. |
+
+| Mức độ | Sửa lỗi và kiểm thử hồi quy |
+|---|---|
+| P1 | `transform.mjs` từ chối ngày không hợp lệ, mốc lệch giờ và bản ghi trùng giờ qua ngưỡng lọc. Hai test bao phủ trường hợp thời gian lỗi và trùng. |
+| P1 | Backfill kiểm tra đủ 24 giờ mỗi ngày trước khi ghi bất kỳ partition nào của thành phố đó. Test xác minh partition đã có được giữ, thành phố khác vẫn chạy và giá trị null riêng lẻ hợp lệ. |
+| P2 | Preview trả `font/woff2` và phản hồi lỗi khi fixture thiếu, sau đó phục hồi khi có lại tệp. Một test HTTP tại máy bao phủ cả hai hành vi. |
+| P2 | Hướng dẫn đăng nhập Windows dùng lệnh AWS CLI và kiểm tra profile thay cho việc đọc token trong cache. |
+
+Giới hạn còn lại gồm cửa sổ dashboard v1 tính theo tối đa 168 bản ghi, hạn mức Open-Meteo thực tế và các phép thử AWS. Workshop còn 26 ảnh chờ tạo theo danh sách, gồm ảnh sơ đồ. Dự toán, cấu hình AWS và các biện pháp bảo vệ chi phí tiếp tục theo báo cáo Phase 0. Kết luận đợt rà soát là **PARTIAL** theo mục F.

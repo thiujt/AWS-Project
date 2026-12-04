@@ -10,8 +10,8 @@
 | Kế hoạch | [Master Plan v2.2](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) |
 | Môi trường | AWS project **Try Catch Finally**, Sydney `ap-southeast-2`, profile `fcaj-workshop`. Kiểm thử mã nguồn tại máy dùng Node.js 22. |
 | Cập nhật | 04/12/2026, giờ Việt Nam |
-| Nhánh làm việc | `main` (nhánh `phase-1/design-validation` đã merge qua PR #1 và đã xoá). Việc mới làm trên nhánh riêng tạo từ `main`. |
-| Mốc mới nhất đã đồng bộ | `main` mới nhất: đã kiểm tra sẵn sàng deploy trên máy của thiujt (xem mục F) |
+| Nhánh rà soát | `phase-1/final-review` từ `main` tại `d0edcdd`. Nhánh `phase-1/design-validation` đã merge qua PR #1 và đã xóa khỏi remote. |
+| Mốc mới nhất đã đồng bộ | `d0edcdd` gồm kết quả bàn giao, cải tiến dashboard, Workshop và kế hoạch luân phiên của nhóm. [Rà soát cuối Phase 1](docs/PHASE-1.md#h-rà-soát-cuối-phase-1) |
 | Cách làm việc | **Luân phiên**: ai giữ lượt thì làm và deploy trên máy của mình; mỗi lúc chỉ **một người** thao tác với stack chung `aqi-pipeline`. **Làm xong phần kỹ thuật trước**, sau đó mới làm draw.io và các báo cáo theo yêu cầu FCAJ. |
 | **Lượt hiện tại** | **HoangBuuGCS220552**: deploy và kiểm tra trên AWS (Phase 2–5). Xem [mục G.0](#g0-lượt-làm-việc-hiện-tại-041226) |
 
@@ -20,8 +20,8 @@
 | Phase theo Master Plan | Trạng thái | Milestone |
 |---|---|---|
 | Phase 0 — Chuẩn bị | **PASS** | Đã nghiệm thu môi trường, quyền theo phạm vi mô phỏng, bảo vệ chi phí và dự toán. [Báo cáo Phase 0](docs/PHASE-0.md) |
-| Phase 1 — Thiết kế | **PARTIAL, đã cho phép sang Phase 2** | Đã kiểm chứng API, khóa hợp đồng dữ liệu v1 và đối chiếu Calculator. 04/12 chủ dự án (thiujt) cho phép bắt đầu Phase 2; sơ đồ draw.io chuyển sang giai đoạn báo cáo. [Báo cáo Phase 1](docs/PHASE-1.md) |
-| Phase 2–5 — Ingest, lưu trữ, phân tích, giám sát | **Sẵn sàng, chờ người giữ lượt deploy** | Máy của thiujt đã kiểm tra đăng nhập, `sam validate --lint` và `sam build`; chưa có stack trên AWS. |
+| Phase 1 — Thiết kế | **PARTIAL** | API, hợp đồng v1 và dự toán đã đối chiếu. Còn thiếu sơ đồ draw.io/XML chính thức và xác nhận nghiệm thu. [Báo cáo Phase 1](docs/PHASE-1.md) |
+| Phase 2–5 — Ingest, lưu trữ, phân tích, giám sát | **Chờ triển khai** | Máy của thiujt đã kiểm tra đăng nhập, `sam validate --lint` và `sam build`. Việc triển khai theo lượt được ghi tại mục F. |
 | Phase 6–8 — Vận hành, báo cáo, demo | **Chưa bắt đầu** | Làm sau khi deploy và kiểm tra xong. |
 
 Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Kết quả AWS từ Phase 0 là xác minh tài khoản và chi phí. Application stack `aqi-pipeline` **chưa triển khai**.
@@ -35,7 +35,7 @@ Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Kết quả
 
 ## D. Phase 1 — Design Validation
 
-**PARTIAL.** Đã kiểm chứng Open-Meteo cho cả năm thành phố, xác nhận schema JSON Lines và dashboard v1, và chạy thử backfill 90 ngày trong bộ nhớ. `npm test` đạt **34/34**. SAM lint offline đạt. Tài liệu kiến trúc tham chiếu và dự toán Sydney đã được đối chiếu. [Hợp đồng dữ liệu](docs/DATA-CONTRACT.md) · [Kiến trúc](docs/ARCHITECTURE.md) · [Kiểm thử](docs/PHASE-1.md#d-testing)
+**PARTIAL.** Đã kiểm chứng Open-Meteo cho cả năm thành phố và chạy thử backfill 90 ngày trong bộ nhớ. Rà soát cuối bổ sung kiểm tra giờ hợp lệ, chặn ghi backfill thiếu ngày và sửa preview dashboard. `npm.cmd test` đạt **38/38**, SAM lint và build offline đạt. Kiến trúc tham chiếu và dự toán Sydney đã đối chiếu. [Hợp đồng dữ liệu](docs/DATA-CONTRACT.md) · [Kiến trúc](docs/ARCHITECTURE.md) · [Ma trận nghiệm thu](docs/PHASE-1.md#h-rà-soát-cuối-phase-1)
 
 Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Architecture Icons, tệp `.xml` xuất từ draw.io, kết quả xác minh sơ đồ và phê duyệt Phase 1.
 
@@ -52,7 +52,7 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 | Web dashboard | Có (giao diện mới 04/12) | Fixture dashboard v1 qua test contract. Kiểm tra trình duyệt Edge 320–1920 px: không tràn ngang, không lỗi CSP/JS; chọn thành phố, so sánh, VI/EN, lỗi + thử lại, dữ liệu cũ, thành phố không có dữ liệu đều đạt. | Chưa | URL công khai và dữ liệu làm mới qua CDN chưa xác minh. Font tự host trong `web/assets/fonts/` (OFL). [Web](web/) |
 | Báo cáo Workshop (mục 5) | Bản nháp VI/EN | Build OK với Hugo 0.134.3 và template FCAJ; 16/16 liên kết nội bộ đúng | Không áp dụng | Thiếu 26/27 ảnh chụp từ AWS thật và sơ đồ nhóm tự vẽ. [Workshop](../workshop/) |
 | CloudFront | Có trong SAM | SAM lint offline | Chưa | OAC, cache, HTTPS và response headers chờ kiểm thử AWS. [SAM template](template.yaml) |
-| SAM infrastructure | Có | Lint offline PASS ở Phase 1, build PASS theo Phase 0 | Chưa | Stack ứng dụng chờ phê duyệt riêng. [Hạ tầng](template.yaml) |
+| SAM infrastructure | Có | Lint và build offline PASS ở đợt rà soát cuối Phase 1 | Chưa | Stack ứng dụng chờ triển khai. [Hạ tầng](template.yaml) |
 
 ## F. What's Next — Việc cần làm tiếp theo
 
@@ -120,24 +120,17 @@ Không commit `samconfig.toml`, key, `.pem`, `.env`.
 - Bản draw.io và `.xml` chính thức chưa có (làm ở giai đoạn báo cáo). Tài liệu kiến trúc hiện tại là tham chiếu để nhóm vẽ và đối chiếu.
 - Phiên kiểm thử tại máy chưa chứng minh Scheduler, S3, Athena, CloudWatch/SNS hoặc CloudFront hoạt động trên AWS. Các hạng mục đó chờ deploy được duyệt và bằng chứng chạy thực tế.
 - Open-Meteo trả HTTP 200 cho `past_days=93` trong một mẫu, trong khi tài liệu công bố 0–92. Giới hạn ứng dụng vẫn là 92 ngày mỗi lần backfill. [Chi tiết mẫu](docs/PHASE-1.md#d-testing)
-- Chủ dự án đã cho phép bắt đầu Phase 2 (04/12). Sơ đồ draw.io làm ở giai đoạn báo cáo, sau phần kỹ thuật.
+- Quyết định làm kỹ thuật trước ngày 04/12 được lưu ở mục F. Nghiệm thu Phase 1 vẫn chờ sơ đồ và xác nhận của chủ dự án. Đợt rà soát này chỉ thực hiện Phase 1.
 - `tests/live-open-meteo.mjs` gọi Internet nên thỉnh thoảng lỗi do mạng (2/3 lần chạy ngày 04/12 lỗi ở bước curl, lần thứ ba đạt toàn bộ). Chạy lại trước khi kết luận là lỗi code.
 - Các script mặc định `--profile fcaj-workshop`. Ai đặt tên profile khác phải truyền `--profile <tên>`.
 - Template FCAJ chỉ build được với **Hugo 0.134.3** (bản mới bỏ hàm `getJSON` mà template dùng).
-- Trên Windows, `aws login --profile fcaj-workshop` có lúc đăng nhập thành công (token nằm trong `~/.aws/login/cache/`) nhưng **không ghi profile** vào `~/.aws/config`, nên `aws configure list-profiles` rỗng và mọi lệnh báo `config profile (fcaj-workshop) could not be found`. Cách sửa: lấy session ARN của lần đăng nhập vừa rồi (lệnh dưới chỉ in ARN, không in key), rồi tạo `~/.aws/config`:
+- Trên Windows, nếu AWS CLI báo không tìm thấy `fcaj-workshop`, kiểm tra terminal đang chạy với cùng người dùng Windows đã đăng nhập và biến `AWS_CONFIG_FILE` trỏ tới cấu hình dự kiến (mặc định `~/.aws/config`). Liệt kê profile, đăng nhập profile cần dùng và xác minh project trong cùng terminal. Chỉ ghi nhận kết quả đã đối chiếu trong tài liệu chia sẻ. [Hướng dẫn đăng nhập AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html) · [Xử lý lỗi đăng nhập](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in-troubleshoot.html)
 
-  ```bash
-  node -e 'const fs=require("fs"),p=require("path"),d=p.join(require("os").homedir(),".aws","login","cache");const f=fs.readdirSync(d).map(n=>p.join(d,n)).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs)[0];console.log(JSON.parse(Buffer.from(JSON.parse(fs.readFileSync(f,"utf8")).idToken.split(".")[1],"base64url")).session_arn)'
+  ```powershell
+  aws configure list-profiles
+  aws login --profile fcaj-workshop --region ap-southeast-2
+  aws sts get-caller-identity --profile fcaj-workshop --region ap-southeast-2
   ```
-
-  ```ini
-  [profile fcaj-workshop]
-  login_session = <ARN in ra ở lệnh trên>
-  region = ap-southeast-2
-  output = json
-  ```
-
-  Sau đó `aws sts get-caller-identity --profile fcaj-workshop` phải trả về đúng project.
 
 ## I. Change Log
 

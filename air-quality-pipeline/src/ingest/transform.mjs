@@ -1,5 +1,5 @@
 import { HOURLY_VARS } from './client.mjs';
-import { localIsoToUtcIso } from './time.mjs';
+import { isValidDate, localIsoToUtcIso } from './time.mjs';
 
 export class ValidationError extends Error {
   constructor(message) {
@@ -8,7 +8,7 @@ export class ValidationError extends Error {
   }
 }
 
-const TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const TS_RE = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):00$/;
 
 /** Hours of "today" we allow the source to lag behind before a day file counts as complete. */
 export const LAG_HOURS = 2;
@@ -29,10 +29,15 @@ export function toRecords(api, city, { notAfterLocal, ingestedAt }) {
   }
 
   const records = [];
+  const seen = new Set();
   for (let i = 0; i < n; i++) {
     const ts = hourly.time[i];
-    if (typeof ts !== 'string' || !TS_RE.test(ts)) throw new ValidationError(`invalid time at index ${i}`);
+    if (typeof ts !== 'string' || !TS_RE.test(ts) || !isValidDate(ts.slice(0, 10))) {
+      throw new ValidationError(`invalid time at index ${i}`);
+    }
     if (notAfterLocal && ts > notAfterLocal) continue;
+    if (seen.has(ts)) throw new ValidationError(`duplicate time ${ts}`);
+    seen.add(ts);
 
     const values = {};
     let hasValue = false;

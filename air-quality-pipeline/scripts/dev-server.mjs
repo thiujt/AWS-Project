@@ -27,6 +27,7 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
 };
 
 async function buildLiveDashboard() {
@@ -68,8 +69,9 @@ const server = createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (path === '/data/dashboard.json') {
+      const body = await dashboardJson();
       res.writeHead(200, { ...headers, 'Content-Type': TYPES['.json'] });
-      return res.end(await dashboardJson());
+      return res.end(body);
     }
     const rel = path === '/' ? 'index.html' : path.slice(1);
     const file = normalize(join(WEB_DIR, rel));
@@ -86,5 +88,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(Number(values.port), () => {
-  console.log(`dashboard: http://localhost:${values.port}  (${values.live ? 'live API data' : 'fixture data'})`);
+  console.log(`dashboard: http://localhost:${server.address().port}  (${values.live ? 'live API data' : 'fixture data'})`);
 });

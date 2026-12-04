@@ -57,6 +57,20 @@ test('skips hours where every value is null but keeps partial nulls', () => {
   assert.equal(records.find((r) => r.local_hour === 3).ozone, null);
 });
 
+test('rejects impossible dates and off-hour timestamps before converting to UTC', () => {
+  for (const timestamp of ['2026-11-31T00:00', '2026-12-01T24:00', '2026-12-02T00:30']) {
+    const api = makeApi({ startDate: '2026-12-02', days: 1 });
+    api.hourly.time[0] = timestamp;
+    assert.throws(() => toRecords(api, city, opts), /invalid time at index 0/);
+  }
+});
+
+test('rejects repeated local hours before they can count toward completeness', () => {
+  const api = makeApi({ startDate: '2026-12-02', days: 1 });
+  api.hourly.time[1] = api.hourly.time[0];
+  assert.throws(() => toRecords(api, city, opts), /duplicate time 2026-12-02T00:00/);
+});
+
 test('day completeness: yesterday needs 24 hours, today allows 2 hours lag', () => {
   const now = { date: '2026-12-02', hour: 10 };
   assert.equal(expectedHours('2026-12-01', now), 24);

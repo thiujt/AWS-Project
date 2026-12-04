@@ -160,3 +160,32 @@ test('backfill reports failure when a city cannot be fetched', async () => {
   await assert.rejects(run({ mode: 'backfill', start_date: '2026-11-01', end_date: '2026-11-02' }, deps), /hcm/);
   assert.ok(storage.objects.has(rawKeyOf('hanoi', '2026-11-02')));
 });
+
+test('backfill leaves existing partitions intact if any requested day is missing or incomplete', async () => {
+  const fetchImpl = fakeFetch((city) => {
+    const api = makeApi({ startDate: '2026-11-01', days: city.id === 'hcm' ? 2 : 3 });
+    api.hourly.ozone[24] = null;
+    if (city.id === 'hcm') {
+      for (const field of Object.keys(api.hourly)) {
+        if (field !== 'time') api.hourly[field][24] = null;
+      }
+    }
+    return api;
+  });
+  const { deps, storage, logs } = makeDeps({ now: NOW, fetchImpl });
+  const key = rawKeyOf('hcm', '2026-11-02');
+  const previous = { body: 'existing complete partition' };
+  storage.objects.set(key, previous);
+
+  await assert.rejects(
+    run({ mode: 'backfill', start_date: '2026-11-01', end_date: '2026-11-03', cities: ['hcm', 'hanoi'] }, deps),
+    /backfill failed for: hcm/,
+  );
+
+  assert.equal(storage.objects.get(key), previous);
+  assert.ok(!storage.objects.has(rawKeyOf('hcm', '2026-11-01')));
+  assert.match(JSON.stringify(logs.find((log) => log.event === 'backfill_city_failed')), /2026-11-02, 2026-11-03/);
+  const hanoi = lines(storage.objects.get(rawKeyOf('hanoi', '2026-11-02')));
+  assert.equal(hanoi.length, 24);
+  assert.equal(JSON.parse(hanoi[0]).ozone, null);
+});

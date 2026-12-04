@@ -11,7 +11,7 @@ Phase 1 baseline for the existing Lambda producer, Athena table and dashboard re
 | `city` | string | `hcm`, `hanoi`, `danang`, `cantho`, `haiphong` (also the partition key) |
 | `city_name` | string | English name |
 | `lat`, `lon` | number | |
-| `ts_local` | string | `YYYY-MM-DDTHH:MM`, Vietnam time (UTC+7) |
+| `ts_local` | string | `YYYY-MM-DDTHH:00`, Vietnam time (UTC+7) |
 | `ts_utc` | string | ISO 8601 UTC |
 | `local_hour` | int | 0–23 |
 | `pm2_5`, `pm10`, `carbon_monoxide`, `nitrogen_dioxide`, `sulphur_dioxide`, `ozone` | number \| null | µg/m³ |
@@ -19,7 +19,7 @@ Phase 1 baseline for the existing Lambda producer, Athena table and dashboard re
 | `source` | string | `open-meteo-cams` |
 | `ingested_at` | string | ISO 8601 UTC of the run |
 
-The Lambda drops times after the current Vietnam-local hour and rows with every measurement null. The hourly run writes yesterday when at least 24 rows are available, and today when at least `max(1, current local hour + 1 − 2)` rows are available. An invalid array shape or invalid retained measurement rejects that city's input. Completeness is based on the row count in the current writer. Q7 separately checks distinct timestamps.
+The Lambda drops times after the run's cutoff and rows with every measurement null. Invalid dates, off-hour timestamps and duplicate timestamps through the cutoff reject that city's input, as do invalid array shapes or invalid measurements in retained rows. The hourly run writes yesterday when all 24 distinct hours are available, and today when at least `max(1, current local hour + 1 − 2)` rows are available. Backfill validates that every requested day has all 24 hours before writing that city's partitions. Individual measurements may still be null. Athena Q7 checks distinct timestamps in stored rows.
 
 Athena uses `city` and `dt` as `string` partition keys. `dt` comes from the S3 prefix and is absent from the JSON row. Glue projects the five city IDs and daily partitions from the default `2025-01-01` through `NOW+1DAYS`. The table reads the remaining JSON fields using OpenX JsonSerDe. The Athena workgroup forces output to `athena-results/`, which expires after seven days.
 

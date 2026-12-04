@@ -15,10 +15,10 @@ Data pipeline serverless trên AWS: thu thập chất lượng không khí 5 th�
 
 Phase 0 đã xác minh profile `fcaj-workshop`, project **Try Catch Finally** tại `ap-southeast-2` (Sydney), quyền IAM qua mô phỏng, đăng ký MFA, Budget $10/tháng và email của hai cảnh báo $5/$10. Workload estimate Sydney đã lưu và đối chiếu với SAM, khoảng $6,21/tháng. Chủ dự án sẽ phê duyệt riêng việc triển khai. Xem [báo cáo Phase 0](air-quality-pipeline/docs/PHASE-0.md) và [dự toán Sydney](air-quality-pipeline/docs/COST.md).
 
-Phase 1 đã kiểm chứng Open-Meteo bằng curl cho năm thành phố và chốt contract dashboard v1. Chủ dự án đã cho phép bắt đầu Phase 2 (04/12); bản draw.io tự vẽ làm ở giai đoạn báo cáo. Xem [báo cáo Phase 1](air-quality-pipeline/docs/PHASE-1.md).
+Phase 1 đã kiểm chứng Open-Meteo bằng curl cho năm thành phố và chốt contract dashboard v1. Nghiệm thu Phase 1 chờ bản draw.io/XML do nhóm tự vẽ và xác nhận của chủ dự án. Quyết định triển khai theo lượt ngày 04/12 được ghi trong tài liệu tiến độ. [Báo cáo Phase 1](air-quality-pipeline/docs/PHASE-1.md) · [Tiến độ dự án](air-quality-pipeline/PROJECT-STATUS.md)
 
 **Đã xong và đã kiểm thử trên máy (chưa deploy lên AWS):**
-- Lambda Node.js 22 (`hourly` + `backfill`) — 34/34 tests PASS ở Phase 1, chạy thử với API Open-Meteo thật OK.
+- Lambda Node.js 22 (`hourly` + `backfill`) — bộ kiểm thử Phase 1 đạt 38/38, đã chạy thử với API Open-Meteo thật trong đợt bàn giao.
 - `template.yaml` (SAM): S3 ×2 private, CloudFront + OAC, IAM least privilege, EventBridge Scheduler, Glue + Athena workgroup, 8 CloudWatch alarms, SNS, CloudWatch dashboard — `sam validate --lint` và `sam build` OK.
 - 7 câu query Athena (`athena/queries/`).
 - Web dashboard (HTML/CSS/JS + Chart.js), **giao diện mới** (khối AQI nổi bật theo màu mức ô nhiễm, font Bricolage Grotesque + Be Vietnam Pro tự host) — đã kiểm tra trên trình duyệt 320–1920 px, không lỗi CSP/JS.

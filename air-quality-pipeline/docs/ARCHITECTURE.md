@@ -39,9 +39,9 @@ flowchart LR
 | Sơ đồ draw.io cần thể hiện | Chi tiết lấy từ repo |
 |---|---|
 | Ranh giới region và công khai | Lambda, Scheduler, S3, Glue, Athena, CloudWatch và SNS tại Sydney. CloudFront toàn cầu phục vụ trình duyệt qua HTTPS, chỉ gắn web bucket qua OAC. |
-| Ingest | Scheduler gọi Lambda lúc phút 05. Lambda lấy dữ liệu CAMS theo giờ Việt Nam. Backfill gọi thủ công từ CLI và chỉ ghi phân vùng thô của các ngày trong phạm vi yêu cầu. |
+| Ingest | Scheduler gọi Lambda lúc phút 05. Lambda lấy dữ liệu CAMS theo giờ Việt Nam. Backfill gọi thủ công từ CLI, kiểm tra đủ 24 giờ riêng biệt cho từng ngày trong phạm vi của mỗi thành phố rồi ghi các phân vùng thô tương ứng. |
 | Hai bucket private | Data bucket chứa JSON Lines theo `city`/`dt` và kết quả Athena hết hạn sau 7 ngày. Web bucket chứa HTML, assets và duy nhất `data/dashboard.json` cho dữ liệu công khai. |
 | Phân tích và giám sát | Athena dùng Glue partition projection và workgroup bắt buộc output location, cutoff 10 MiB. CloudWatch nhận EMF, có tám alarms và một dashboard. SNS chuyển trạng thái ALARM/OK tới email. |
 | Phân quyền | Role Scheduler chỉ invoke Lambda đích. Role Lambda ghi raw, đọc/ghi đúng khóa dashboard và ghi log. Cả hai bucket chặn public access và từ chối non-TLS. |
 
-Sơ đồ chính thức cho hồ sơ FCAJ cần được nhóm tự vẽ bằng draw.io với AWS Architecture Icons và xuất `.xml`. Bản này cung cấp tên dịch vụ, mũi tên và ranh giới để nhóm rà soát bản vẽ, theo [mục 2.2 và 14 của Master Plan](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md). Trạng thái sơ đồ nộp bài là **UNVERIFIED**.
+Sơ đồ chính thức cho hồ sơ FCAJ cần được nhóm tự vẽ bằng draw.io với AWS Architecture Icons và xuất `.xml`. Bản này cung cấp tên dịch vụ, mũi tên và ranh giới để nhóm rà soát bản vẽ, theo [mục 2.2 và 14 của Master Plan](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md). Trạng thái sơ đồ là **UNVERIFIED**. Ở mốc GitHub `d0edcdd`, chưa có `docs/architecture.drawio` hoặc `docs/architecture.xml` để kiểm tra mở và chỉnh sửa trên diagrams.net. [Báo cáo rà soát Phase 1](PHASE-1.md#h-rà-soát-cuối-phase-1)

@@ -213,6 +213,7 @@ async function runBackfill(event, deps) {
   }
   const { start, end, cities } = params;
   const ingestedAt = toIsoSeconds(now);
+  const dates = dateRange(start, end);
 
   const backfillCity = async (city) => {
     const api = await fetchAirQuality(
@@ -222,7 +223,10 @@ async function runBackfill(event, deps) {
     );
     const records = toRecords(api, city, { notAfterLocal: `${end}T23:00`, ingestedAt });
     const byDate = groupByDate(records);
-    const dates = dateRange(start, end).filter((d) => byDate.has(d));
+    const incomplete = dates.filter((date) => byDate.get(date)?.length !== 24);
+    if (incomplete.length) {
+      throw new ValidationError(`expected 24 hours for ${incomplete.join(', ')}`);
+    }
     await mapLimit(dates, WRITE_CONCURRENCY, (date) =>
       storage.put({
         bucket: config.dataBucket,
@@ -231,8 +235,7 @@ async function runBackfill(event, deps) {
         contentType: 'application/x-ndjson',
       }),
     );
-    const incomplete = dates.filter((d) => byDate.get(d).length < 24);
-    return { files: dates.length, missingDays: dateRange(start, end).length - dates.length, incomplete };
+    return { files: dates.length, missingDays: 0, incomplete };
   };
 
   const settled = await Promise.allSettled(cities.map(backfillCity));
