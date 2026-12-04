@@ -1,6 +1,6 @@
 # Phase 2 — Ingest và kiểm tra trước triển khai
 
-**PHASE 2 — READY FOR DEPLOYMENT REVIEW.** Mã ingestion, test tại máy và SAM offline đã đạt. Việc tạo change set, triển khai và nghiệm thu AWS thật chờ phê duyệt riêng cho commit Phase 2. [Checklist P2](PHASE-2-CHECKLIST.md)
+**PHASE 2 — READY FOR DEPLOYMENT REVIEW.** Mã ingestion, test tại máy và SAM offline đã đạt. Đã preflight AWS chỉ đọc. Việc tạo change set, triển khai và nghiệm thu AWS thật chờ phê duyệt riêng. [Rà soát cổng triển khai](PHASE-2-DEPLOYMENT-GATE.md) · [Checklist P2](PHASE-2-CHECKLIST.md)
 
 ## 1. Phase 1 và nền GitHub
 
@@ -50,6 +50,6 @@ SAM dùng CloudFormation transform. Khi nhận lượt được duyệt, kiểm 
 
 Dự toán giữ **$6,21/tháng** trước credits và thuế cho một stack Sydney. CloudWatch khoảng **$5,97**, CloudFront khoảng **$0,14** trong giả định đã lưu. Chạy đồng thời hai stack hoặc tăng log, request và lưu lượng có thể làm chi phí cao hơn. Giữ Budget **$10**, cảnh báo **>$5** và **>$10**, Spend Limit **$20**. Kết quả STS và mô phỏng quyền từ Phase 0 là bằng chứng lịch sử. [COST.md](COST.md) · [Phase 0](PHASE-0.md)
 
-**AWS runtime — UNVERIFIED.** Trong đợt này chưa dùng phiên AWS để xác minh danh tính, quyền thực tế hay stack đang có. Chưa nhận lượt, tạo artifact, change set hoặc triển khai. Trước lần deploy đầu, người giữ lượt cần kiểm tra STS đúng project, quyền hiệu lực, stack trùng, email cảnh báo, tham số và change set toàn stack. Cần chủ dự án phê duyệt riêng cho bước chuẩn bị change set và triển khai. [Cổng triển khai](PHASE-2-CHECKLIST.md#1-điều-kiện-trước-triển-khai)
+**AWS runtime — UNVERIFIED.** Preflight đọc đã xác nhận STS, project, Budget, credits và tình trạng stack theo tên. Kết quả mô phỏng quyền có giới hạn đối với SAM transform. Chưa nhận lượt, tải artifact, tạo change set hoặc triển khai. Gate A chỉ cho chuẩn bị và tạo change set. Gate B duyệt đúng change set trước khi thực thi. [Preflight và hai cổng triển khai](PHASE-2-DEPLOYMENT-GATE.md)
 
 Sau deploy, kiểm hai lượt Scheduler thật và dữ liệu cả năm thành phố, kể cả nội dung JSON Lines, `CitiesFailed` và tuổi dashboard. Nếu có lỗi, dùng CloudFormation Events, xác minh rollback về trạng thái ổn định và dừng ingest nếu cần. Chỉ cleanup sau khi được duyệt và bảo toàn dữ liệu cần giữ. [Nghiệm thu và rollback](PHASE-2-CHECKLIST.md#4-rollback-và-cleanup-khi-có-phê-duyệt)

@@ -21,11 +21,11 @@
 |---|---|---|
 | Phase 0 — Chuẩn bị | **PASS** | Đã nghiệm thu môi trường, quyền theo phạm vi mô phỏng, bảo vệ chi phí và dự toán. [Báo cáo Phase 0](docs/PHASE-0.md) |
 | Phase 1 — Thiết kế | **APPROVED** (chủ dự án duyệt 04/12) | API, hợp đồng v1, dự toán và bản draw.io/XML kỹ thuật đã kiểm chứng. Bản sơ đồ nộp FCAJ do nhóm tự chỉnh ở giai đoạn báo cáo. [Báo cáo Phase 1](docs/PHASE-1.md) |
-| Phase 2 — Ingest | **READY FOR DEPLOYMENT REVIEW** | 43/43 tests và SAM lint/build offline đạt. Đợt này chưa tạo change set hoặc deploy. [Báo cáo Phase 2](docs/PHASE-2.md) · [Checklist P2](docs/PHASE-2-CHECKLIST.md) |
+| Phase 2 — Ingest | **DEPLOYMENT PENDING** | 43/43 tests và SAM lint/build offline đạt. AWS preflight đọc đã thực hiện. Gate A và Gate B chờ phê duyệt riêng. [Rà soát cổng triển khai](docs/PHASE-2-DEPLOYMENT-GATE.md) · [Checklist P2](docs/PHASE-2-CHECKLIST.md) |
 | Phase 3–5 — Backfill, phân tích, giám sát | **Chờ kiểm thử AWS** | Theo dõi sau khi hoàn thành triển khai và nghiệm thu ingest. |
 | Phase 6–8 — Vận hành, báo cáo, demo | **Chưa bắt đầu** | Làm sau khi deploy và kiểm tra xong. |
 
-Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Kết quả AWS từ Phase 0 là xác minh tài khoản và chi phí. Trạng thái stack AWS và runtime chưa được xác minh lại trong đợt chuẩn bị P2.
+Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Preflight P2 xác nhận phiên AWS, project và Budget, đồng thời không tìm thấy stack ứng dụng hoặc staging ở Sydney. Nghiệm thu runtime chờ triển khai. [Kết quả preflight](docs/PHASE-2-DEPLOYMENT-GATE.md#2-aws-preflight-chỉ-đọc)
 
 ## C. Phase 0 — Infrastructure Preparation
 
