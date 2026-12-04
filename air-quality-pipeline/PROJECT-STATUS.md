@@ -10,18 +10,18 @@
 | Kế hoạch | [Master Plan v2.2](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) |
 | Môi trường | AWS project **Try Catch Finally**, Sydney `ap-southeast-2`, profile `fcaj-workshop`. Kiểm thử mã nguồn tại máy dùng Node.js 22. |
 | Cập nhật | 04/12/2026, giờ Việt Nam |
-| Nhánh rà soát | `phase-1/final-review` từ `main` tại `d0edcdd`. Nhánh `phase-1/design-validation` đã merge qua PR #1 và đã xóa khỏi remote. |
-| Mốc mới nhất đã đồng bộ | `d0edcdd` gồm kết quả bàn giao, cải tiến dashboard, Workshop và kế hoạch luân phiên của nhóm. [Rà soát cuối Phase 1](docs/PHASE-1.md#h-rà-soát-cuối-phase-1) |
+| Nhánh làm việc | `main`. PR #1 và PR #2 (`phase-1/final-review`) đã merge. Việc mới làm trên nhánh riêng tạo từ `main`. |
+| Mốc mới nhất đã đồng bộ | `dcd7fde` (PR #2: rà soát cuối Phase 1, sơ đồ kỹ thuật, checklist P2) và commit duyệt Phase 1 ngày 04/12. [Rà soát cuối Phase 1](docs/PHASE-1.md#h-rà-soát-cuối-phase-1) |
 | Cách làm việc | **Luân phiên**: ai giữ lượt thì làm và deploy trên máy của mình; mỗi lúc chỉ **một người** thao tác với stack chung `aqi-pipeline`. **Làm xong phần kỹ thuật trước**, sau đó mới làm draw.io và các báo cáo theo yêu cầu FCAJ. |
-| Lượt triển khai kế tiếp theo kế hoạch | **HoangBuuGCS220552**, chờ nghiệm thu Phase 1 và phê duyệt triển khai. [Mục G.0](#g0-lượt-làm-việc-hiện-tại-041226) |
+| **Lượt hiện tại** | **Còn trống — ai cũng được nhận.** Việc: deploy và nghiệm thu P2. Phase 1 đã duyệt, deploy đã được phép. Nhận lượt theo [mục G.0](#g0-lượt-làm-việc-hiện-tại-041226) **trước khi** chạy lệnh AWS. |
 
 ## B. Current Progress
 
 | Phase theo Master Plan | Trạng thái | Milestone |
 |---|---|---|
 | Phase 0 — Chuẩn bị | **PASS** | Đã nghiệm thu môi trường, quyền theo phạm vi mô phỏng, bảo vệ chi phí và dự toán. [Báo cáo Phase 0](docs/PHASE-0.md) |
-| Phase 1 — Thiết kế | **PARTIAL** | API, hợp đồng v1, dự toán và bản draw.io/XML kỹ thuật đã kiểm chứng. Chờ nhóm trực tiếp hoàn thiện bản sơ đồ nộp và chủ dự án xác nhận nghiệm thu. [Báo cáo Phase 1](docs/PHASE-1.md) |
-| Phase 2–5 — Ingest, lưu trữ, phân tích, giám sát | **Chờ phê duyệt** | Đã chuẩn bị công việc, quyền, chi phí, nghiệm thu và rollback cho P2. [Checklist P2](docs/PHASE-2-CHECKLIST.md) |
+| Phase 1 — Thiết kế | **PASS** (chủ dự án duyệt 04/12) | API, hợp đồng v1, dự toán và bản draw.io/XML kỹ thuật đã kiểm chứng. Bản sơ đồ nộp FCAJ do nhóm tự chỉnh ở giai đoạn báo cáo. [Báo cáo Phase 1](docs/PHASE-1.md) |
+| Phase 2–5 — Ingest, lưu trữ, phân tích, giám sát | **Được phép triển khai, chờ người giữ lượt** | Chủ dự án phê duyệt triển khai 04/12. Checklist gồm quyền, chi phí, nghiệm thu và rollback. [Checklist P2](docs/PHASE-2-CHECKLIST.md) |
 | Phase 6–8 — Vận hành, báo cáo, demo | **Chưa bắt đầu** | Làm sau khi deploy và kiểm tra xong. |
 
 Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Kết quả AWS từ Phase 0 là xác minh tài khoản và chi phí. Application stack `aqi-pipeline` **chưa triển khai**.
@@ -35,9 +35,9 @@ Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Kết quả
 
 ## D. Phase 1 — Design Validation
 
-**PARTIAL.** Đã kiểm chứng Open-Meteo cho cả năm thành phố và chạy thử backfill 90 ngày trong bộ nhớ. Rà soát cuối bổ sung kiểm tra giờ hợp lệ, chặn ghi backfill thiếu ngày và sửa preview dashboard. `npm.cmd test` đạt **38/38**, SAM lint và build offline đạt. Kiến trúc tham chiếu và dự toán Sydney đã đối chiếu. [Hợp đồng dữ liệu](docs/DATA-CONTRACT.md) · [Kiến trúc](docs/ARCHITECTURE.md) · [Ma trận nghiệm thu](docs/PHASE-1.md#h-rà-soát-cuối-phase-1)
+**PASS** (chủ dự án thiujt duyệt ngày 04/12/2026). Đã kiểm chứng Open-Meteo cho cả năm thành phố và chạy thử backfill 90 ngày trong bộ nhớ. Rà soát cuối bổ sung kiểm tra giờ hợp lệ, chặn ghi backfill thiếu ngày và sửa preview dashboard. `npm.cmd test` đạt **38/38**, SAM lint và build offline đạt. Kiến trúc tham chiếu và dự toán Sydney đã đối chiếu. [Hợp đồng dữ liệu](docs/DATA-CONTRACT.md) · [Kiến trúc](docs/ARCHITECTURE.md) · [Ma trận nghiệm thu](docs/PHASE-1.md#h-rà-soát-cuối-phase-1)
 
-Hai tệp sơ đồ đã mở và sửa thử thành công trong diagrams.net, có ảnh PNG để xem nhanh. PR #2 chưa có xác nhận của nhóm. Nhóm cần trực tiếp hoàn thiện và xác nhận ba tệp bản nộp ở một commit cụ thể. [Draw.io](docs/architecture.drawio) · [XML](docs/architecture.xml) · [PNG](docs/architecture.png) · [Kiểm tra xác nhận](docs/PHASE-1.md#j-kiểm-tra-xác-nhận-của-nhóm)
+Hai tệp sơ đồ đã mở và sửa thử thành công trong diagrams.net, có ảnh PNG để xem nhanh. PR #2 đã được review (38/38 test, dữ liệu Open-Meteo thật 90 ngày đủ 24/24 giờ cho cả năm thành phố) và merge. Chủ dự án duyệt Phase 1 với bản sơ đồ kỹ thuật này; bản nộp FCAJ do nhóm tự chỉnh lại ở giai đoạn báo cáo. [Draw.io](docs/architecture.drawio) · [XML](docs/architecture.xml) · [PNG](docs/architecture.png) · [Kiểm tra xác nhận](docs/PHASE-1.md#j-kiểm-tra-xác-nhận-của-nhóm)
 
 ## E. Technical Status
 
@@ -58,16 +58,16 @@ Hai tệp sơ đồ đã mở và sửa thử thành công trong diagrams.net, c
 
 `P0` đến `P3` trong bảng này là mức ưu tiên bàn giao. Tên phase và các cổng nghiệm thu vẫn theo Master Plan. Chi tiết theo dõi ở [TASK-BOARD](docs/TASK-BOARD.md).
 
-Chốt bản vẽ và nghiệm thu Phase 1 trước. Sau khi chủ dự án phê duyệt triển khai riêng, người giữ lượt thực hiện P2 trên máy của mình. [Checklist P2](docs/PHASE-2-CHECKLIST.md)
+Phase 1 đã duyệt và deploy đã được phép (04/12). **Làm xong phần kỹ thuật trước** (P0–P1), sau đó mới chỉnh sơ đồ nộp và làm báo cáo (P2–P3). Người giữ lượt thực hiện P2 trên máy của mình theo [Checklist P2](docs/PHASE-2-CHECKLIST.md).
 
 | Ưu tiên | Việc | Người phụ trách | Trạng thái | Nghiệm thu và bằng chứng | File liên quan | Phụ thuộc |
 |---|---|---|---|---|---|---|
 | — | Đăng nhập AWS và kiểm tra sẵn sàng deploy | thiujt | **DONE** | 04/12 13:49 trên máy thiujt: STS trả về project **Try Catch Finally**, Budget `fcaj-workshop-monthly` $10 còn, **chưa có CloudFormation stack nào** ở Sydney, `sam validate --lint` và `sam build` đạt. | [Workshop 5.2](../workshop/content/5-Workshop/5.2-Prerequisite/) | — |
-| — | Ghi nhận kế hoạch triển khai theo lượt trước đợt rà soát cuối | thiujt | **Đã ghi nhận** | Kế hoạch ngày 04/12 xếp bản vẽ vào giai đoạn báo cáo. Đợt rà soát hiện tại chờ nhóm chốt bản vẽ và chủ dự án duyệt triển khai riêng. | [PHASE-1](docs/PHASE-1.md) | — |
-| P0 | Deploy và nghiệm thu Ingest (Phase 2) | Người giữ lượt: **HoangBuuGCS220552** | **BLOCKED** | Change set được duyệt, stack ổn định, Scheduler ghi dữ liệu cả năm thành phố theo giờ vào S3. | [Checklist P2](docs/PHASE-2-CHECKLIST.md) · [SAM](template.yaml) | Phase 1 `APPROVED` và phê duyệt triển khai P2 |
+| — | Nghiệm thu Phase 1 và phê duyệt triển khai P2 | thiujt | **DONE** | 04/12: chủ dự án merge PR #2, duyệt Phase 1 với sơ đồ kỹ thuật đã kiểm chứng và cho phép deploy. Sơ đồ nộp chỉnh ở giai đoạn báo cáo. | [PHASE-1](docs/PHASE-1.md) | — |
+| P0 | Deploy và nghiệm thu Ingest (Phase 2) | Người nhận lượt (ai cũng được) | **TODO — lượt hiện tại** | Change set được duyệt, stack ổn định, Scheduler ghi dữ liệu cả năm thành phố theo giờ vào S3. | [Checklist P2](docs/PHASE-2-CHECKLIST.md) · [SAM](template.yaml) | — (Phase 1 đã duyệt, deploy đã được phép) |
 | P0 | Kiểm tra trên AWS thật (Phase 4–5) | Người giữ lượt | TODO | Athena 7 query, logs, EMF metrics, dashboard vận hành, thử alarm và nhận email. | [Workshop 5.5 – 5.6](../workshop/content/5-Workshop/) | Deploy xong |
 | P1 | Chạy liên tục ≈ 1 tuần, theo dõi alarm và chi phí | Người giữ lượt | BLOCKED | Dashboard cập nhật mỗi giờ; Billing khớp dự toán ~$6,21/tháng. Sửa lỗi phát sinh nếu có. | [COST](docs/COST.md) | Kiểm tra xong |
-| P2 | Chốt và xác nhận bản nộp draw.io | Cả nhóm | IN REVIEW | Nhóm hoàn thiện `.drawio`, xuất XML và PNG đồng bộ, xác nhận SHA trên PR #2. | [Kiến trúc](docs/ARCHITECTURE.md) | Điều kiện nghiệm thu Phase 1 |
+| P2 | Nhóm tự chỉnh bản nộp draw.io | Cả nhóm | TODO (giai đoạn báo cáo) | Nhóm tự chỉnh `docs/architecture.drawio`, xuất lại XML và PNG đồng bộ, chép PNG sang Workshop 5.1. | [Kiến trúc](docs/ARCHITECTURE.md) | Phần kỹ thuật xong |
 | P2 | Hoàn thiện báo cáo Workshop và các báo cáo FCAJ khác | Cả nhóm | TODO (giai đoạn báo cáo) | Đủ 27 ảnh, sửa nội dung theo thực tế, viết lại bằng lời của nhóm; mỗi người chép mục 5 vào site Hugo cá nhân và tự viết các mục còn lại. | [Workshop](../workshop/) | Phần kỹ thuật xong |
 | P3 | Video demo, cleanup và kiểm tra Billing sau 24–48 giờ | Người giữ lượt | BLOCKED | Video/live demo; `cleanup.mjs` xoá sạch stack; ảnh chứng minh. | [Workshop 5.8](../workshop/content/5-Workshop/5.8-Cleanup/) | Báo cáo đã có đủ ảnh |
 
@@ -75,9 +75,18 @@ Chốt bản vẽ và nghiệm thu Phase 1 trước. Sau khi chủ dự án phê
 
 ### G.0 Lượt làm việc hiện tại (04/12/26)
 
-**HoangBuuGCS220552 giữ lượt triển khai kế tiếp theo kế hoạch.** Sau khi hoàn thành các cổng phê duyệt, thực hiện `DEPLOY-01` và `INGEST-01` theo [checklist P2](docs/PHASE-2-CHECKLIST.md). Các bước backfill, Athena, thử alarm và đưa web lên CloudFront đi theo các phase tiếp theo. [Workshop 5.3 – 5.6](../workshop/content/5-Workshop/)
+**Lượt deploy còn trống, thành viên nào cũng được nhận.** Phase 1 đã duyệt và deploy đã được phép (04/12), không còn cổng chặn.
 
-Lưu bằng chứng change set, trạng thái stack, log và phân vùng S3 khi thực hiện. Che thông tin tài khoản trước khi chia sẻ. Khi trả lượt, cập nhật TASK-BOARD và trạng thái stack qua PR. [Danh sách ảnh Workshop](../workshop/README.md)
+**Nhận lượt trước khi làm** (tránh hai người cùng deploy một stack):
+
+1. `git pull` trên `main` và xem dòng "Lượt hiện tại" ở mục A. Nếu đã có tên người khác thì không deploy.
+2. Kiểm tra stack: `aws cloudformation describe-stacks --stack-name aqi-pipeline --profile fcaj-workshop --region ap-southeast-2` phải báo stack chưa tồn tại hoặc ở trạng thái `*_COMPLETE`, không phải `*_IN_PROGRESS`.
+3. Sửa dòng "Lượt hiện tại" thành tên mình kèm giờ nhận, commit và push thẳng lên `main` (chỉ sửa dòng này). Push bị từ chối vì người khác vừa push thì `git pull` và xem lại bước 1.
+4. Báo nhóm một câu là mình đang giữ lượt.
+
+Sau đó thực hiện `DEPLOY-01` và `INGEST-01` theo [checklist P2](docs/PHASE-2-CHECKLIST.md). Các bước backfill, Athena, thử alarm và đưa web lên CloudFront đi theo các phase tiếp theo. [Workshop 5.3 – 5.6](../workshop/content/5-Workshop/)
+
+Lưu bằng chứng change set, trạng thái stack, log và phân vùng S3 khi thực hiện. Che thông tin tài khoản trước khi chia sẻ. Khi trả lượt, cập nhật TASK-BOARD, trạng thái stack và đặt dòng "Lượt hiện tại" về "Còn trống" (hoặc tên người nhận tiếp), qua PR. [Danh sách ảnh Workshop](../workshop/README.md)
 
 Không commit `samconfig.toml`, key, `.pem`, `.env`.
 
@@ -108,20 +117,35 @@ Không commit `samconfig.toml`, key, `.pem`, `.env`.
 
 ## H. Known Issues & Blockers
 
-- Bản draw.io/XML kỹ thuật đã kiểm chứng. Nhóm cần trực tiếp hoàn thiện bản nộp theo §2.2 của Master Plan. [Kiến trúc](docs/ARCHITECTURE.md)
+- Bản draw.io/XML kỹ thuật đã kiểm chứng. Nhóm cần tự chỉnh bản nộp theo §2.2 của Master Plan ở giai đoạn báo cáo. [Kiến trúc](docs/ARCHITECTURE.md)
 - Phiên kiểm thử tại máy chưa chứng minh Scheduler, S3, Athena, CloudWatch/SNS hoặc CloudFront hoạt động trên AWS. Các hạng mục đó chờ deploy được duyệt và bằng chứng chạy thực tế.
 - Open-Meteo trả HTTP 200 cho `past_days=93` trong một mẫu, trong khi tài liệu công bố 0–92. Giới hạn ứng dụng vẫn là 92 ngày mỗi lần backfill. [Chi tiết mẫu](docs/PHASE-1.md#d-testing)
-- Quyết định làm kỹ thuật trước ngày 04/12 được lưu ở mục F. Nghiệm thu Phase 1 chờ bản sơ đồ do nhóm hoàn thiện và xác nhận của chủ dự án. Checklist P2 đã chuẩn bị. [Checklist P2](docs/PHASE-2-CHECKLIST.md)
+- Backfill giờ từ chối ghi cả thành phố nếu thiếu dù chỉ một giờ trong khoảng ngày. Dữ liệu thật 90 ngày (04/09–02/12) đủ 24/24 giờ cho cả năm thành phố. Nếu sau này gặp lỗi `expected 24 hours`, chạy lại backfill với khoảng ngày tránh ngày thiếu.
 - `tests/live-open-meteo.mjs` gọi Internet nên thỉnh thoảng lỗi do mạng (2/3 lần chạy ngày 04/12 lỗi ở bước curl, lần thứ ba đạt toàn bộ). Chạy lại trước khi kết luận là lỗi code.
 - Các script mặc định `--profile fcaj-workshop`. Ai đặt tên profile khác phải truyền `--profile <tên>`.
 - Template FCAJ chỉ build được với **Hugo 0.134.3** (bản mới bỏ hàm `getJSON` mà template dùng).
-- Trên Windows, nếu AWS CLI báo không tìm thấy `fcaj-workshop`, kiểm tra terminal đang chạy với cùng người dùng Windows đã đăng nhập và biến `AWS_CONFIG_FILE` trỏ tới cấu hình dự kiến (mặc định `~/.aws/config`). Liệt kê profile, đăng nhập profile cần dùng và xác minh project trong cùng terminal. Chỉ ghi nhận kết quả đã đối chiếu trong tài liệu chia sẻ. [Hướng dẫn đăng nhập AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html) · [Xử lý lỗi đăng nhập](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in-troubleshoot.html)
+- Trên Windows, nếu AWS CLI báo không tìm thấy `fcaj-workshop`, trước hết kiểm tra terminal chạy với cùng người dùng Windows và biến `AWS_CONFIG_FILE` (mặc định `~/.aws/config`). [Hướng dẫn đăng nhập AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html) · [Xử lý lỗi đăng nhập](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in-troubleshoot.html)
 
   ```powershell
   aws configure list-profiles
   aws login --profile fcaj-workshop --region ap-southeast-2
   aws sts get-caller-identity --profile fcaj-workshop --region ap-southeast-2
   ```
+
+  Đã gặp thực tế ngày 04/12 trên máy thiujt (AWS CLI 2.43.1): `aws login` báo thành công và lưu token trong `~/.aws/login/cache/`, nhưng **không ghi profile** vào `~/.aws/config`, nên `list-profiles` rỗng. Cách sửa: in session ARN của lần đăng nhập vừa rồi (lệnh chỉ in ARN, không in key), rồi tạo `~/.aws/config`:
+
+  ```bash
+  node -e 'const fs=require("fs"),p=require("path"),d=p.join(require("os").homedir(),".aws","login","cache");const f=fs.readdirSync(d).map(n=>p.join(d,n)).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs)[0];console.log(JSON.parse(Buffer.from(JSON.parse(fs.readFileSync(f,"utf8")).idToken.split(".")[1],"base64url")).session_arn)'
+  ```
+
+  ```ini
+  [profile fcaj-workshop]
+  login_session = <ARN in ra ở lệnh trên>
+  region = ap-southeast-2
+  output = json
+  ```
+
+  Sau đó `aws sts get-caller-identity --profile fcaj-workshop` phải trả về đúng project.
 
 ## I. Change Log
 
@@ -135,4 +159,6 @@ Không commit `samconfig.toml`, key, `.pem`, `.env`.
 | 04/12/2026 | Báo cáo | Bản nháp mục 5 – Workshop VI/EN và danh sách ảnh | thiujt | [`e77d0b9`](https://github.com/thiujt/AWS-Project/commit/e77d0b9bc41e0da0134c6405f5f6f04cfce3496b) |
 | 04/12/2026 | Kế hoạch | Cập nhật trạng thái và kế hoạch tiếp theo | thiujt | [`851bd34`](https://github.com/thiujt/AWS-Project/commit/851bd34) |
 | 04/12/2026 | Phase 2 (chuẩn bị) | Đăng nhập AWS trên máy deploy, kiểm tra chưa có stack, SAM validate/build đạt | thiujt | [`23cb806`](https://github.com/thiujt/AWS-Project/commit/23cb806) |
-| 04/12/2026 | Kế hoạch | Làm việc luân phiên, ai giữ lượt thì deploy; làm xong kỹ thuật trước, draw.io và báo cáo sau; cho phép bắt đầu Phase 2; giao lượt deploy cho HoangBuuGCS220552 | thiujt | Commit này |
+| 04/12/2026 | Kế hoạch | Làm việc luân phiên, ai giữ lượt thì deploy; làm xong kỹ thuật trước, draw.io và báo cáo sau; giao lượt deploy cho HoangBuuGCS220552 | thiujt | [`d0edcdd`](https://github.com/thiujt/AWS-Project/commit/d0edcdd) |
+| 04/12/2026 | Phase 1 | Rà soát cuối, sửa kiểm tra giờ và backfill, sơ đồ kỹ thuật, checklist P2 (PR #2) | Codex / HoangBuuGCS220552 | [`ada8ed8`](https://github.com/thiujt/AWS-Project/commit/ada8ed8), [`9402784`](https://github.com/thiujt/AWS-Project/commit/9402784), [`dcd7fde`](https://github.com/thiujt/AWS-Project/commit/dcd7fde) |
+| 04/12/2026 | Phase 1 → 2 | Merge PR #2; chủ dự án duyệt Phase 1 và cho phép deploy; khôi phục cách sửa lỗi profile của `aws login`; lượt deploy mở cho bất kỳ thành viên nào, nhận lượt trước khi làm | thiujt | Commit này |

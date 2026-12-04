@@ -72,6 +72,8 @@ Tất cả phản hồi HTTP 200 có `timezone=Asia/Ho_Chi_Minh`, `utc_offset_se
 
 ## F. Acceptance
 
+> **Cập nhật 04/12/2026: APPROVED.** Chủ dự án (thiujt) đã merge PR #2, duyệt Phase 1 với bản sơ đồ kỹ thuật đã kiểm chứng và cho phép triển khai P2. Bản sơ đồ nộp FCAJ do nhóm tự chỉnh ở giai đoạn báo cáo (DRAWIO-01). Các đoạn bên dưới giữ nguyên kết luận lúc rà soát.
+
 **PARTIAL.** Kiểm chứng API, contract v1, dự toán, kiểm thử hồi quy và kiểm tra kỹ thuật sơ đồ đều đạt. Nhóm cần trực tiếp hoàn thiện và xác nhận bản sơ đồ nộp theo §2.2 trước khi chuyển sang `READY FOR ACCEPTANCE`. [Kiểm tra sơ đồ và hồ sơ nghiệm thu](#i-kiểm-tra-sơ-đồ-và-hồ-sơ-nghiệm-thu)
 
 ## G. Next Phase
