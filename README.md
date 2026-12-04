@@ -15,7 +15,7 @@ Data pipeline serverless trên AWS: thu thập chất lượng không khí 5 th�
 
 Phase 0 đã xác minh profile `fcaj-workshop`, project **Try Catch Finally** tại `ap-southeast-2` (Sydney), quyền IAM qua mô phỏng, đăng ký MFA, Budget $10/tháng và email của hai cảnh báo $5/$10. Workload estimate Sydney đã lưu và đối chiếu với SAM, khoảng $6,21/tháng. Chủ dự án sẽ phê duyệt riêng việc triển khai. Xem [báo cáo Phase 0](air-quality-pipeline/docs/PHASE-0.md) và [dự toán Sydney](air-quality-pipeline/docs/COST.md).
 
-Phase 1 đã kiểm chứng Open-Meteo bằng curl cho năm thành phố và chốt contract dashboard v1. Nghiệm thu Phase 1 chờ bản draw.io/XML do nhóm tự vẽ và xác nhận của chủ dự án. Quyết định triển khai theo lượt ngày 04/12 được ghi trong tài liệu tiến độ. [Báo cáo Phase 1](air-quality-pipeline/docs/PHASE-1.md) · [Tiến độ dự án](air-quality-pipeline/PROJECT-STATUS.md)
+Phase 1 đã kiểm chứng Open-Meteo cho năm thành phố, chốt contract dashboard v1 và kiểm tra bản draw.io/XML kỹ thuật. Nghiệm thu chờ nhóm trực tiếp hoàn thiện bản sơ đồ nộp và chủ dự án xác nhận. Quyết định triển khai theo lượt ngày 04/12 được ghi trong tài liệu tiến độ. [Báo cáo Phase 1](air-quality-pipeline/docs/PHASE-1.md) · [Sơ đồ](air-quality-pipeline/docs/ARCHITECTURE.md) · [Tiến độ dự án](air-quality-pipeline/PROJECT-STATUS.md)
 
 **Đã xong và đã kiểm thử trên máy (chưa deploy lên AWS):**
 - Lambda Node.js 22 (`hourly` + `backfill`) — bộ kiểm thử Phase 1 đạt 38/38, đã chạy thử với API Open-Meteo thật trong đợt bàn giao.

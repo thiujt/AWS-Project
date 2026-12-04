@@ -13,7 +13,7 @@
 |---|---|
 | Kiểm chứng Open-Meteo thật bằng curl | **PASS.** Đã kiểm tra cấu hình hourly và 90 ngày cho cả năm thành phố, kèm mẫu lịch sử và kiểm tra biên `past_days`. |
 | Chốt schema và contract dashboard | **PASS.** Khóa hợp đồng v1 dựa trên dữ liệu phát ra từ Lambda, đối chiếu bảng Glue/Athena và web reader. Hai bài test kiểm tra JSON Lines và dashboard v1, gồm trường hợp dữ liệu không khả dụng. |
-| Vẽ draw.io | **UNVERIFIED.** Đã đối chiếu kiến trúc với SAM và chuẩn bị [sơ đồ tham chiếu kỹ thuật](ARCHITECTURE.md). Bản `.drawio` với AWS icons và tệp `.xml` phải do nhóm tự vẽ và xuất theo mục 2.2. |
+| Vẽ draw.io | **PASS kỹ thuật.** Có tệp `.drawio`, `.xml` và PNG, đã xác minh mở và chỉnh sửa trong diagrams.net. **UNVERIFIED** cho bản nộp chính thức theo yêu cầu nhóm tự vẽ ở mục 2.2. [Kiến trúc](ARCHITECTURE.md) · [Bằng chứng](#i-kiểm-tra-sơ-đồ-và-hồ-sơ-nghiệm-thu) |
 | AWS Pricing Calculator | **PASS từ Phase 0.** Workload estimate Sydney đã được lưu và xác minh với 17 dòng `VALID`, khoảng **$6,21/tháng**. Phase 1 đối chiếu bằng chứng đã lưu với mô hình và thông số SAM, không tạo thêm dự toán. [Dự toán](COST.md) · [Bằng chứng Calculator](phase-0-calculator.json) |
 
 ## C. Implementation
@@ -72,13 +72,15 @@ Tất cả phản hồi HTTP 200 có `timezone=Asia/Ho_Chi_Minh`, `utc_offset_se
 
 ## F. Acceptance
 
-**PARTIAL.** Kiểm chứng API, contract v1, dự toán và kiểm thử hồi quy đạt. Bản draw.io chính thức vẫn **UNVERIFIED**. Để đóng Phase 1, nhóm cần bổ sung bản tự vẽ, xác minh sơ đồ với SAM, rồi chủ dự án xác nhận nghiệm thu. [Ma trận rà soát cuối](#h-rà-soát-cuối-phase-1)
+**PARTIAL.** Kiểm chứng API, contract v1, dự toán, kiểm thử hồi quy và kiểm tra kỹ thuật sơ đồ đều đạt. Nhóm cần trực tiếp hoàn thiện và xác nhận bản sơ đồ nộp theo §2.2 trước khi chuyển sang `READY FOR ACCEPTANCE`. [Kiểm tra sơ đồ và hồ sơ nghiệm thu](#i-kiểm-tra-sơ-đồ-và-hồ-sơ-nghiệm-thu)
 
 ## G. Next Phase
 
 Theo §10, **P2 — Ingest** gồm Lambda, data bucket, Scheduler và unit tests. Nghiệm thu yêu cầu dữ liệu thật theo giờ của năm thành phố xuất hiện trong các phân vùng S3. Hãy duyệt Phase 1 trước khi bắt đầu P2. Lần triển khai AWS, các thao tác có chi phí và các thay đổi tài khoản cần phê duyệt riêng.
 
 ## H. Rà soát cuối Phase 1
+
+Mục này ghi lại đợt rà soát ban đầu tại commit `ada8ed8`. [Mục I](#i-kiểm-tra-sơ-đồ-và-hồ-sơ-nghiệm-thu) ghi kết quả kiểm tra sơ đồ sau khi bổ sung tệp.
 
 Ngày 04/12/2026, [PR #1](https://github.com/thiujt/AWS-Project/pull/1) đã merge qua `e3f808a` và nhánh `phase-1/design-validation` đã xóa từ remote. Nhánh `phase-1/final-review` lấy từ `main` tại [`d0edcdd`](https://github.com/thiujt/AWS-Project/commit/d0edcdddaa8d528b682759d59e13fa35e91f4635), giữ toàn bộ lịch sử của nhóm. Ba tệp bằng chứng Phase 0 gốc được giữ trong bản làm việc ban đầu.
 
@@ -107,3 +109,21 @@ Ngày 04/12/2026, [PR #1](https://github.com/thiujt/AWS-Project/pull/1) đã mer
 | P2 | Hướng dẫn đăng nhập Windows dùng lệnh AWS CLI và kiểm tra profile thay cho việc đọc token trong cache. |
 
 Giới hạn còn lại gồm cửa sổ dashboard v1 tính theo tối đa 168 bản ghi, hạn mức Open-Meteo thực tế và các phép thử AWS. Workshop còn 26 ảnh chờ tạo theo danh sách, gồm ảnh sơ đồ. Dự toán, cấu hình AWS và các biện pháp bảo vệ chi phí tiếp tục theo báo cáo Phase 0. Kết luận đợt rà soát là **PARTIAL** theo mục F.
+
+## I. Kiểm tra sơ đồ và hồ sơ nghiệm thu
+
+Đã fetch và kiểm tra toàn bộ nhánh cục bộ, nhánh remote và [PR #2](https://github.com/thiujt/AWS-Project/pull/2). Trước bổ sung sơ đồ, `main` ở `d0edcdd` và nhánh review ở `ada8ed8`. Không có commit mới của thành viên hoặc tệp kiến trúc chỉnh sửa được. [So sánh các tệp của PR](https://github.com/thiujt/AWS-Project/pull/2/files)
+
+Bản vẽ chuyển thể sơ đồ luồng của nhóm trong §2.2, bố trí lại và đối chiếu với SAM. Đã mở riêng `.drawio` và `.xml` trong diagrams.net, thấy đủ 10 biểu tượng AWS, sửa thử một nhãn và xác minh thay đổi đi vào mô hình XML. PNG được xuất từ kết quả render của editor. Bản trong repo giữ nội dung nhãn gốc. [Draw.io](architecture.drawio) · [XML](architecture.xml) · [PNG](architecture.png)
+
+| Tiêu chí §10 | Kết quả |
+|---|---|
+| Kiểm chứng API | **PASS.** Dùng kết quả curl cho năm thành phố tại [mục D](#d-testing). Đợt này chạy lại test mock HTTP 429, retry và timeout. |
+| Chốt schema và Data Contract v1 | **PASS.** Các test contract, backfill, ngày sai và giờ trùng đều đạt. [Data Contract](DATA-CONTRACT.md) |
+| Vẽ draw.io và xuất XML | **PASS kỹ thuật.** Tệp mở và sửa được, có AWS Icons, đúng luồng Scheduler/Lambda, Open-Meteo, hai S3 bucket, Glue/Athena, CloudWatch/SNS, CloudFront/OAC và IAM. CloudFront và IAM đặt ngoài Region Sydney. [Đối chiếu sơ đồ với SAM](ARCHITECTURE.md) |
+| Bản nộp do nhóm tự vẽ | **UNVERIFIED.** Nhóm cần trực tiếp hoàn thiện và xác nhận bản nộp theo §2.2. |
+| Pricing Calculator | **PASS.** SAM và giả định tải giữ nguyên. Dự toán Sydney **$6,21/tháng**. [COST](COST.md) |
+| Kiểm thử hồi quy | **PASS.** 38 PASS, 0 FAIL, SAM lint và build offline đạt. Hai tệp nguồn giống nhau và hợp lệ, mỗi tệp có 60 phần tử và 14 kết nối. 170 liên kết Markdown nội bộ hợp lệ. Kiểm tra diff và quét mẫu dữ liệu nhạy cảm đạt. |
+| Hoạt động AWS thực tế | **UNVERIFIED.** Kiểm thử thuộc các phase triển khai, chưa thực hiện trong đợt này. |
+
+Sơ đồ thể hiện thiết kế trước triển khai. Budget **$10**, Spend Limit **$20**, IAM/MFA và Advanced Features giữ nguyên. Trước P2, chủ dự án cần xác nhận nghiệm thu Phase 1 và phê duyệt triển khai riêng. Chi phí thực tế phụ thuộc vào tải và các mức sử dụng trong [dự toán](COST.md).

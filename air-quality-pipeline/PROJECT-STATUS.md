@@ -20,7 +20,7 @@
 | Phase theo Master Plan | Trạng thái | Milestone |
 |---|---|---|
 | Phase 0 — Chuẩn bị | **PASS** | Đã nghiệm thu môi trường, quyền theo phạm vi mô phỏng, bảo vệ chi phí và dự toán. [Báo cáo Phase 0](docs/PHASE-0.md) |
-| Phase 1 — Thiết kế | **PARTIAL** | API, hợp đồng v1 và dự toán đã đối chiếu. Còn thiếu sơ đồ draw.io/XML chính thức và xác nhận nghiệm thu. [Báo cáo Phase 1](docs/PHASE-1.md) |
+| Phase 1 — Thiết kế | **PARTIAL** | API, hợp đồng v1, dự toán và bản draw.io/XML kỹ thuật đã kiểm chứng. Chờ nhóm trực tiếp hoàn thiện bản sơ đồ nộp và chủ dự án xác nhận nghiệm thu. [Báo cáo Phase 1](docs/PHASE-1.md) |
 | Phase 2–5 — Ingest, lưu trữ, phân tích, giám sát | **Chờ triển khai** | Máy của thiujt đã kiểm tra đăng nhập, `sam validate --lint` và `sam build`. Việc triển khai theo lượt được ghi tại mục F. |
 | Phase 6–8 — Vận hành, báo cáo, demo | **Chưa bắt đầu** | Làm sau khi deploy và kiểm tra xong. |
 
@@ -37,7 +37,7 @@ Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Kết quả
 
 **PARTIAL.** Đã kiểm chứng Open-Meteo cho cả năm thành phố và chạy thử backfill 90 ngày trong bộ nhớ. Rà soát cuối bổ sung kiểm tra giờ hợp lệ, chặn ghi backfill thiếu ngày và sửa preview dashboard. `npm.cmd test` đạt **38/38**, SAM lint và build offline đạt. Kiến trúc tham chiếu và dự toán Sydney đã đối chiếu. [Hợp đồng dữ liệu](docs/DATA-CONTRACT.md) · [Kiến trúc](docs/ARCHITECTURE.md) · [Ma trận nghiệm thu](docs/PHASE-1.md#h-rà-soát-cuối-phase-1)
 
-Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Architecture Icons, tệp `.xml` xuất từ draw.io, kết quả xác minh sơ đồ và phê duyệt Phase 1.
+Hai tệp sơ đồ đã mở và sửa thử thành công trong diagrams.net, có ảnh PNG để xem nhanh. Bản nộp FCAJ cần được nhóm trực tiếp hoàn thiện và xác nhận trước khi chuyển trạng thái Phase 1. [Draw.io](docs/architecture.drawio) · [XML](docs/architecture.xml) · [PNG](docs/architecture.png) · [Bằng chứng](docs/PHASE-1.md#i-kiểm-tra-sơ-đồ-và-hồ-sơ-nghiệm-thu)
 
 ## E. Technical Status
 
@@ -117,10 +117,10 @@ Không commit `samconfig.toml`, key, `.pem`, `.env`.
 
 ## H. Known Issues & Blockers
 
-- Bản draw.io và `.xml` chính thức chưa có (làm ở giai đoạn báo cáo). Tài liệu kiến trúc hiện tại là tham chiếu để nhóm vẽ và đối chiếu.
+- Bản draw.io/XML kỹ thuật đã kiểm chứng. Nhóm cần trực tiếp hoàn thiện bản nộp theo §2.2 của Master Plan. [Kiến trúc](docs/ARCHITECTURE.md)
 - Phiên kiểm thử tại máy chưa chứng minh Scheduler, S3, Athena, CloudWatch/SNS hoặc CloudFront hoạt động trên AWS. Các hạng mục đó chờ deploy được duyệt và bằng chứng chạy thực tế.
 - Open-Meteo trả HTTP 200 cho `past_days=93` trong một mẫu, trong khi tài liệu công bố 0–92. Giới hạn ứng dụng vẫn là 92 ngày mỗi lần backfill. [Chi tiết mẫu](docs/PHASE-1.md#d-testing)
-- Quyết định làm kỹ thuật trước ngày 04/12 được lưu ở mục F. Nghiệm thu Phase 1 vẫn chờ sơ đồ và xác nhận của chủ dự án. Đợt rà soát này chỉ thực hiện Phase 1.
+- Quyết định làm kỹ thuật trước ngày 04/12 được lưu ở mục F. Nghiệm thu Phase 1 vẫn chờ bản sơ đồ do nhóm hoàn thiện và xác nhận của chủ dự án. Đợt rà soát này chỉ thực hiện Phase 1.
 - `tests/live-open-meteo.mjs` gọi Internet nên thỉnh thoảng lỗi do mạng (2/3 lần chạy ngày 04/12 lỗi ở bước curl, lần thứ ba đạt toàn bộ). Chạy lại trước khi kết luận là lỗi code.
 - Các script mặc định `--profile fcaj-workshop`. Ai đặt tên profile khác phải truyền `--profile <tên>`.
 - Template FCAJ chỉ build được với **Hugo 0.134.3** (bản mới bỏ hàm `getJSON` mà template dùng).
