@@ -10,7 +10,7 @@
 | Kế hoạch | [Master Plan v2.2](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) |
 | Môi trường | AWS project **Try Catch Finally**, Sydney `ap-southeast-2`, profile `fcaj-workshop`. Kiểm thử mã nguồn tại máy dùng Node.js 22. |
 | Cập nhật | 04/12/2026, giờ Việt Nam |
-| Nhánh làm việc | `main`. PR #1 và PR #2 (`phase-1/final-review`) đã merge. Việc mới làm trên nhánh riêng tạo từ `main`. |
+| Nhánh làm việc | `phase-2/ingest` lấy từ `main` tại `8e1198e`. PR #1 và PR #2 đã merge. [Hồ sơ Phase 2](docs/PHASE-2.md) |
 | Mốc mới nhất đã đồng bộ | `dcd7fde` (PR #2: rà soát cuối Phase 1, sơ đồ kỹ thuật, checklist P2) và commit duyệt Phase 1 ngày 04/12. [Rà soát cuối Phase 1](docs/PHASE-1.md#h-rà-soát-cuối-phase-1) |
 | Cách làm việc | **Luân phiên**: ai giữ lượt thì làm và deploy trên máy của mình; mỗi lúc chỉ **một người** thao tác với stack chung `aqi-pipeline`. **Làm xong phần kỹ thuật trước**, sau đó mới làm draw.io và các báo cáo theo yêu cầu FCAJ. |
 | **Lượt hiện tại** | **Còn trống — ai cũng được nhận.** Việc: deploy và nghiệm thu P2. Phase 1 đã duyệt, deploy đã được phép. Nhận lượt theo [mục G.0](#g0-lượt-làm-việc-hiện-tại-041226) **trước khi** chạy lệnh AWS. |
@@ -20,11 +20,12 @@
 | Phase theo Master Plan | Trạng thái | Milestone |
 |---|---|---|
 | Phase 0 — Chuẩn bị | **PASS** | Đã nghiệm thu môi trường, quyền theo phạm vi mô phỏng, bảo vệ chi phí và dự toán. [Báo cáo Phase 0](docs/PHASE-0.md) |
-| Phase 1 — Thiết kế | **PASS** (chủ dự án duyệt 04/12) | API, hợp đồng v1, dự toán và bản draw.io/XML kỹ thuật đã kiểm chứng. Bản sơ đồ nộp FCAJ do nhóm tự chỉnh ở giai đoạn báo cáo. [Báo cáo Phase 1](docs/PHASE-1.md) |
-| Phase 2–5 — Ingest, lưu trữ, phân tích, giám sát | **Được phép triển khai, chờ người giữ lượt** | Chủ dự án phê duyệt triển khai 04/12. Checklist gồm quyền, chi phí, nghiệm thu và rollback. [Checklist P2](docs/PHASE-2-CHECKLIST.md) |
+| Phase 1 — Thiết kế | **APPROVED** (chủ dự án duyệt 04/12) | API, hợp đồng v1, dự toán và bản draw.io/XML kỹ thuật đã kiểm chứng. Bản sơ đồ nộp FCAJ do nhóm tự chỉnh ở giai đoạn báo cáo. [Báo cáo Phase 1](docs/PHASE-1.md) |
+| Phase 2 — Ingest | **READY FOR DEPLOYMENT REVIEW** | 43/43 tests và SAM lint/build offline đạt. Đợt này chưa tạo change set hoặc deploy. [Báo cáo Phase 2](docs/PHASE-2.md) · [Checklist P2](docs/PHASE-2-CHECKLIST.md) |
+| Phase 3–5 — Backfill, phân tích, giám sát | **Chờ kiểm thử AWS** | Theo dõi sau khi hoàn thành triển khai và nghiệm thu ingest. |
 | Phase 6–8 — Vận hành, báo cáo, demo | **Chưa bắt đầu** | Làm sau khi deploy và kiểm tra xong. |
 
-Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Kết quả AWS từ Phase 0 là xác minh tài khoản và chi phí. Application stack `aqi-pipeline` **chưa triển khai**.
+Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Kết quả AWS từ Phase 0 là xác minh tài khoản và chi phí. Trạng thái stack AWS và runtime chưa được xác minh lại trong đợt chuẩn bị P2.
 
 ## C. Phase 0 — Infrastructure Preparation
 
@@ -64,7 +65,7 @@ Phase 1 đã duyệt và deploy đã được phép (04/12). **Làm xong phần 
 |---|---|---|---|---|---|---|
 | — | Đăng nhập AWS và kiểm tra sẵn sàng deploy | thiujt | **DONE** | 04/12 13:49 trên máy thiujt: STS trả về project **Try Catch Finally**, Budget `fcaj-workshop-monthly` $10 còn, **chưa có CloudFormation stack nào** ở Sydney, `sam validate --lint` và `sam build` đạt. | [Workshop 5.2](../workshop/content/5-Workshop/5.2-Prerequisite/) | — |
 | — | Nghiệm thu Phase 1 và phê duyệt triển khai P2 | thiujt | **DONE** | 04/12: chủ dự án merge PR #2, duyệt Phase 1 với sơ đồ kỹ thuật đã kiểm chứng và cho phép deploy. Sơ đồ nộp chỉnh ở giai đoạn báo cáo. | [PHASE-1](docs/PHASE-1.md) | — |
-| P0 | Deploy và nghiệm thu Ingest (Phase 2) | Người nhận lượt (ai cũng được) | **TODO — lượt hiện tại** | Change set được duyệt, stack ổn định, Scheduler ghi dữ liệu cả năm thành phố theo giờ vào S3. | [Checklist P2](docs/PHASE-2-CHECKLIST.md) · [SAM](template.yaml) | — (Phase 1 đã duyệt, deploy đã được phép) |
+| P0 | Deploy và nghiệm thu Ingest (Phase 2) | Người nhận lượt (ai cũng được) | **Chờ review triển khai** | Change set được duyệt, stack ổn định, Scheduler ghi dữ liệu cả năm thành phố theo giờ vào S3. | [Checklist P2](docs/PHASE-2-CHECKLIST.md) · [SAM](template.yaml) | Nhận lượt và phê duyệt riêng cho commit Phase 2 và thao tác AWS |
 | P0 | Kiểm tra trên AWS thật (Phase 4–5) | Người giữ lượt | TODO | Athena 7 query, logs, EMF metrics, dashboard vận hành, thử alarm và nhận email. | [Workshop 5.5 – 5.6](../workshop/content/5-Workshop/) | Deploy xong |
 | P1 | Chạy liên tục ≈ 1 tuần, theo dõi alarm và chi phí | Người giữ lượt | BLOCKED | Dashboard cập nhật mỗi giờ; Billing khớp dự toán ~$6,21/tháng. Sửa lỗi phát sinh nếu có. | [COST](docs/COST.md) | Kiểm tra xong |
 | P2 | Nhóm tự chỉnh bản nộp draw.io | Cả nhóm | TODO (giai đoạn báo cáo) | Nhóm tự chỉnh `docs/architecture.drawio`, xuất lại XML và PNG đồng bộ, chép PNG sang Workshop 5.1. | [Kiến trúc](docs/ARCHITECTURE.md) | Phần kỹ thuật xong |
@@ -75,7 +76,7 @@ Phase 1 đã duyệt và deploy đã được phép (04/12). **Làm xong phần 
 
 ### G.0 Lượt làm việc hiện tại (04/12/26)
 
-**Lượt deploy còn trống, thành viên nào cũng được nhận.** Phase 1 đã duyệt và deploy đã được phép (04/12), không còn cổng chặn.
+**Lượt deploy còn trống, thành viên nào cũng được nhận.** Chủ dự án đã duyệt Phase 1 và mở lượt ngày 04/12. Đợt Phase 2 hiện tại dừng ở review mã và SAM offline. Việc tạo change set và deploy cần phê duyệt riêng. [Hồ sơ Phase 2](docs/PHASE-2.md)
 
 **Nhận lượt trước khi làm** (tránh hai người cùng deploy một stack):
 

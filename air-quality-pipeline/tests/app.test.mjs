@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setImmediate } from 'node:timers/promises';
 import { run, validateBackfill } from '../src/ingest/app.mjs';
 import { CITIES } from '../src/ingest/cities.mjs';
 import { ValidationError } from '../src/ingest/transform.mjs';
@@ -105,6 +106,65 @@ test('when every city fails the run throws, emits CitiesFailed=5 and keeps the o
   assert.equal(pipeline.DataAgeMinutes, 185); // heartbeat keeps growing while the source is down
 });
 
+test('a raw PUT failure counts the city once and preserves its previous partition and dashboard entry', async () => {
+  const key = rawKeyOf('hanoi', '2026-12-02');
+  let fail = false;
+  const storage = fakeStorage({ failPutFor: (bucket, path) => fail && `${bucket}/${path}` === key });
+  const fetchImpl = fakeFetch(healthyApi);
+  await run({}, makeDeps({ now: NOW, fetchImpl, storage }).deps);
+  const old = storage.objects.get(key);
+  fail = true;
+
+  const { deps, emf } = makeDeps({ now: '2026-12-02T04:05:00Z', fetchImpl, storage });
+  const result = await run({}, deps);
+  const dashboard = JSON.parse(storage.objects.get(dashboardKey).body);
+  const hanoi = dashboard.cities.find((city) => city.city === 'hanoi');
+  assert.deepEqual(result.citiesFailed, ['hanoi']);
+  assert.equal(result.citiesOk, 4);
+  assert.equal(result.filesWritten, 9);
+  assert.equal(storage.objects.get(key), old);
+  assert.equal(hanoi.stale, true);
+  assert.equal(hanoi.latest.tsLocal, '2026-12-02T10:00');
+  assert.equal(lines(storage.objects.get(rawKeyOf('hcm', '2026-12-02'))).length, 12);
+  assert.equal(emf.find((m) => 'CitiesFailed' in m).CitiesFailed, 1);
+});
+
+test('an invalid stored dashboard does not block fresh cities or publish malformed output', async () => {
+  const storage = fakeStorage();
+  storage.objects.set(dashboardKey, { body: JSON.stringify({ schemaVersion: 1, cities: {} }) });
+  const fetchImpl = fakeFetch((city) => (city.id === 'hanoi' ? new Response(null, { status: 503 }) : healthyApi()));
+  const { deps, logs } = makeDeps({ now: NOW, fetchImpl, storage });
+
+  await run({}, deps);
+  const dashboard = JSON.parse(storage.objects.get(dashboardKey).body);
+  assert.equal(dashboard.schemaVersion, 1);
+  assert.deepEqual(dashboard.cities.map((city) => city.city), CITIES.map((city) => city.id));
+  const hanoi = dashboard.cities.find((city) => city.city === 'hanoi');
+  assert.equal(hanoi.stale, true);
+  assert.equal(hanoi.latest, null);
+  assert.equal(hanoi.hourlyAvgPm25.length, 24);
+  assert.ok(logs.some((entry) => entry.event === 'previous_dashboard_unreadable'));
+});
+
+test('a dashboard PUT failure reports the previous published data age and leaves the old JSON intact', async () => {
+  let fail = false;
+  const storage = fakeStorage({ failPutFor: (bucket) => fail && bucket === CONFIG.webBucket });
+  const fetchImpl = fakeFetch(healthyApi);
+  await run({}, makeDeps({ now: NOW, fetchImpl, storage }).deps);
+  const previous = storage.objects.get(dashboardKey);
+  fail = true;
+
+  const { deps, emf, logs } = makeDeps({ now: '2026-12-02T04:05:00Z', fetchImpl, storage });
+  await assert.rejects(run({}, deps), /put failed.*dashboard.json/);
+  assert.equal(storage.objects.get(dashboardKey), previous);
+  assert.equal(lines(storage.objects.get(rawKeyOf('hcm', '2026-12-02'))).length, 12);
+  const metrics = emf.find((entry) => 'CitiesFailed' in entry);
+  assert.equal(metrics.CitiesFailed, 0);
+  assert.equal(metrics.DataAgeMinutes, 65);
+  assert.ok(logs.some((entry) => entry.event === 'run_failed' && entry.reason === 'dashboard_write_failed'));
+  assert.ok(logs.every((entry) => entry.event !== 'run_completed'));
+});
+
 test('an incomplete "today" is not written but yesterday still is', async () => {
   // Source lags: data stops at 06:00 while it is already 10:05.
   const lagging = () => {
@@ -188,4 +248,42 @@ test('backfill leaves existing partitions intact if any requested day is missing
   const hanoi = lines(storage.objects.get(rawKeyOf('hanoi', '2026-11-02')));
   assert.equal(hanoi.length, 24);
   assert.equal(JSON.parse(hanoi[0]).ozone, null);
+});
+
+test('backfill drains active PUTs on failure, stops queued writes and safely reuses keys on retry', async () => {
+  const storage = fakeStorage();
+  const key = rawKeyOf('hcm', '2026-11-01');
+  const previous = { body: 'previous partition' };
+  storage.objects.set(key, previous);
+  const released = Promise.withResolvers();
+  const put = storage.put;
+  const started = [];
+  storage.put = async (object) => {
+    started.push(object.key);
+    if (`${object.bucket}/${object.key}` === key) throw new Error('first PUT failed');
+    await released.promise;
+    await put(object);
+  };
+  const fetchImpl = fakeFetch(() => makeApi({ startDate: '2026-11-01', days: 10 }));
+  const { deps, logs } = makeDeps({ now: NOW, fetchImpl, storage });
+  const event = { mode: 'backfill', start_date: '2026-11-01', end_date: '2026-11-10', cities: ['hcm'] };
+
+  const pending = assert.rejects(run(event, deps), /backfill failed for: hcm/);
+  try {
+    await setImmediate();
+    assert.equal(started.length, 8);
+    assert.ok(logs.every((entry) => entry.event !== 'backfill_completed'));
+  } finally {
+    released.resolve();
+    await pending;
+  }
+  assert.equal(started.length, 8);
+  assert.equal(storage.objects.get(key), previous);
+  assert.equal(logs.find((entry) => entry.event === 'backfill_completed').filesWritten, 7);
+
+  storage.put = put;
+  const result = await run(event, deps);
+  assert.equal(result.filesWritten, 10);
+  assert.equal(storage.objects.size, 10);
+  for (const object of storage.objects.values()) assert.equal(lines(object).length, 24);
 });

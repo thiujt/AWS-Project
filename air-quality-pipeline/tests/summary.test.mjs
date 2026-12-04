@@ -63,8 +63,13 @@ test('mergeDashboard ignores a previous file with another schema version', () =>
   assert.equal(d.cities[1].latest, null);
 });
 
-test('dataAgeMinutes reports the oldest city', () => {
-  const d = { cities: [{ latest: { tsUtc: '2026-12-02T01:00:00Z' } }, { latest: { tsUtc: '2026-12-01T22:00:00Z' } }, { latest: null }] };
+test('dataAgeMinutes reports the oldest valid city timestamp', () => {
+  const d = { cities: [
+    { latest: { tsUtc: '2026-12-02T01:00:00Z' } },
+    { latest: { tsUtc: '2026-12-01T22:00:00Z' } },
+    { latest: { tsUtc: 'invalid' } },
+    { latest: null },
+  ] };
   assert.equal(dataAgeMinutes(d, new Date('2026-12-02T01:05:00Z')), 185);
   assert.equal(dataAgeMinutes({ cities: [] }, new Date()), null);
 });
