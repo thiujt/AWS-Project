@@ -21,7 +21,8 @@ const end = args.end ?? addDays(today, -2); // the hourly job owns yesterday and
 const start = args.start ?? addDays(end, -89);
 const cities = args.cities ? args.cities.split(',').map((s) => s.trim()) : undefined;
 
-const fn = stackOutputs(args.stack, args.region).IngestFunctionName;
+const awsOptions = { region: args.region, profile: args.profile };
+const fn = stackOutputs(args.stack, awsOptions).IngestFunctionName;
 if (!fn) throw new Error(`stack ${args.stack} has no IngestFunctionName output`);
 
 const outFile = join(tmpdir(), `aqi-backfill-${process.pid}.json`);
@@ -36,7 +37,7 @@ for (let chunkStart = start; chunkStart <= end; chunkStart = addDays(chunkStart,
   const meta = aws(
     ['lambda', 'invoke', '--function-name', fn, '--cli-binary-format', 'raw-in-base64-out',
       '--cli-read-timeout', '180', '--payload', payload, outFile],
-    { region: args.region },
+    awsOptions,
   );
   const body = JSON.parse(readFileSync(outFile, 'utf8'));
   if (meta.FunctionError) {

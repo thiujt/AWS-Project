@@ -1,0 +1,240 @@
+{
+    "source": "AWS Billing and Cost Management Pricing Calculator API",
+    "workloadRegion": "ap-southeast-2",
+    "workloadRegionName": "Asia Pacific (Sydney)",
+    "estimateType": "WORKLOAD",
+    "modeledDays": 30,
+    "verifiedDate": "2026-12-04",
+    "estimate": {
+        "name": "FCAJ-AQI-Pipeline-Sydney-Phase-0",
+        "status": "VALID",
+        "rateType": "BEFORE_DISCOUNTS",
+        "createdAt": "2026-12-04T11:17:29.444000+07:00",
+        "expiresAt": "2028-01-04T11:17:29.444000+07:00",
+        "rateTimestamp": "2026-12-04T11:17:29.448000+07:00",
+        "monthlyCostUsd": 6.2053401
+    },
+    "usage": [
+        {
+            "serviceCode": "AmazonAthena",
+            "usageType": "APS2-DataScannedInTB",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "Terabytes",
+                "amount": 0.002
+            },
+            "cost": 0.01,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonCloudFront",
+            "usageType": "AP-DataTransfer-Out-Bytes",
+            "operation": "",
+            "group": "CloudFront-Asia",
+            "quantity": {
+                "unit": "GB",
+                "amount": 1
+            },
+            "cost": 0.12,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonCloudFront",
+            "usageType": "AP-Requests-HTTPS-Proxy",
+            "operation": "",
+            "group": "CloudFront-Asia",
+            "quantity": {
+                "unit": "Requests",
+                "amount": 20000
+            },
+            "cost": 0.024,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonCloudWatch",
+            "usageType": "APS2-CW:AlarmMonitorUsage",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "Alarms",
+                "amount": 8
+            },
+            "cost": 0.8,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonCloudWatch",
+            "usageType": "APS2-CW:MetricMonitorUsage",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "Metrics",
+                "amount": 7
+            },
+            "cost": 2.1,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonCloudWatch",
+            "usageType": "APS2-DataProcessing-Bytes",
+            "operation": "PutLogEvents",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "GB",
+                "amount": 0.1
+            },
+            "cost": 0.067,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonCloudWatch",
+            "usageType": "APS2-DataScanned-Bytes",
+            "operation": "StartQuery",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "GB",
+                "amount": 0.2
+            },
+            "cost": 0.00134,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonCloudWatch",
+            "usageType": "APS2-TimedStorage-ByteHrs",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "GB-Mo",
+                "amount": 0.1
+            },
+            "cost": 0.0033,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonCloudWatch",
+            "usageType": "DashboardsUsageHour-Basic",
+            "operation": "DashboardHour",
+            "group": "CloudWatch-Global",
+            "quantity": {
+                "unit": "Dashboards",
+                "amount": 1
+            },
+            "cost": 3,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonS3",
+            "usageType": "APS2-Requests-Tier1",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "Requests",
+                "amount": 9000
+            },
+            "cost": 0.0495,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonS3",
+            "usageType": "APS2-Requests-Tier2",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "Requests",
+                "amount": 20000
+            },
+            "cost": 0.0088,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonS3",
+            "usageType": "APS2-TimedStorage-ByteHrs",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "GB-Mo",
+                "amount": 0.05
+            },
+            "cost": 0.00125,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonSNS",
+            "usageType": "APS2-DeliveryAttempts-SMTP",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "Notifications",
+                "amount": 100
+            },
+            "cost": 0,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AmazonSNS",
+            "usageType": "APS2-Requests-Tier1",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "Requests",
+                "amount": 100
+            },
+            "cost": 0,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AWSEvents",
+            "usageType": "APS2-ScheduledInvocation",
+            "operation": "Invocation",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "Invocations",
+                "amount": 750
+            },
+            "cost": 0,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AWSLambda",
+            "usageType": "APS2-Lambda-GB-Second-ARM",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "Lambda-GB-Second",
+                "amount": 1500
+            },
+            "cost": 0.0200001,
+            "currency": "USD",
+            "status": "VALID"
+        },
+        {
+            "serviceCode": "AWSLambda",
+            "usageType": "APS2-Request-ARM",
+            "operation": "",
+            "group": "Sydney",
+            "quantity": {
+                "unit": "Requests",
+                "amount": 750
+            },
+            "cost": 0.00015,
+            "currency": "USD",
+            "status": "VALID"
+        }
+    ]
+}

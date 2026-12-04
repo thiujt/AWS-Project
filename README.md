@@ -10,6 +10,8 @@ Data pipeline serverless trên AWS: thu thập chất lượng không khí 5 th�
 
 ## Trạng thái (04/12/2026)
 
+Phase 0 đã xác minh profile `fcaj-workshop`, project **Try Catch Finally** tại `ap-southeast-2` (Sydney), quyền IAM qua mô phỏng, đăng ký MFA, Budget $10/tháng và email của hai cảnh báo $5/$10. Workload estimate Sydney đã lưu và đối chiếu với SAM, khoảng $6,21/tháng. Chủ dự án sẽ phê duyệt riêng việc triển khai. Xem [báo cáo Phase 0](air-quality-pipeline/docs/PHASE-0.md) và [dự toán Sydney](air-quality-pipeline/docs/COST.md).
+
 **Đã xong và đã kiểm thử trên máy (chưa deploy lên AWS):**
 - Lambda Node.js 22 (`hourly` + `backfill`) — 31/31 unit test PASS, chạy thử với API Open-Meteo thật OK.
 - `template.yaml` (SAM): S3 ×2 private, CloudFront + OAC, IAM least privilege, EventBridge Scheduler, Glue + Athena workgroup, 8 CloudWatch alarms, SNS, CloudWatch dashboard — `sam validate --lint` và `sam build` OK.
@@ -18,11 +20,11 @@ Data pipeline serverless trên AWS: thu thập chất lượng không khí 5 th�
 - Script: `deploy-web`, `backfill`, `cleanup`, `dev-server`.
 
 **Chưa làm / việc tiếp theo:**
-1. Cấu hình tài khoản AWS (IAM user có MFA, `aws configure`, region `ap-southeast-1`, AWS Budget $2).
+1. Chủ dự án duyệt triển khai dựa trên báo cáo Phase 0. Giữ nguyên Spend Limit $20/tháng của project.
 2. `sam build` → `sam deploy --guided` (nhập email nhận cảnh báo) → xác nhận email SNS.
 3. `node scripts/deploy-web.mjs` → `node scripts/backfill.mjs` → mở `WebsiteUrl`.
 4. Kiểm tra trên AWS thật: alarms, metric EMF, Athena query, test lỗi (xem README trong `air-quality-pipeline/`).
-5. AWS Pricing Calculator + ảnh Billing; vẽ sơ đồ kiến trúc bằng draw.io (tự vẽ, xuất `.xml`).
+5. Đối chiếu dự toán với Billing sau khi stack chạy. Vẽ sơ đồ kiến trúc bằng draw.io (tự vẽ, xuất `.xml`).
 6. Website Workshop VI/EN theo template FCAJ; video demo; cleanup.
 
 ## Chạy thử trên máy (không cần AWS)
@@ -38,6 +40,6 @@ Yêu cầu: Node.js 22+. Để deploy cần thêm AWS CLI v2 và AWS SAM CLI.
 ## Quy tắc bảo mật cho cả nhóm
 
 - **Không commit** access key, file `.pem`, `.env`, `samconfig.toml` (đã có trong `.gitignore`).
-- Mỗi người dùng IAM user riêng có MFA, không dùng root.
+- Dùng phiên đăng nhập có MFA cho project và thông tin xác thực ngắn hạn.
 - Không đưa key/secret vào ảnh chụp màn hình trong báo cáo.
 - Xong lab phải chạy `node scripts/cleanup.mjs` để tránh phát sinh chi phí.

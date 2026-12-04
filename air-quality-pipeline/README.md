@@ -25,14 +25,16 @@ Data: [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-ap
 
 ## Prerequisites
 
-- AWS account with an IAM user (MFA enabled) — do not use the root user
+- AWS project access with MFA and temporary credentials
 - AWS CLI v2, AWS SAM CLI, Node.js 22+, Git
-- Region: `ap-southeast-1`
+- AWS project **Try Catch Finally**, profile `fcaj-workshop`, Region `ap-southeast-2` (Sydney)
 
 ```bash
-aws configure            # region ap-southeast-1, output json
-aws sts get-caller-identity
+aws configure list-profiles
+aws sts get-caller-identity --profile fcaj-workshop --region ap-southeast-2
 ```
+
+Review the [Phase 0 report](docs/PHASE-0.md) and [cost estimate](docs/COST.md). Deployment requires a verified budget, verified permissions and owner approval.
 
 ## Test locally (no AWS needed)
 
@@ -44,19 +46,22 @@ node scripts/dev-server.mjs --live    # http://localhost:5173 with real API data
 ## Deploy
 
 ```bash
-sam build
-sam deploy --guided      # stack: aqi-pipeline, region: ap-southeast-1, AlertEmail: <your email>
+sam validate --lint --profile fcaj-workshop --region ap-southeast-2
+sam build --profile fcaj-workshop --region ap-southeast-2
+sam deploy --guided --profile fcaj-workshop --region ap-southeast-2
 ```
 
+For guided deployment, use stack name `aqi-pipeline` and the email address confirmed for pipeline alerts.
+
 1. Open the email from AWS Notifications and click **Confirm subscription**.
-2. Upload the website: `node scripts/deploy-web.mjs`
-3. Load history: `node scripts/backfill.mjs` (about 90 days; re-running is safe)
+2. Upload the website with `node scripts/deploy-web.mjs --profile fcaj-workshop --region ap-southeast-2`.
+3. Load about 90 days of history with `node scripts/backfill.mjs --profile fcaj-workshop --region ap-southeast-2`. Re-running is safe.
 4. Open the `WebsiteUrl` output (printed by `sam deploy` and `deploy-web`).
 
 The first hourly run happens at minute 5 of the next hour. To run it now:
 
 ```bash
-aws lambda invoke --function-name aqi-pipeline-ingest --cli-binary-format raw-in-base64-out \
+aws lambda invoke --profile fcaj-workshop --region ap-southeast-2 --function-name aqi-pipeline-ingest --cli-binary-format raw-in-base64-out \
   --payload '{"mode":"hourly"}' out.json && cat out.json
 ```
 
@@ -68,14 +73,14 @@ Athena console → workgroup **aqi-pipeline-wg** → database **aqi_db** → pas
 
 | Scenario | How |
 |---|---|
-| Pipeline stopped (heartbeat alarm) | `sam deploy --parameter-overrides ScheduleState=DISABLED ...`, wait ~2 h |
+| Pipeline stopped (heartbeat alarm) | `sam deploy --profile fcaj-workshop --region ap-southeast-2 --parameter-overrides ScheduleState=DISABLED ...`, wait ~2 h |
 | API down (errors alarm) | Set Lambda env `API_BASE_URL=https://invalid.example.invalid` and invoke |
-| Pollution alarm without real high AQI | `aws cloudwatch set-alarm-state --alarm-name aqi-pipeline-aqi-high-hanoi --state-value ALARM --state-reason "test"` (state simulation only) |
+| Pollution alarm without real high AQI | `aws cloudwatch set-alarm-state --profile fcaj-workshop --region ap-southeast-2 --alarm-name aqi-pipeline-aqi-high-hanoi --state-value ALARM --state-reason "test"` (state simulation only) |
 
 ## Clean up
 
 ```bash
-node scripts/cleanup.mjs
+node scripts/cleanup.mjs --profile fcaj-workshop --region ap-southeast-2
 ```
 
 Stops the Lambda, empties both buckets, deletes the stack (CloudFront takes 5–15 min) and verifies. Afterwards delete the AWS Budget if unused and check Billing after 24–48 h.
