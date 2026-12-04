@@ -46,17 +46,23 @@ export async function run(event, deps) {
   throw new ValidationError(`unknown mode: ${mode}`);
 }
 
-async function mapLimit(items, limit, fn) {
-  const results = [];
+async function forEachLimit(items, limit, fn) {
   let next = 0;
+  let stopped = false;
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
-      const i = next++;
-      results[i] = await fn(items[i]);
+    while (!stopped && next < items.length) {
+      try {
+        await fn(items[next++]);
+      } catch (error) {
+        stopped = true;
+        throw error;
+      }
     }
   });
-  await Promise.all(workers);
-  return results;
+  // A failed upload must not leave requests running after Lambda reports the result.
+  const settled = await Promise.allSettled(workers);
+  const failure = settled.find((result) => result.status === 'rejected');
+  if (failure) throw failure.reason;
 }
 
 function errorInfo(err) {
@@ -71,6 +77,7 @@ async function runHourly(event, deps) {
   const vn = vnParts(now);
   const ingestedAt = toIsoSeconds(now);
   const daysToWrite = [addDays(vn.date, -1), vn.date];
+  let filesWritten = 0;
 
   const ingestCity = async (city) => {
     const started = Date.now();
@@ -97,6 +104,7 @@ async function runHourly(event, deps) {
         body: toJsonl(dayRecords),
         contentType: 'application/x-ndjson',
       });
+      filesWritten++;
       written.push(date);
     }
     return { city, records, written, skipped, durationMs: Date.now() - started };
@@ -106,13 +114,11 @@ async function runHourly(event, deps) {
 
   const summaries = new Map();
   const failed = [];
-  let filesWritten = 0;
   settled.forEach((result, i) => {
     const city = CITIES[i];
     if (result.status === 'fulfilled') {
       const { records, written, skipped, durationMs } = result.value;
       summaries.set(city.id, buildCitySummary(city, records, ingestedAt));
-      filesWritten += written.length;
       log({ level: 'INFO', event: 'city_ingested', mode: 'hourly', city: city.id, records: records.length, written, skipped, durationMs });
     } else {
       failed.push(city.id);
@@ -123,7 +129,13 @@ async function runHourly(event, deps) {
   let previous = null;
   try {
     const text = await storage.getText({ bucket: config.webBucket, key: config.dashboardKey });
-    previous = text ? JSON.parse(text) : null;
+    const snapshot = text ? JSON.parse(text) : null;
+    if (snapshot?.schemaVersion === SCHEMA_VERSION) {
+      if (!Array.isArray(snapshot.cities) || snapshot.cities.some((city) => !city || typeof city.city !== 'string')) {
+        throw new ValidationError('previous dashboard has invalid cities');
+      }
+      previous = snapshot;
+    }
   } catch (err) {
     // Best effort: without the previous file, failed cities simply show as having no data.
     log({ level: 'WARN', event: 'previous_dashboard_unreadable', ...errorInfo(err) });
@@ -132,7 +144,6 @@ async function runHourly(event, deps) {
   const dashboard =
     summaries.size > 0 ? mergeDashboard({ cities: CITIES, summaries, previous, generatedAt: ingestedAt }) : null;
 
-  // Metrics are emitted before any throw so CloudWatch still sees failures.
   for (const summary of summaries.values()) {
     if (summary.latest?.usAqi == null) continue;
     emit(
@@ -143,27 +154,36 @@ async function runHourly(event, deps) {
       }),
     );
   }
-  const ageSource = dashboard ?? (previous?.schemaVersion === SCHEMA_VERSION ? previous : null);
-  const age = dataAgeMinutes(ageSource, now);
-  emit(
-    emfLine({
-      metrics: { CitiesFailed: failed.length, ...(age === null ? {} : { DataAgeMinutes: age }) },
-      timestamp: now.getTime(),
-    }),
-  );
+  let published = previous;
+  try {
+    if (dashboard) {
+      await storage.put({
+        bucket: config.webBucket,
+        key: config.dashboardKey,
+        body: JSON.stringify(dashboard),
+        contentType: 'application/json; charset=utf-8',
+        cacheControl: 'public, max-age=300',
+      });
+      published = dashboard;
+    }
+  } catch (err) {
+    log({ level: 'ERROR', event: 'run_failed', mode: 'hourly', reason: 'dashboard_write_failed', filesWritten, requestId: deps.requestId, ...errorInfo(err) });
+    throw err;
+  } finally {
+    // The heartbeat measures the dashboard readers can still access after a failed PUT.
+    const age = dataAgeMinutes(published, now);
+    emit(
+      emfLine({
+        metrics: { CitiesFailed: failed.length, ...(age === null ? {} : { DataAgeMinutes: age }) },
+        timestamp: now.getTime(),
+      }),
+    );
+  }
 
   if (!dashboard) {
     log({ level: 'ERROR', event: 'run_failed', mode: 'hourly', reason: 'all cities failed', requestId: deps.requestId });
     throw new Error(`all ${CITIES.length} cities failed`);
   }
-
-  await storage.put({
-    bucket: config.webBucket,
-    key: config.dashboardKey,
-    body: JSON.stringify(dashboard),
-    contentType: 'application/json; charset=utf-8',
-    cacheControl: 'public, max-age=300',
-  });
 
   const result = {
     mode: 'hourly',
@@ -214,6 +234,7 @@ async function runBackfill(event, deps) {
   const { start, end, cities } = params;
   const ingestedAt = toIsoSeconds(now);
   const dates = dateRange(start, end);
+  let filesWritten = 0;
 
   const backfillCity = async (city) => {
     const api = await fetchAirQuality(
@@ -227,24 +248,23 @@ async function runBackfill(event, deps) {
     if (incomplete.length) {
       throw new ValidationError(`expected 24 hours for ${incomplete.join(', ')}`);
     }
-    await mapLimit(dates, WRITE_CONCURRENCY, (date) =>
-      storage.put({
+    await forEachLimit(dates, WRITE_CONCURRENCY, async (date) => {
+      await storage.put({
         bucket: config.dataBucket,
         key: rawKey(city.id, date),
         body: toJsonl(byDate.get(date)),
         contentType: 'application/x-ndjson',
-      }),
-    );
+      });
+      filesWritten++;
+    });
     return { files: dates.length, missingDays: 0, incomplete };
   };
 
   const settled = await Promise.allSettled(cities.map(backfillCity));
   const failed = [];
-  let filesWritten = 0;
   settled.forEach((result, i) => {
     const city = cities[i];
     if (result.status === 'fulfilled') {
-      filesWritten += result.value.files;
       log({ level: 'INFO', event: 'backfill_city', city: city.id, start, end, ...result.value });
     } else {
       failed.push(city.id);

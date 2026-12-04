@@ -19,7 +19,7 @@ Phase 1 baseline for the existing Lambda producer, Athena table and dashboard re
 | `source` | string | `open-meteo-cams` |
 | `ingested_at` | string | ISO 8601 UTC of the run |
 
-The Lambda drops times after the run's cutoff and rows with every measurement null. Invalid dates, off-hour timestamps and duplicate timestamps through the cutoff reject that city's input, as do invalid array shapes or invalid measurements in retained rows. The hourly run writes yesterday when all 24 distinct hours are available, and today when at least `max(1, current local hour + 1 − 2)` rows are available. Backfill validates that every requested day has all 24 hours before writing that city's partitions. Individual measurements may still be null. Athena Q7 checks distinct timestamps in stored rows.
+The Lambda drops times after the run's cutoff and rows with every measurement null. Invalid dates, off-hour timestamps and duplicate timestamps through the cutoff reject that city's input, as do invalid array shapes or invalid measurements in retained rows. The hourly run writes yesterday when all 24 distinct hours are available, and today when at least `max(1, current local hour + 1 − 2)` rows are available. Backfill validates that every requested day has all 24 hours before writing that city's partitions. A failed backfill PUT stops that city's queued writes and waits for its in-flight requests. Successfully written partitions remain at the same keys for a retry. Individual measurements may still be null. Athena Q7 checks distinct timestamps in stored rows.
 
 Athena uses `city` and `dt` as `string` partition keys. `dt` comes from the S3 prefix and is absent from the JSON row. Glue projects the five city IDs and daily partitions from the default `2025-01-01` through `NOW+1DAYS`. The table reads the remaining JSON fields using OpenX JsonSerDe. The Athena workgroup forces output to `athena-results/`, which expires after seven days.
 
@@ -51,4 +51,4 @@ Categories are `good` (0–50), `moderate` (51–100), `usg` (101–150), `unhea
 |---|---|---|---|
 | `USAQI` | `City` | data hour | Latest US AQI per city |
 | `CitiesFailed` | none | run time | Cities that failed in this run (0–5) |
-| `DataAgeMinutes` | none | run time | Age of the oldest latest data point among cities that have one. Omitted when none is available. |
+| `DataAgeMinutes` | none | run time | Age of the oldest latest data point in the last successfully published dashboard. Omitted when no valid timestamp is available. |
