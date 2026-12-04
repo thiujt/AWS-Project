@@ -8,56 +8,79 @@
   const WHO_PM25_24H = 15;
 
   const CITY_LINE_COLORS = {
-    hcm: '#1D4ED8',
-    hanoi: '#DC2626',
-    danang: '#0D9488',
-    cantho: '#D97706',
-    haiphong: '#7C3AED'
+    hcm: '#0F6B5E',
+    hanoi: '#C81E1E',
+    danang: '#B45309',
+    cantho: '#7E22CE',
+    haiphong: '#1F2937'
   };
-  const FALLBACK_LINE_COLORS = ['#1D4ED8', '#DC2626', '#0D9488', '#D97706', '#7C3AED'];
+  const FALLBACK_LINE_COLORS = ['#0F6B5E', '#C81E1E', '#B45309', '#7E22CE', '#1F2937'];
+
+  const AQI_SCALE_TIERS = [
+    { key: 'good', max: 50, tick: '0' },
+    { key: 'moderate', max: 100, tick: '50' },
+    { key: 'usg', max: 150, tick: '100' },
+    { key: 'unhealthy', max: 200, tick: '150' },
+    { key: 'very_unhealthy', max: 300, tick: '200' },
+    { key: 'hazardous', max: 400, tick: '300+' }
+  ];
 
   const AQI_META = {
     good: {
       viLabel: 'Tốt',
       enLabel: 'Good',
       viAdvice: 'Chất lượng không khí tốt, phù hợp cho mọi hoạt động ngoài trời.',
-      enAdvice: 'Air quality is good; suitable for all outdoor activities.'
+      enAdvice: 'Air quality is good; suitable for all outdoor activities.',
+      viShortAdvice: 'Phù hợp mọi hoạt động ngoài trời.',
+      enShortAdvice: 'Suitable for all outdoor activities.'
     },
     moderate: {
       viLabel: 'Trung bình',
       enLabel: 'Moderate',
       viAdvice: 'Chất lượng chấp nhận được; người quá nhạy cảm nên theo dõi nếu vận động mạnh.',
-      enAdvice: 'Acceptable air quality; unusually sensitive people should monitor symptoms during heavy exertion.'
+      enAdvice: 'Acceptable air quality; unusually sensitive people should monitor symptoms during heavy exertion.',
+      viShortAdvice: 'Chấp nhận được; nhóm nhạy cảm cần lưu ý.',
+      enShortAdvice: 'Acceptable; unusually sensitive people take care.'
     },
     usg: {
       viLabel: 'Kém cho nhóm nhạy cảm',
       enLabel: 'Unhealthy for Sensitive Groups',
       viAdvice: 'Người mắc bệnh hô hấp, trẻ em và người cao tuổi nên hạn chế vận động kéo dài ngoài trời.',
-      enAdvice: 'People with asthma, children and the elderly should limit prolonged outdoor exertion.'
+      enAdvice: 'People with asthma, children and the elderly should limit prolonged outdoor exertion.',
+      viShortAdvice: 'Nhóm nhạy cảm hạn chế vận động lâu ngoài trời.',
+      enShortAdvice: 'Sensitive groups: limit prolonged outdoor exertion.'
     },
     unhealthy: {
       viLabel: 'Kém',
       enLabel: 'Unhealthy',
       viAdvice: 'Mọi người nên giảm hoạt động ngoài trời kéo dài; nhóm nhạy cảm nên ở trong nhà.',
-      enAdvice: 'Everyone should reduce prolonged outdoor exertion; sensitive groups should stay indoors.'
+      enAdvice: 'Everyone should reduce prolonged outdoor exertion; sensitive groups should stay indoors.',
+      viShortAdvice: 'Giảm vận động ngoài trời; nhóm nhạy cảm ở trong nhà.',
+      enShortAdvice: 'Reduce outdoor exertion; sensitive groups stay indoors.'
     },
     very_unhealthy: {
       viLabel: 'Rất kém',
       enLabel: 'Very Unhealthy',
       viAdvice: 'Cảnh báo sức khỏe: tránh các hoạt động ngoài trời, đóng cửa sổ và cân nhắc máy lọc không khí.',
-      enAdvice: 'Health alert: avoid outdoor activities, keep windows closed and consider air filtration.'
+      enAdvice: 'Health alert: avoid outdoor activities, keep windows closed and consider air filtration.',
+      viShortAdvice: 'Tránh ra ngoài, đóng cửa sổ, dùng máy lọc khí.',
+      enShortAdvice: 'Avoid outdoors, close windows, use air filtration.'
     },
     hazardous: {
       viLabel: 'Nguy hại',
       enLabel: 'Hazardous',
       viAdvice: 'Nguy hại khẩn cấp: ở trong nhà, tránh mọi gắng sức ngoài trời và theo dõi khuyến cáo y tế.',
-      enAdvice: 'Health emergency: stay indoors, avoid all outdoor exertion and follow public-health guidance.'
+      enAdvice: 'Health emergency: stay indoors, avoid all outdoor exertion and follow public-health guidance.',
+      viShortAdvice: 'Ở trong nhà, tránh mọi gắng sức ngoài trời.',
+      enShortAdvice: 'Stay indoors and avoid all outdoor exertion.'
     },
     unknown: {
       viLabel: 'Chưa có dữ liệu',
       enLabel: 'No data yet',
       viAdvice: 'Chưa có khuyến cáo do thiếu dữ liệu hiện tại.',
-      enAdvice: 'No health advice available while current data is missing.'
+      enAdvice: 'No health advice available while current data is missing.',
+      viShortAdvice: 'Chưa có khuyến cáo.',
+      enShortAdvice: 'No advice available.'
     }
   };
 
@@ -81,6 +104,13 @@
       fetchErrorHttp: (status) => `Không thể tải dữ liệu (mã lỗi ${status}). Vui lòng thử lại.`,
       fetchErrorNetwork: 'Không thể kết nối để tải dữ liệu. Vui lòng kiểm tra mạng và thử lại.',
       fetchErrorInvalid: 'Dữ liệu trả về không hợp lệ hoặc sai phiên bản schema.',
+      heroKicker: 'Không khí hiện tại',
+      heroAvg7dLabel: 'PM2.5 trung bình 7 ngày',
+      heroDeltaWorse: (diff, avg) => `Cao hơn thường ngày: +${diff} AQI so với trung bình 7 ngày (${avg}).`,
+      heroDeltaBetter: (diff, avg) => `Trong lành hơn thường ngày: thấp hơn ${diff} AQI so với trung bình 7 ngày (${avg}).`,
+      heroDeltaSame: (avg) => `Gần mức thường ngày (trung bình 7 ngày là ${avg} AQI).`,
+      heroDeltaUnavailable: 'Chưa đủ dữ liệu chuỗi 7 ngày để so sánh với thường ngày.',
+      heroScaleAria: (city, val, cat) => `Thước đo US AQI của ${city}: ${val} (${cat}) trên thang từ 0 đến 300+`,
       citiesSectionTitle: 'Hiện trạng theo thành phố',
       citiesSectionHint: 'Chọn một thành phố để xem xu hướng 7 ngày và giờ cao điểm bên dưới.',
       chartsSectionAria: 'Biểu đồ xu hướng và giờ cao điểm',
@@ -97,9 +127,9 @@
       trendFootnote: 'Đường nét đứt thể hiện ngưỡng US EPA: 50 (Tốt), 100 (Trung bình), 150 (Kém cho nhóm nhạy cảm), 200 (Kém). Khoảng trống là giờ thiếu dữ liệu.',
       trendSummaryEmpty: 'Chưa có đủ dữ liệu chuỗi thời gian 7 ngày.',
       trendSummarySingle: (maxVal, maxTime, minVal, minTime, avgVal) =>
-        `Cao nhất: ${maxVal} lúc ${maxTime} · Thấp nhất: ${minVal} lúc ${minTime} · Trung bình: ${avgVal}`,
+        `Cao nhất ${maxVal} lúc ${maxTime}; thấp nhất ${minVal} lúc ${minTime}; trung bình ${avgVal}.`,
       trendSummaryCompare: (topCity, topVal, topTime, selCity, selVal) =>
-        `Cao nhất toàn hệ thống: ${topCity} (${topVal} lúc ${topTime}) · Đỉnh của ${selCity}: ${selVal}`,
+        `Cao nhất toàn hệ thống là ${topCity} (${topVal} lúc ${topTime}); đỉnh của ${selCity} là ${selVal}.`,
       trendAriaSingle: (city) => `Biểu đồ đường xu hướng US AQI 7 ngày của ${city}`,
       trendAriaCompare: 'Biểu đồ đường so sánh xu hướng US AQI 7 ngày của 5 thành phố',
       hourlyTitle: (city) => `Giờ cao điểm ô nhiễm (PM2.5) — ${city}`,
@@ -107,7 +137,7 @@
       hourlyFootnote: 'Đường tham chiếu WHO 2021 (15 µg/m³) là khuyến cáo cho trung bình 24 giờ, chỉ hiển thị để tham khảo; một giờ riêng lẻ vượt đường này không có nghĩa là cả ngày vượt khuyến cáo.',
       hourlySummaryEmpty: 'Chưa có đủ dữ liệu trung bình theo giờ trong ngày.',
       hourlySummaryText: (peakHour, peakVal, lowHour, lowVal, overCount, validCount) =>
-        `Giờ cao điểm: ${peakHour} (TB ${peakVal} µg/m³) · Thấp nhất: ${lowHour} (TB ${lowVal} µg/m³) · Mốc WHO 15 µg/m³ áp dụng cho trung bình 24 giờ — xem số ngày vượt ở bảng xếp hạng.`,
+        `Giờ cao điểm ${peakHour} (TB ${peakVal} µg/m³), thấp nhất ${lowHour} (TB ${lowVal} µg/m³). Mốc WHO 15 µg/m³ áp dụng cho trung bình 24 giờ — xem số ngày vượt ở bảng xếp hạng.`,
       hourlyAria: (city) => `Biểu đồ cột trung bình PM2.5 theo giờ trong ngày của ${city}`,
       hourlyLegendNormal: 'TB theo giờ (µg/m³)',
       hourlyLegendPeak: 'Giờ cao điểm nhất',
@@ -164,6 +194,13 @@
       fetchErrorHttp: (status) => `Could not load air quality data (HTTP ${status}). Please retry.`,
       fetchErrorNetwork: 'Network error while loading air quality data. Please check your connection and retry.',
       fetchErrorInvalid: 'Received invalid data format or unsupported schema version.',
+      heroKicker: 'Air quality right now',
+      heroAvg7dLabel: '7-day avg PM2.5',
+      heroDeltaWorse: (diff, avg) => `Worse than usual: +${diff} AQI above the 7-day average (${avg}).`,
+      heroDeltaBetter: (diff, avg) => `Better than usual: ${diff} AQI below the 7-day average (${avg}).`,
+      heroDeltaSame: (avg) => `Near usual levels (7-day average is ${avg} AQI).`,
+      heroDeltaUnavailable: 'Not enough 7-day data to compare with usual levels.',
+      heroScaleAria: (city, val, cat) => `${city} US AQI position: ${val} (${cat}) on a 0 to 300+ scale`,
       citiesSectionTitle: 'Current status by city',
       citiesSectionHint: 'Select a city to inspect its 7-day trend and peak pollution hours below.',
       chartsSectionAria: 'Trend and peak hours charts',
@@ -180,9 +217,9 @@
       trendFootnote: 'Dashed guide lines mark US EPA thresholds: 50 (Good), 100 (Moderate), 150 (Unhealthy for Sensitive Groups), 200 (Unhealthy). Gaps indicate missing hours.',
       trendSummaryEmpty: 'Not enough 7-day time-series data available.',
       trendSummarySingle: (maxVal, maxTime, minVal, minTime, avgVal) =>
-        `Peak: ${maxVal} at ${maxTime} · Lowest: ${minVal} at ${minTime} · Average: ${avgVal}`,
+        `Peak ${maxVal} at ${maxTime}; lowest ${minVal} at ${minTime}; average ${avgVal}.`,
       trendSummaryCompare: (topCity, topVal, topTime, selCity, selVal) =>
-        `Highest overall: ${topCity} (${topVal} at ${topTime}) · ${selCity} peak: ${selVal}`,
+        `Highest overall is ${topCity} (${topVal} at ${topTime}); ${selCity} peak is ${selVal}.`,
       trendAriaSingle: (city) => `Line chart of 7-day US AQI trend for ${city}`,
       trendAriaCompare: 'Line chart comparing 7-day US AQI trends across 5 cities',
       hourlyTitle: (city) => `Peak pollution hours (PM2.5) — ${city}`,
@@ -190,7 +227,7 @@
       hourlyFootnote: 'The WHO 2021 line (15 µg/m³) is a guideline for the 24-hour mean, shown for reference only; a single hour above the line does not mean the whole day exceeds it.',
       hourlySummaryEmpty: 'Not enough hourly average data for this city.',
       hourlySummaryText: (peakHour, peakVal, lowHour, lowVal, overCount, validCount) =>
-        `Peak hour: ${peakHour} (avg ${peakVal} µg/m³) · Lowest: ${lowHour} (avg ${lowVal} µg/m³) · The WHO 15 µg/m³ guideline applies to the 24-hour mean — see days over WHO in the ranking.`,
+        `Peak hour ${peakHour} (avg ${peakVal} µg/m³), lowest ${lowHour} (avg ${lowVal} µg/m³). The WHO 15 µg/m³ guideline applies to the 24-hour mean — see days over WHO in the ranking.`,
       hourlyAria: (city) => `Bar chart of average PM2.5 by hour of day for ${city}`,
       hourlyLegendNormal: 'Hourly avg (µg/m³)',
       hourlyLegendPeak: 'Worst hour',
@@ -363,7 +400,8 @@
     const meta = AQI_META[categoryKey] || AQI_META.unknown;
     return {
       label: state.lang === 'en' ? meta.enLabel : meta.viLabel,
-      advice: state.lang === 'en' ? meta.enAdvice : meta.viAdvice
+      advice: state.lang === 'en' ? meta.enAdvice : meta.viAdvice,
+      shortAdvice: state.lang === 'en' ? meta.enShortAdvice : meta.viShortAdvice
     };
   }
 
@@ -382,6 +420,16 @@
     }
     if (text !== undefined && text !== null) {
       node.textContent = text;
+    }
+    return node;
+  }
+
+  function svgEl(tag, attrs) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attrs) {
+      Object.entries(attrs).forEach(([k, v]) => {
+        node.setAttribute(k, String(v));
+      });
     }
     return node;
   }
@@ -498,7 +546,10 @@
     const errorEl = document.getElementById('error-banner');
     const errorMsgEl = document.getElementById('error-message');
 
-    if (loadingEl) loadingEl.classList.add('is-hidden');
+    if (loadingEl) {
+      loadingEl.setAttribute('aria-busy', 'false');
+      loadingEl.classList.add('is-hidden');
+    }
     if (!state.data && contentEl) {
       contentEl.classList.add('is-hidden');
     }
@@ -533,6 +584,163 @@
     renderDashboard();
   }
 
+  function mapAqiToScaleX(aqi) {
+    if (typeof aqi !== 'number' || !Number.isFinite(aqi)) return null;
+    const v = Math.max(0, aqi);
+    let rawX;
+    if (v <= 50) rawX = (v / 50) * 100;
+    else if (v <= 100) rawX = 100 + ((v - 50) / 50) * 100;
+    else if (v <= 150) rawX = 200 + ((v - 100) / 50) * 100;
+    else if (v <= 200) rawX = 300 + ((v - 150) / 50) * 100;
+    else if (v <= 300) rawX = 400 + ((v - 200) / 100) * 100;
+    else rawX = 500 + Math.min(100, ((v - 300) / 100) * 100);
+    return Math.max(8, Math.min(592, Math.round(rawX)));
+  }
+
+  function buildHeroScaleSvg(aqiValue, cityName, categoryLabel) {
+    const svg = svgEl('svg', {
+      class: 'aqi-scale-svg',
+      viewBox: '0 0 600 42',
+      role: 'img',
+      'aria-label': t(
+        'heroScaleAria',
+        cityName,
+        typeof aqiValue === 'number' && Number.isFinite(aqiValue) ? formatNumber(aqiValue, 0) : '—',
+        categoryLabel
+      )
+    });
+
+    AQI_SCALE_TIERS.forEach((tier, idx) => {
+      const x = idx * 100;
+      const w = idx === AQI_SCALE_TIERS.length - 1 ? 100 : 98;
+      svg.appendChild(svgEl('rect', {
+        class: `aqi-scale-svg__seg aqi-scale-svg__seg--${tier.key}`,
+        x,
+        y: 12,
+        width: w,
+        height: 10,
+        rx: 2
+      }));
+
+      const tickText = svgEl('text', {
+        class: 'aqi-scale-svg__tick',
+        x: idx === 0 ? 0 : x,
+        y: 38,
+        'text-anchor': idx === 0 ? 'start' : 'middle'
+      });
+      tickText.textContent = tier.tick;
+      svg.appendChild(tickText);
+    });
+
+    const markerX = mapAqiToScaleX(aqiValue);
+    if (markerX !== null) {
+      svg.appendChild(svgEl('circle', {
+        class: 'aqi-scale-svg__marker',
+        cx: markerX,
+        cy: 17,
+        r: 7.5
+      }));
+      svg.appendChild(svgEl('circle', {
+        class: 'aqi-scale-svg__marker-dot',
+        cx: markerX,
+        cy: 17,
+        r: 2.5
+      }));
+    }
+
+    return svg;
+  }
+
+  function renderHero() {
+    const heroEl = document.getElementById('city-hero');
+    const nameEl = document.getElementById('hero-city-name');
+    const observedEl = document.getElementById('hero-observed');
+    const aqiEl = document.getElementById('hero-aqi');
+    const catEl = document.getElementById('hero-category');
+    const deltaEl = document.getElementById('hero-delta');
+    const adviceEl = document.getElementById('hero-advice');
+    const scaleEl = document.getElementById('hero-scale');
+    const pm25El = document.getElementById('hero-pm25');
+    const pm10El = document.getElementById('hero-pm10');
+    const avgPm25El = document.getElementById('hero-avg-pm25');
+    if (!heroEl || !state.data) return;
+
+    const selected = getSelectedCity();
+    if (!selected) return;
+
+    const latest = selected.latest;
+    const category = resolveCategory(latest);
+    const catText = getCategoryText(category);
+    const cityName = getCityName(selected);
+    const hasAqi = latest && typeof latest.usAqi === 'number' && Number.isFinite(latest.usAqi);
+
+    heroEl.className = `hero hero--${category}`;
+    if (nameEl) nameEl.textContent = cityName;
+
+    if (observedEl) {
+      const obsText = latest && latest.tsLocal
+        ? `${t('dataHourPrefix')}${formatLocalShort(latest.tsLocal)}`
+        : t('noDataTime');
+      observedEl.textContent = selected.stale ? `${obsText} (${t('cityStaleBadge')})` : obsText;
+    }
+
+    if (aqiEl) aqiEl.textContent = hasAqi ? formatNumber(latest.usAqi, 0) : '—';
+
+    if (catEl) {
+      catEl.replaceChildren(
+        el('span', 'aqi-swatch'),
+        el('span', '', catText.label)
+      );
+      catEl.firstChild.setAttribute('aria-hidden', 'true');
+    }
+
+    if (deltaEl) {
+      const stats = getSeriesStats(selected.series);
+      deltaEl.className = 'hero__delta';
+      if (hasAqi && stats && Number.isFinite(stats.avgVal)) {
+        const diff = Math.round(latest.usAqi - stats.avgVal);
+        const avgStr = formatNumber(stats.avgVal, 0);
+        if (diff > 5) {
+          deltaEl.classList.add('hero__delta--worse');
+          deltaEl.textContent = t('heroDeltaWorse', formatNumber(diff, 0), avgStr);
+        } else if (diff < -5) {
+          deltaEl.classList.add('hero__delta--better');
+          deltaEl.textContent = t('heroDeltaBetter', formatNumber(Math.abs(diff), 0), avgStr);
+        } else {
+          deltaEl.classList.add('hero__delta--same');
+          deltaEl.textContent = t('heroDeltaSame', avgStr);
+        }
+      } else {
+        deltaEl.classList.add('hero__delta--same');
+        deltaEl.textContent = t('heroDeltaUnavailable');
+      }
+    }
+
+    if (adviceEl) adviceEl.textContent = catText.advice;
+
+    if (scaleEl) {
+      scaleEl.replaceChildren(
+        buildHeroScaleSvg(hasAqi ? latest.usAqi : null, cityName, catText.label)
+      );
+    }
+
+    if (pm25El) {
+      pm25El.textContent = latest && typeof latest.pm2_5 === 'number' && Number.isFinite(latest.pm2_5)
+        ? `${formatNumber(latest.pm2_5, 1)} µg/m³`
+        : '—';
+    }
+    if (pm10El) {
+      pm10El.textContent = latest && typeof latest.pm10 === 'number' && Number.isFinite(latest.pm10)
+        ? `${formatNumber(latest.pm10, 1)} µg/m³`
+        : '—';
+    }
+    if (avgPm25El) {
+      avgPm25El.textContent = selected.avgPm25 !== null
+        ? `${formatNumber(selected.avgPm25, 1)} µg/m³`
+        : '—';
+    }
+  }
+
   function renderCityCards() {
     const container = document.getElementById('city-cards');
     if (!container || !state.data) return;
@@ -561,40 +769,51 @@
       card.addEventListener('click', () => selectCity(city.city));
 
       const top = el('div', 'city-card__top');
-      const nameEl = el('h3', 'city-card__name', getCityName(city));
-      top.appendChild(nameEl);
+      top.appendChild(el('h3', 'city-card__name', getCityName(city)));
 
-      const badges = el('div', 'city-card__badges');
+      const statusWrap = el('div', 'city-card__status');
       if (city.stale) {
-        badges.appendChild(el('span', 'badge-stale', t('cityStaleBadge')));
+        statusWrap.appendChild(el('span', 'city-card__stale', t('cityStaleBadge')));
       }
       if (isSelected) {
-        badges.appendChild(el('span', 'badge-selected', t('citySelectedBadge')));
+        statusWrap.appendChild(el('span', 'city-card__selected', t('citySelectedBadge')));
       }
-      if (badges.childNodes.length > 0) {
-        top.appendChild(badges);
+      if (statusWrap.childNodes.length > 0) {
+        top.appendChild(statusWrap);
       }
       card.appendChild(top);
 
       const aqiRow = el('div', 'city-card__aqi-row');
-      const aqiGroup = el('div', 'city-card__aqi-group');
-      aqiGroup.appendChild(el('span', 'city-card__aqi', aqiVal));
-      aqiGroup.appendChild(el('span', 'city-card__aqi-label', 'US AQI'));
-      aqiRow.appendChild(aqiGroup);
-
-      const catBadge = el('span', `aqi-badge aqi-badge--${category}`, catText.label);
-      aqiRow.appendChild(catBadge);
+      aqiRow.appendChild(el('span', 'city-card__aqi', aqiVal));
+      aqiRow.appendChild(el('span', 'city-card__unit', 'US AQI'));
       card.appendChild(aqiRow);
 
+      const catRow = el('div', 'city-card__category');
+      const swatch = el('span', 'aqi-swatch');
+      swatch.setAttribute('aria-hidden', 'true');
+      catRow.appendChild(swatch);
+      catRow.appendChild(el('span', '', catText.label));
+      card.appendChild(catRow);
+
+      const scaleBar = el('div', 'city-card__scale');
+      scaleBar.setAttribute('aria-hidden', 'true');
+      AQI_SCALE_TIERS.forEach((tier) => {
+        const segClass = tier.key === category
+          ? `city-card__scale-seg city-card__scale-seg--active city-card__scale-seg--${tier.key}`
+          : 'city-card__scale-seg';
+        scaleBar.appendChild(el('span', segClass));
+      });
+      card.appendChild(scaleBar);
+
       const metrics = el('div', 'city-card__metrics');
-      const pm25Item = el('div', 'metric-item');
-      pm25Item.appendChild(el('span', 'metric-item__label', 'PM2.5'));
-      pm25Item.appendChild(el('span', 'metric-item__value', pm25Val));
+      const pm25Item = el('div', 'city-card__metric');
+      pm25Item.appendChild(el('span', 'city-card__metric-label', 'PM2.5'));
+      pm25Item.appendChild(el('span', 'city-card__metric-val', pm25Val));
       metrics.appendChild(pm25Item);
 
-      const pm10Item = el('div', 'metric-item');
-      pm10Item.appendChild(el('span', 'metric-item__label', 'PM10'));
-      pm10Item.appendChild(el('span', 'metric-item__value', pm10Val));
+      const pm10Item = el('div', 'city-card__metric');
+      pm10Item.appendChild(el('span', 'city-card__metric-label', 'PM10'));
+      pm10Item.appendChild(el('span', 'city-card__metric-val', pm10Val));
       metrics.appendChild(pm10Item);
       card.appendChild(metrics);
 
@@ -603,7 +822,7 @@
         : t('noDataTime');
       card.appendChild(el('p', 'city-card__time', timeStr));
 
-      card.appendChild(el('p', 'city-card__advice', catText.advice));
+      card.appendChild(el('p', 'city-card__advice', catText.shortAdvice));
 
       container.appendChild(card);
     });
@@ -616,15 +835,15 @@
       if (!chartArea || !scales || !scales.y) return;
 
       const thresholds = [
-        { value: 50, color: '#16A34A', text: '50' },
-        { value: 100, color: '#CA8A04', text: '100' },
-        { value: 150, color: '#EA580C', text: '150' },
-        { value: 200, color: '#DC2626', text: '200' },
-        { value: 300, color: '#7E0023', text: '300' }
+        { value: 50, color: '#15803D', text: '50' },
+        { value: 100, color: '#A16207', text: '100' },
+        { value: 150, color: '#C2410C', text: '150' },
+        { value: 200, color: '#B91C1C', text: '200' },
+        { value: 300, color: '#7A102B', text: '300' }
       ];
 
       ctx.save();
-      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.font = '600 11px "Be Vietnam Pro", sans-serif';
       ctx.textBaseline = 'middle';
 
       thresholds.forEach((th) => {
@@ -646,7 +865,7 @@
         const boxY = y - 9;
 
         ctx.setLineDash([]);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
         ctx.fillRect(boxX, boxY, labelW, 18);
         ctx.fillStyle = th.color;
         ctx.fillText(th.text, boxX + 5, y);
@@ -673,13 +892,13 @@
       ctx.beginPath();
       ctx.setLineDash([6, 4]);
       ctx.lineWidth = 2;
-      ctx.strokeStyle = '#B91C1C';
+      ctx.strokeStyle = '#991B1B';
       ctx.moveTo(chartArea.left, y);
       ctx.lineTo(chartArea.right, y);
       ctx.stroke();
 
       ctx.setLineDash([]);
-      ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
       const padX = 7;
       const textWidth = ctx.measureText(label).width;
       const boxW = textWidth + padX * 2;
@@ -687,13 +906,13 @@
       const boxX = chartArea.right - boxW - 4;
       const boxY = Math.max(chartArea.top + 2, y - boxH - 4);
 
-      ctx.fillStyle = 'rgba(254, 242, 242, 0.95)';
-      ctx.strokeStyle = '#DC2626';
+      ctx.fillStyle = 'rgba(253, 236, 236, 0.95)';
+      ctx.strokeStyle = '#C81E1E';
       ctx.lineWidth = 1;
       ctx.fillRect(boxX, boxY, boxW, boxH);
       ctx.strokeRect(boxX, boxY, boxW, boxH);
 
-      ctx.fillStyle = '#991B1B';
+      ctx.fillStyle = '#691111';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, boxX + padX, boxY + boxH / 2);
       ctx.restore();
@@ -831,7 +1050,7 @@
 
       const color = state.compareAll
         ? (CITY_LINE_COLORS[city.city] || FALLBACK_LINE_COLORS[idx % FALLBACK_LINE_COLORS.length])
-        : '#1E40AF';
+        : '#0F6B5E';
 
       const isSelectedCity = city.city === selected.city;
 
@@ -839,7 +1058,7 @@
         label: getCityName(city),
         data: labels.map((ts) => (valueByTime.has(ts) ? valueByTime.get(ts) : null)),
         borderColor: color,
-        backgroundColor: state.compareAll ? color : 'rgba(30, 64, 175, 0.08)',
+        backgroundColor: state.compareAll ? color : 'rgba(15, 107, 94, 0.10)',
         fill: !state.compareAll,
         borderWidth: state.compareAll && !isSelectedCity ? 2 : 2.5,
         pointRadius: labels.length <= 24 ? 3 : 0,
@@ -877,8 +1096,8 @@
             labels: {
               usePointStyle: true,
               boxWidth: 10,
-              color: '#334155',
-              font: { size: 12 }
+              color: '#14201B',
+              font: { size: 12, family: '"Be Vietnam Pro", sans-serif' }
             }
           },
           tooltip: {
@@ -905,8 +1124,8 @@
               autoSkip: true,
               maxRotation: 0,
               maxTicksLimit: isNarrow ? 5 : 8,
-              color: '#475569',
-              font: { size: 11 },
+              color: '#4A5B53',
+              font: { size: 11, family: '"Be Vietnam Pro", sans-serif' },
               callback(value) {
                 const raw = this.getLabelForValue(value);
                 return formatLocalTick(raw);
@@ -917,11 +1136,11 @@
             beginAtZero: true,
             suggestedMax: 160,
             grid: {
-              color: '#E2E8F0'
+              color: '#DDE3DE'
             },
             ticks: {
-              color: '#475569',
-              font: { size: 11 },
+              color: '#4A5B53',
+              font: { size: 11, family: '"Be Vietnam Pro", sans-serif' },
               callback(value) {
                 return formatNumber(value, 0);
               }
@@ -994,8 +1213,8 @@
       return;
     }
 
-    const barColors = values.map((_, idx) => (idx === maxIdx ? '#DC2626' : '#3B82F6'));
-    const barBorders = values.map((_, idx) => (idx === maxIdx ? '#991B1B' : '#1D4ED8'));
+    const barColors = values.map((_, idx) => (idx === maxIdx ? '#C81E1E' : 'rgba(15, 107, 94, 0.72)'));
+    const barBorders = values.map((_, idx) => (idx === maxIdx ? '#691111' : '#0F6B5E'));
 
     if (state.hourlyChart) {
       state.hourlyChart.destroy();
@@ -1013,7 +1232,7 @@
             backgroundColor: barColors,
             borderColor: barBorders,
             borderWidth: 1,
-            borderRadius: 4
+            borderRadius: 3
           }
         ]
       },
@@ -1055,8 +1274,8 @@
               autoSkip: true,
               maxRotation: 0,
               maxTicksLimit: 8,
-              color: '#475569',
-              font: { size: 11 },
+              color: '#4A5B53',
+              font: { size: 11, family: '"Be Vietnam Pro", sans-serif' },
               callback(value, index) {
                 const lbl = this.getLabelForValue(value);
                 return index % 3 === 0 ? lbl.slice(0, 2) + 'h' : '';
@@ -1067,11 +1286,11 @@
             beginAtZero: true,
             suggestedMax: 22,
             grid: {
-              color: '#E2E8F0'
+              color: '#DDE3DE'
             },
             ticks: {
-              color: '#475569',
-              font: { size: 11 },
+              color: '#4A5B53',
+              font: { size: 11, family: '"Be Vietnam Pro", sans-serif' },
               callback(value) {
                 return formatNumber(value, 0);
               }
@@ -1105,8 +1324,8 @@
       const tr = el('tr', isSelected ? 'ranking-row--selected' : '');
 
       const rankTd = el('td');
-      const rankBadge = el('span', idx === 0 && city.avgPm25 !== null ? 'rank-num rank-num--top' : 'rank-num', formatNumber(idx + 1, 0));
-      rankTd.appendChild(rankBadge);
+      const rankNum = el('span', idx === 0 && city.avgPm25 !== null ? 'rank-num rank-num--top' : 'rank-num', formatNumber(idx + 1, 0));
+      rankTd.appendChild(rankNum);
       tr.appendChild(rankTd);
 
       const cityTd = el('td');
@@ -1114,9 +1333,9 @@
       cityBtn.type = 'button';
       cityBtn.addEventListener('click', () => {
         selectCity(city.city);
-        const chartsEl = document.getElementById('trend-heading');
-        if (chartsEl && typeof chartsEl.scrollIntoView === 'function') {
-          chartsEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+        const heroEl = document.getElementById('city-hero') || document.getElementById('trend-heading');
+        if (heroEl && typeof heroEl.scrollIntoView === 'function') {
+          heroEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
         }
       });
       cityTd.appendChild(cityBtn);
@@ -1128,12 +1347,20 @@
 
       const whoTd = el('td');
       if (city.daysOverWho24h !== null) {
-        const pillClass = city.daysOverWho24h >= Math.ceil(windowDays * 0.7)
-          ? 'who-days-pill who-days-pill--high'
-          : 'who-days-pill';
-        whoTd.appendChild(
-          el('span', pillClass, t('daysOverWhoValue', formatNumber(city.daysOverWho24h, 0), formatNumber(windowDays, 0)))
-        );
+        const isHigh = city.daysOverWho24h >= Math.ceil(windowDays * 0.7);
+        const wrap = el('span', isHigh ? 'who-days who-days--high' : 'who-days');
+        const bar = el('span', 'who-days__bar');
+        bar.setAttribute('aria-hidden', 'true');
+        for (let d = 0; d < windowDays; d += 1) {
+          let segClass = 'who-days__seg';
+          if (d < city.daysOverWho24h) {
+            segClass += isHigh ? ' who-days__seg--high' : ' who-days__seg--filled';
+          }
+          bar.appendChild(el('span', segClass));
+        }
+        wrap.appendChild(bar);
+        wrap.appendChild(el('span', '', t('daysOverWhoValue', formatNumber(city.daysOverWho24h, 0), formatNumber(windowDays, 0))));
+        whoTd.appendChild(wrap);
       } else {
         whoTd.textContent = '—';
       }
@@ -1164,9 +1391,13 @@
       return;
     }
 
-    if (loadingEl) loadingEl.classList.add('is-hidden');
+    if (loadingEl) {
+      loadingEl.setAttribute('aria-busy', 'false');
+      loadingEl.classList.add('is-hidden');
+    }
     if (contentEl) contentEl.classList.remove('is-hidden');
 
+    renderHero();
     renderCityCards();
     renderTrendChart();
     renderHourlyChart();
@@ -1252,7 +1483,10 @@
         clearErrorState();
         if (!state.data) {
           const loadingEl = document.getElementById('loading-state');
-          if (loadingEl) loadingEl.classList.remove('is-hidden');
+          if (loadingEl) {
+            loadingEl.setAttribute('aria-busy', 'true');
+            loadingEl.classList.remove('is-hidden');
+          }
         }
         fetchDashboard();
       });

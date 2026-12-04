@@ -16,10 +16,13 @@
     <div class="container site-header__inner">
       <div class="brand">
         <svg class="brand__logo" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="#1E40AF"/>
-          <path d="M6 12h13a3 3 0 1 0-3-3" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M6 17h17a3 3 0 1 1-3 3" fill="none" stroke="#93C5FD" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M6 22h9a2.5 2.5 0 1 1-2.5 2.5" fill="none" stroke="#FACC15" stroke-width="2.4" stroke-linecap="round"/>
+          <rect width="32" height="32" rx="7" fill="#14201B"/>
+          <path d="M6 12.5h12.5a2.75 2.75 0 1 0-2.75-2.75" fill="none" stroke="#F7F8F6" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M6 17.5h16.5a2.5 2.5 0 1 1-2.5 2.5" fill="none" stroke="#5EEAD4" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="6" y="23.5" width="4.5" height="3" rx="1" fill="#22C55E"/>
+          <rect x="11.5" y="23.5" width="4.5" height="3" rx="1" fill="#EAB308"/>
+          <rect x="17" y="23.5" width="4.5" height="3" rx="1" fill="#EA580C"/>
+          <rect x="22.5" y="23.5" width="3.5" height="3" rx="1" fill="#C81E1E"/>
         </svg>
         <div class="brand__text">
           <p class="brand__title" data-i18n="siteTitle">Chất lượng không khí Việt Nam</p>
@@ -52,54 +55,52 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="architecture-heading">
+    <section class="about-section" aria-labelledby="architecture-heading">
       <h2 class="section-title" id="architecture-heading" data-i18n="archHeading">Cách hệ thống hoạt động</h2>
       <div class="pipeline-diagram-wrap">
         <svg class="pipeline-diagram" viewBox="0 0 860 190" role="img" aria-label="Sơ đồ luồng dữ liệu AWS: Open-Meteo tới Lambda, S3, Athena, CloudFront và CloudWatch với SNS" data-i18n-aria-label="archDiagramAria">
           <defs>
             <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E40AF"/>
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F6B5E"/>
             </marker>
           </defs>
-          <!-- Top row: Open-Meteo -> Lambda -> S3 -> CloudFront -> Citizens -->
-          <rect x="10" y="20" width="140" height="64" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-          <text x="80" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Open-Meteo</text>
-          <text x="80" y="66" text-anchor="middle" font-size="11" fill="#475569">CAMS Model API</text>
+          <rect x="10" y="20" width="140" height="64" rx="8" fill="#FFFFFF" stroke="#CFD8D3" stroke-width="1.5"/>
+          <text x="80" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#14201B">Open-Meteo</text>
+          <text x="80" y="66" text-anchor="middle" font-size="11" fill="#4A5B53">CAMS Model API</text>
 
-          <line x1="150" y1="52" x2="184" y2="52" stroke="#1E40AF" stroke-width="2" marker-end="url(#arrow-head)"/>
+          <line x1="150" y1="52" x2="184" y2="52" stroke="#0F6B5E" stroke-width="2" marker-end="url(#arrow-head)"/>
 
-          <rect x="188" y="20" width="144" height="64" rx="10" fill="#EFF6FF" stroke="#1E40AF" stroke-width="1.5"/>
-          <text x="260" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">AWS Lambda</text>
-          <text x="260" y="66" text-anchor="middle" font-size="11" fill="#334155">Hourly Ingestion</text>
+          <rect x="188" y="20" width="144" height="64" rx="8" fill="#E6F2F0" stroke="#0F6B5E" stroke-width="1.5"/>
+          <text x="260" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#0B4F45">AWS Lambda</text>
+          <text x="260" y="66" text-anchor="middle" font-size="11" fill="#243B34">Hourly Ingestion</text>
 
-          <line x1="332" y1="52" x2="366" y2="52" stroke="#1E40AF" stroke-width="2" marker-end="url(#arrow-head)"/>
+          <line x1="332" y1="52" x2="366" y2="52" stroke="#0F6B5E" stroke-width="2" marker-end="url(#arrow-head)"/>
 
-          <rect x="370" y="20" width="144" height="64" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-          <text x="442" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Amazon S3</text>
-          <text x="442" y="66" text-anchor="middle" font-size="11" fill="#475569">History + JSON</text>
+          <rect x="370" y="20" width="144" height="64" rx="8" fill="#FFFFFF" stroke="#CFD8D3" stroke-width="1.5"/>
+          <text x="442" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#14201B">Amazon S3</text>
+          <text x="442" y="66" text-anchor="middle" font-size="11" fill="#4A5B53">History + JSON</text>
 
-          <line x1="514" y1="52" x2="548" y2="52" stroke="#1E40AF" stroke-width="2" marker-end="url(#arrow-head)"/>
+          <line x1="514" y1="52" x2="548" y2="52" stroke="#0F6B5E" stroke-width="2" marker-end="url(#arrow-head)"/>
 
-          <rect x="552" y="20" width="148" height="64" rx="10" fill="#EFF6FF" stroke="#1E40AF" stroke-width="1.5"/>
-          <text x="626" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">CloudFront</text>
-          <text x="626" y="66" text-anchor="middle" font-size="11" fill="#334155">HTTPS Private S3</text>
+          <rect x="552" y="20" width="148" height="64" rx="8" fill="#E6F2F0" stroke="#0F6B5E" stroke-width="1.5"/>
+          <text x="626" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#0B4F45">CloudFront</text>
+          <text x="626" y="66" text-anchor="middle" font-size="11" fill="#243B34">HTTPS Private S3</text>
 
-          <line x1="700" y1="52" x2="734" y2="52" stroke="#1E40AF" stroke-width="2" marker-end="url(#arrow-head)"/>
+          <line x1="700" y1="52" x2="734" y2="52" stroke="#0F6B5E" stroke-width="2" marker-end="url(#arrow-head)"/>
 
-          <rect x="738" y="20" width="112" height="64" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-          <text x="794" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Web UI</text>
-          <text x="794" y="66" text-anchor="middle" font-size="11" fill="#475569">Mobile &amp; Desktop</text>
+          <rect x="738" y="20" width="112" height="64" rx="8" fill="#FFFFFF" stroke="#CFD8D3" stroke-width="1.5"/>
+          <text x="794" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#14201B">Web UI</text>
+          <text x="794" y="66" text-anchor="middle" font-size="11" fill="#4A5B53">Mobile &amp; Desktop</text>
 
-          <!-- Bottom row: CloudWatch -> SNS, S3 -> Athena -->
-          <line x1="260" y1="84" x2="260" y2="112" stroke="#1E40AF" stroke-width="2" marker-end="url(#arrow-head)"/>
-          <rect x="180" y="116" width="160" height="58" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
-          <text x="260" y="141" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">CloudWatch + SNS</text>
-          <text x="260" y="159" text-anchor="middle" font-size="11" fill="#78350F">Logs &amp; Email Alerts</text>
+          <line x1="260" y1="84" x2="260" y2="112" stroke="#0F6B5E" stroke-width="2" marker-end="url(#arrow-head)"/>
+          <rect x="180" y="116" width="160" height="58" rx="8" fill="#FEF9E1" stroke="#A16207" stroke-width="1.5"/>
+          <text x="260" y="141" text-anchor="middle" font-size="12.5" font-weight="700" fill="#422006">CloudWatch + SNS</text>
+          <text x="260" y="159" text-anchor="middle" font-size="11" fill="#713F12">Logs &amp; Email Alerts</text>
 
-          <line x1="442" y1="84" x2="442" y2="112" stroke="#1E40AF" stroke-width="2" marker-end="url(#arrow-head)"/>
-          <rect x="366" y="116" width="152" height="58" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-          <text x="442" y="141" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Amazon Athena</text>
-          <text x="442" y="159" text-anchor="middle" font-size="11" fill="#475569">SQL Trend Analysis</text>
+          <line x1="442" y1="84" x2="442" y2="112" stroke="#0F6B5E" stroke-width="2" marker-end="url(#arrow-head)"/>
+          <rect x="366" y="116" width="152" height="58" rx="8" fill="#FFFFFF" stroke="#CFD8D3" stroke-width="1.5"/>
+          <text x="442" y="141" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14201B">Amazon Athena</text>
+          <text x="442" y="159" text-anchor="middle" font-size="11" fill="#4A5B53">SQL Trend Analysis</text>
         </svg>
       </div>
 
@@ -135,7 +136,7 @@
       </ol>
     </section>
 
-    <section class="panel" aria-labelledby="limits-heading">
+    <section class="about-section" aria-labelledby="limits-heading">
       <h2 class="section-title" id="limits-heading" data-i18n="limitsHeading">Giới hạn của dữ liệu</h2>
       <ul class="limitations-list">
         <li data-i18n="limit1">Dữ liệu sử dụng là kết quả mô hình khí quyển (Copernicus Atmosphere Monitoring Service — CAMS) qua Open-Meteo, không phải số đo trực tiếp từ trạm quan trắc mặt đất chính thức.</li>
@@ -144,7 +145,7 @@
       </ul>
     </section>
 
-    <section class="panel" aria-labelledby="aqi-scale-heading">
+    <section class="about-section" aria-labelledby="aqi-scale-heading">
       <h2 class="section-title" id="aqi-scale-heading" data-i18n="aqiScaleHeading">Bảng phân loại chỉ số US AQI</h2>
       <div class="table-scroll">
         <table class="aqi-table">
@@ -158,32 +159,32 @@
           <tbody id="aqi-scale-body">
             <tr>
               <td class="aqi-range">0–50</td>
-              <td><span class="aqi-badge aqi-badge--good" data-aqi-label="good">Tốt</span></td>
+              <td><span class="aqi-level aqi-level--good"><span class="aqi-swatch" aria-hidden="true"></span><span data-aqi-label="good">Tốt</span></span></td>
               <td data-aqi-advice="good">Chất lượng không khí tốt, phù hợp cho mọi hoạt động ngoài trời.</td>
             </tr>
             <tr>
               <td class="aqi-range">51–100</td>
-              <td><span class="aqi-badge aqi-badge--moderate" data-aqi-label="moderate">Trung bình</span></td>
+              <td><span class="aqi-level aqi-level--moderate"><span class="aqi-swatch" aria-hidden="true"></span><span data-aqi-label="moderate">Trung bình</span></span></td>
               <td data-aqi-advice="moderate">Chất lượng chấp nhận được; người quá nhạy cảm nên theo dõi nếu vận động mạnh.</td>
             </tr>
             <tr>
               <td class="aqi-range">101–150</td>
-              <td><span class="aqi-badge aqi-badge--usg" data-aqi-label="usg">Kém cho nhóm nhạy cảm</span></td>
+              <td><span class="aqi-level aqi-level--usg"><span class="aqi-swatch" aria-hidden="true"></span><span data-aqi-label="usg">Kém cho nhóm nhạy cảm</span></span></td>
               <td data-aqi-advice="usg">Người mắc bệnh hô hấp, trẻ em và người cao tuổi nên hạn chế vận động kéo dài ngoài trời.</td>
             </tr>
             <tr>
               <td class="aqi-range">151–200</td>
-              <td><span class="aqi-badge aqi-badge--unhealthy" data-aqi-label="unhealthy">Kém</span></td>
+              <td><span class="aqi-level aqi-level--unhealthy"><span class="aqi-swatch" aria-hidden="true"></span><span data-aqi-label="unhealthy">Kém</span></span></td>
               <td data-aqi-advice="unhealthy">Mọi người nên giảm hoạt động ngoài trời kéo dài; nhóm nhạy cảm nên ở trong nhà.</td>
             </tr>
             <tr>
               <td class="aqi-range">201–300</td>
-              <td><span class="aqi-badge aqi-badge--very_unhealthy" data-aqi-label="very_unhealthy">Rất kém</span></td>
+              <td><span class="aqi-level aqi-level--very_unhealthy"><span class="aqi-swatch" aria-hidden="true"></span><span data-aqi-label="very_unhealthy">Rất kém</span></span></td>
               <td data-aqi-advice="very_unhealthy">Cảnh báo sức khỏe: tránh các hoạt động ngoài trời, đóng cửa sổ và cân nhắc máy lọc không khí.</td>
             </tr>
             <tr>
               <td class="aqi-range">301+</td>
-              <td><span class="aqi-badge aqi-badge--hazardous" data-aqi-label="hazardous">Nguy hại</span></td>
+              <td><span class="aqi-level aqi-level--hazardous"><span class="aqi-swatch" aria-hidden="true"></span><span data-aqi-label="hazardous">Nguy hại</span></span></td>
               <td data-aqi-advice="hazardous">Nguy hại khẩn cấp: ở trong nhà, tránh mọi gắng sức ngoài trời và theo dõi khuyến cáo y tế.</td>
             </tr>
           </tbody>
