@@ -12,15 +12,17 @@
 | Cập nhật | 04/12/2026, giờ Việt Nam |
 | Nhánh làm việc | `main` (nhánh `phase-1/design-validation` đã merge qua PR #1 và đã xoá). Việc mới làm trên nhánh riêng tạo từ `main`. |
 | Mốc mới nhất đã đồng bộ | `main` mới nhất: đã kiểm tra sẵn sàng deploy trên máy của thiujt (xem mục F) |
-| **Lượt hiện tại** | **HoangBuuGCS220552**: vẽ sơ đồ draw.io (DRAWIO-01/02). Xong thì thiujt duyệt Phase 1 và deploy. Xem [mục G.0](#g0-lượt-làm-việc-hiện-tại-041226) |
+| Cách làm việc | **Luân phiên**: ai giữ lượt thì làm và deploy trên máy của mình; mỗi lúc chỉ **một người** thao tác với stack chung `aqi-pipeline`. **Làm xong phần kỹ thuật trước**, sau đó mới làm draw.io và các báo cáo theo yêu cầu FCAJ. |
+| **Lượt hiện tại** | **HoangBuuGCS220552**: deploy và kiểm tra trên AWS (Phase 2–5). Xem [mục G.0](#g0-lượt-làm-việc-hiện-tại-041226) |
 
 ## B. Current Progress
 
 | Phase theo Master Plan | Trạng thái | Milestone |
 |---|---|---|
 | Phase 0 — Chuẩn bị | **PASS** | Đã nghiệm thu môi trường, quyền theo phạm vi mô phỏng, bảo vệ chi phí và dự toán. [Báo cáo Phase 0](docs/PHASE-0.md) |
-| Phase 1 — Thiết kế | **PARTIAL** | Đã kiểm chứng API, khóa hợp đồng dữ liệu v1 và đối chiếu Calculator. Sơ đồ chính thức và phê duyệt milestone còn thiếu. [Báo cáo Phase 1](docs/PHASE-1.md) |
-| Phase 2–8 — Ingest đến Workshop | **Chưa bắt đầu** | Repo đã có mã nguồn và SAM cho nhiều thành phần trước cổng P2. Phase 2 chờ duyệt Phase 1, các phase sau theo thứ tự trong Master Plan. |
+| Phase 1 — Thiết kế | **PARTIAL, đã cho phép sang Phase 2** | Đã kiểm chứng API, khóa hợp đồng dữ liệu v1 và đối chiếu Calculator. 04/12 chủ dự án (thiujt) cho phép bắt đầu Phase 2; sơ đồ draw.io chuyển sang giai đoạn báo cáo. [Báo cáo Phase 1](docs/PHASE-1.md) |
+| Phase 2–5 — Ingest, lưu trữ, phân tích, giám sát | **Sẵn sàng, chờ người giữ lượt deploy** | Máy của thiujt đã kiểm tra đăng nhập, `sam validate --lint` và `sam build`; chưa có stack trên AWS. |
+| Phase 6–8 — Vận hành, báo cáo, demo | **Chưa bắt đầu** | Làm sau khi deploy và kiểm tra xong. |
 
 Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Kết quả AWS từ Phase 0 là xác minh tài khoản và chi phí. Application stack `aqi-pipeline` **chưa triển khai**.
 
@@ -56,30 +58,44 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 
 `P0` đến `P3` trong bảng này là mức ưu tiên bàn giao. Tên phase và các cổng nghiệm thu vẫn theo Master Plan. Chi tiết theo dõi ở [TASK-BOARD](docs/TASK-BOARD.md).
 
+Thứ tự: **làm xong phần kỹ thuật (P0–P1) rồi mới làm báo cáo (P2–P3)**. Ai giữ lượt thì làm trên máy của mình.
+
 | Ưu tiên | Việc | Người phụ trách | Trạng thái | Nghiệm thu và bằng chứng | File liên quan | Phụ thuộc |
 |---|---|---|---|---|---|---|
-| P0 | Đăng nhập AWS trên máy deploy (`aws login --profile fcaj-workshop --region ap-southeast-2`) | thiujt | **DONE** | 04/12 13:49: STS trả về project **Try Catch Finally**, Budget `fcaj-workshop-monthly` $10 còn, **chưa có CloudFormation stack nào** ở Sydney. `sam validate --lint` và `sam build` đạt trên máy deploy. | [Workshop 5.2](../workshop/content/5-Workshop/5.2-Prerequisite/) | — |
-| P1 | Vẽ, xuất và đối chiếu sơ đồ chính thức | **HoangBuuGCS220552** | **TODO — lượt hiện tại** | `.drawio`, `.xml`, PNG cho Workshop 5.1 và ghi nhận review khớp kiến trúc SAM. | [Kiến trúc](docs/ARCHITECTURE.md), [Master Plan](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) | — |
-| P1 | Nghiệm thu Phase 1 và cho phép deploy | thiujt | BLOCKED | Chủ dự án duyệt milestone. | [PHASE-1](docs/PHASE-1.md) | Sơ đồ chính thức và kết quả review. |
-| P1 | Triển khai AWS (Phase 2–5) | thiujt | BLOCKED | Theo [Workshop 5.3 → 5.6](../workshop/content/5-Workshop/): tạo `samconfig.toml` (email cảnh báo), xem change set, rồi stack `CREATE_COMPLETE`, email SNS đã xác nhận, website chạy qua `WebsiteUrl`, backfill 90 ngày, Athena 7 query, alarm gửi được email. Chụp ảnh theo [danh sách 27 ảnh](../workshop/README.md). | [SAM](template.yaml), [scripts](scripts/) | Phê duyệt Phase 1 và email nhận cảnh báo. Đăng nhập đã xong. |
-| P2 | Chạy liên tục ≈ 1 tuần, theo dõi alarm và chi phí | Người deploy | BLOCKED | Dashboard cập nhật mỗi giờ; Billing khớp dự toán ~$6,21/tháng. | [COST](docs/COST.md) | Deploy xong. |
-| P2 | Hoàn thiện báo cáo Workshop | Cả nhóm | IN PROGRESS | Đủ ảnh, sửa nội dung theo thực tế, viết lại bằng lời của nhóm; mỗi người chép mục 5 vào site Hugo cá nhân. | [Workshop](../workshop/) | Ảnh từ deploy, sơ đồ. |
-| P3 | Video demo, cleanup và kiểm tra Billing sau 24–48 giờ | Người deploy | BLOCKED | Video/live demo; `cleanup.mjs` xoá sạch stack; ảnh chứng minh. | [Workshop 5.8](../workshop/content/5-Workshop/5.8-Cleanup/) | Báo cáo đã có đủ ảnh. |
+| — | Đăng nhập AWS và kiểm tra sẵn sàng deploy | thiujt | **DONE** | 04/12 13:49 trên máy thiujt: STS trả về project **Try Catch Finally**, Budget `fcaj-workshop-monthly` $10 còn, **chưa có CloudFormation stack nào** ở Sydney, `sam validate --lint` và `sam build` đạt. | [Workshop 5.2](../workshop/content/5-Workshop/5.2-Prerequisite/) | — |
+| — | Cho phép bắt đầu Phase 2 | thiujt | **DONE** | 04/12: chủ dự án cho deploy trước, draw.io làm ở giai đoạn báo cáo. | [PHASE-1](docs/PHASE-1.md) | — |
+| P0 | Deploy (Phase 2–4) | Người giữ lượt (hiện tại: **HoangBuuGCS220552**) | **TODO — lượt hiện tại** | Stack `CREATE_COMPLETE`, email SNS đã xác nhận, website chạy qua `WebsiteUrl`, backfill 90 ngày, Scheduler ghi dữ liệu mỗi giờ. Các bước ở [mục G.0](#g0-lượt-làm-việc-hiện-tại-041226). | [SAM](template.yaml), [scripts](scripts/), [Workshop 5.3 – 5.4](../workshop/content/5-Workshop/) | — |
+| P0 | Kiểm tra trên AWS thật (Phase 4–5) | Người giữ lượt | TODO | Athena 7 query, logs, EMF metrics, dashboard vận hành, thử alarm và nhận email. | [Workshop 5.5 – 5.6](../workshop/content/5-Workshop/) | Deploy xong |
+| P1 | Chạy liên tục ≈ 1 tuần, theo dõi alarm và chi phí | Người giữ lượt | BLOCKED | Dashboard cập nhật mỗi giờ; Billing khớp dự toán ~$6,21/tháng. Sửa lỗi phát sinh nếu có. | [COST](docs/COST.md) | Kiểm tra xong |
+| P2 | Vẽ, xuất và đối chiếu sơ đồ draw.io | Cả nhóm | TODO (giai đoạn báo cáo) | `.drawio`, `.xml`, PNG và ghi nhận khớp `template.yaml`. | [Kiến trúc](docs/ARCHITECTURE.md) | Làm sau phần kỹ thuật |
+| P2 | Hoàn thiện báo cáo Workshop và các báo cáo FCAJ khác | Cả nhóm | TODO (giai đoạn báo cáo) | Đủ 27 ảnh, sửa nội dung theo thực tế, viết lại bằng lời của nhóm; mỗi người chép mục 5 vào site Hugo cá nhân và tự viết các mục còn lại. | [Workshop](../workshop/) | Phần kỹ thuật xong |
+| P3 | Video demo, cleanup và kiểm tra Billing sau 24–48 giờ | Người giữ lượt | BLOCKED | Video/live demo; `cleanup.mjs` xoá sạch stack; ảnh chứng minh. | [Workshop 5.8](../workshop/content/5-Workshop/5.8-Cleanup/) | Báo cáo đã có đủ ảnh |
 
 ## G. Team Handoff
 
 ### G.0 Lượt làm việc hiện tại (04/12/26)
 
-**Người làm tiếp: HoangBuuGCS220552.** Sau đó trả lượt cho thiujt.
+**Người giữ lượt: HoangBuuGCS220552.** Việc: deploy stack và kiểm tra trên AWS (DEPLOY-01, VERIFY-01). Chưa cần vẽ draw.io hay viết báo cáo. Lệnh chi tiết ở [Workshop 5.3 – 5.6](../workshop/content/5-Workshop/).
 
-1. `git pull` trên `main`, tạo nhánh `phase-1/drawio`.
-2. **DRAWIO-01:** tự vẽ kiến trúc trong draw.io bằng AWS Architecture Icons, bám [ARCHITECTURE](docs/ARCHITECTURE.md) và [`template.yaml`](template.yaml). Phải có ranh giới Region Sydney, EventBridge Scheduler → Lambda → S3 (data + web) → CloudFront (OAC) → người dùng, Glue/Athena đọc data bucket, CloudWatch (logs, EMF metrics, 8 alarms, dashboard) → SNS email. Lưu vào `air-quality-pipeline/docs/` (theo cây thư mục trong Master Plan): `architecture.drawio`, `architecture.xml` (File → Export as → XML) và `architecture.png`. Chép PNG sang `workshop/static/images/5-Workshop/5.1-Workshop-overview/architecture.png` (đường dẫn Workshop 5.1 đang dùng).
-3. **DRAWIO-02:** đối chiếu từng dịch vụ và luồng trên sơ đồ với `template.yaml`, ghi kết quả (khớp hoặc chỗ đã sửa) vào [PHASE-1](docs/PHASE-1.md).
-4. Cập nhật TASK-BOARD (DRAWIO-01/02 → IN REVIEW, kèm link) và mở PR vào `main` để thiujt review.
+1. `git pull` trên `main`, chạy `npm test` trong `air-quality-pipeline/`.
+2. Đăng nhập: `aws login --profile fcaj-workshop --region ap-southeast-2`, kiểm tra `aws sts get-caller-identity --profile fcaj-workshop` trả về project Try Catch Finally. Nếu báo không tìm thấy profile, xem mục H.
+3. Kiểm tra chưa có ai khác đang deploy: `aws cloudformation describe-stacks --stack-name aqi-pipeline --profile fcaj-workshop --region ap-southeast-2` phải báo stack không tồn tại (lần đầu) hoặc ở trạng thái `*_COMPLETE`.
+4. `cp samconfig.toml.example samconfig.toml`, sửa `AlertEmail` thành **email cảnh báo chung cả nhóm đã thống nhất**. Lượt sau ai deploy lại cũng dùng đúng email này, nếu đổi thì SNS sẽ tạo đăng ký mới và phải xác nhận lại.
+5. `sam validate --lint` → `sam build` → `sam deploy`. Đọc kỹ change set rồi mới gõ `y`. CloudFront mất khoảng 5–10 phút. Từ đây bắt đầu tính phí (~$6/tháng).
+6. Mở email "AWS Notification - Subscription Confirmation" và bấm **Confirm subscription**.
+7. `node scripts/deploy-web.mjs` → `node scripts/backfill.mjs` → chạy thử Lambda một lần ở chế độ `hourly` (lệnh ở Workshop 5.4). Mở `WebsiteUrl` (lấy ở Outputs của stack) và kiểm tra dashboard có dữ liệu 5 thành phố.
+8. Kiểm tra theo Workshop 5.5 – 5.6: 7 query Athena, log Lambda, metrics `AQIPipeline`, dashboard `aqi-pipeline-ops`, thử alarm bằng `set-alarm-state` và nhận email.
+9. **Chụp ảnh ngay khi làm** theo [danh sách 27 ảnh](../workshop/README.md). Một số màn hình chỉ có lúc đó (change set, `CREATE_COMPLETE`, email xác nhận). Che Account ID, lưu trên máy; giai đoạn báo cáo mới đưa vào repo.
+10. Trả lượt: cập nhật TASK-BOARD (trạng thái, `WebsiteUrl`, kết quả kiểm tra), mục A và F của tài liệu này (lượt tiếp theo của ai, trạng thái stack), commit qua PR vào `main`.
 
-**Không làm trong lượt này:** không chạy `sam deploy`, `deploy-web`, `backfill` hay tạo tài nguyên AWS. thiujt là người deploy duy nhất của stack `aqi-pipeline` (máy đã đăng nhập và kiểm tra xong). Không commit `samconfig.toml`, key, `.pem`.
+Không commit `samconfig.toml`, key, `.pem`, `.env`.
 
-**Sau khi PR merge (lượt của thiujt):** duyệt Phase 1 (GATE-01) → tạo `samconfig.toml` với email cảnh báo → xem change set → `sam deploy` → xác nhận email SNS → `deploy-web` → `backfill` → chạy thử hourly → kiểm tra theo Workshop 5.5–5.6 và chụp ảnh.
+### Quy tắc luân phiên
+
+- Ai giữ lượt thì làm trên máy của mình. Người giữ lượt ghi ở mục A.
+- Stack `aqi-pipeline` là **dùng chung**. Chỉ người giữ lượt chạy lệnh làm thay đổi AWS (`sam deploy`, `deploy-web`, `backfill`, `set-alarm-state`, `cleanup`). Người khác chỉ xem trên Console hoặc dùng lệnh `describe`/`get`/`list`.
+- Mọi thay đổi hạ tầng sửa trong `template.yaml` hoặc `scripts/` rồi deploy lại, không sửa tay trên Console. Như vậy ai deploy lượt sau cũng ra cùng một kết quả.
+- `cleanup.mjs` xoá toàn bộ stack và dữ liệu, chỉ chạy khi cả nhóm đã đồng ý (bước cuối dự án).
 
 ### G.1 Cách bắt đầu cho thành viên mới
 
@@ -101,10 +117,10 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 
 ## H. Known Issues & Blockers
 
-- Bản draw.io và `.xml` chính thức thiếu bằng chứng. Tài liệu kiến trúc hiện tại là tham chiếu để nhóm vẽ và đối chiếu.
+- Bản draw.io và `.xml` chính thức chưa có (làm ở giai đoạn báo cáo). Tài liệu kiến trúc hiện tại là tham chiếu để nhóm vẽ và đối chiếu.
 - Phiên kiểm thử tại máy chưa chứng minh Scheduler, S3, Athena, CloudWatch/SNS hoặc CloudFront hoạt động trên AWS. Các hạng mục đó chờ deploy được duyệt và bằng chứng chạy thực tế.
 - Open-Meteo trả HTTP 200 cho `past_days=93` trong một mẫu, trong khi tài liệu công bố 0–92. Giới hạn ứng dụng vẫn là 92 ngày mỗi lần backfill. [Chi tiết mẫu](docs/PHASE-1.md#d-testing)
-- Phase 2 chờ chủ dự án duyệt Phase 1. Triển khai AWS cần duyệt riêng.
+- Chủ dự án đã cho phép bắt đầu Phase 2 (04/12). Sơ đồ draw.io làm ở giai đoạn báo cáo, sau phần kỹ thuật.
 - `tests/live-open-meteo.mjs` gọi Internet nên thỉnh thoảng lỗi do mạng (2/3 lần chạy ngày 04/12 lỗi ở bước curl, lần thứ ba đạt toàn bộ). Chạy lại trước khi kết luận là lỗi code.
 - Các script mặc định `--profile fcaj-workshop`. Ai đặt tên profile khác phải truyền `--profile <tên>`.
 - Template FCAJ chỉ build được với **Hugo 0.134.3** (bản mới bỏ hàm `getJSON` mà template dùng).
@@ -134,4 +150,5 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 | 04/12/2026 | Web | Thiết kế lại giao diện dashboard, font tự host | thiujt | [`a14b7f7`](https://github.com/thiujt/AWS-Project/commit/a14b7f79ccbaee62f9a1273503244e806f65b6ce) |
 | 04/12/2026 | Báo cáo | Bản nháp mục 5 – Workshop VI/EN và danh sách ảnh | thiujt | [`e77d0b9`](https://github.com/thiujt/AWS-Project/commit/e77d0b9bc41e0da0134c6405f5f6f04cfce3496b) |
 | 04/12/2026 | Kế hoạch | Cập nhật trạng thái và kế hoạch tiếp theo | thiujt | [`851bd34`](https://github.com/thiujt/AWS-Project/commit/851bd34) |
-| 04/12/2026 | Phase 2 (chuẩn bị) | Đăng nhập AWS trên máy deploy, kiểm tra chưa có stack, SAM validate/build đạt; giao lượt draw.io cho HoangBuuGCS220552 | thiujt | Commit bàn giao lượt này |
+| 04/12/2026 | Phase 2 (chuẩn bị) | Đăng nhập AWS trên máy deploy, kiểm tra chưa có stack, SAM validate/build đạt | thiujt | [`23cb806`](https://github.com/thiujt/AWS-Project/commit/23cb806) |
+| 04/12/2026 | Kế hoạch | Làm việc luân phiên, ai giữ lượt thì deploy; làm xong kỹ thuật trước, draw.io và báo cáo sau; cho phép bắt đầu Phase 2; giao lượt deploy cho HoangBuuGCS220552 | thiujt | Commit này |
