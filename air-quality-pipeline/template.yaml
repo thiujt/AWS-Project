@@ -1,0 +1,560 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Vietnam Air Quality Data Pipeline - hourly ingest (Lambda + EventBridge Scheduler),
+  S3 data lake + Athena analytics, public dashboard (S3 + CloudFront OAC),
+  CloudWatch metrics/alarms/dashboard and SNS email alerts.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Email address that receives alarm notifications (must confirm the SNS subscription).
+    AllowedPattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+  AqiThreshold:
+    Type: Number
+    Default: 150
+    MinValue: 50
+    MaxValue: 500
+    Description: US AQI above this value for 2 consecutive hours raises a pollution alarm.
+  ScheduleState:
+    Type: String
+    Default: ENABLED
+    AllowedValues: [ENABLED, DISABLED]
+    Description: Set to DISABLED before clean-up or to simulate a pipeline outage.
+  GlueDatabaseName:
+    Type: String
+    Default: aqi_db
+    AllowedPattern: '^[a-z0-9_]+$'
+  ProjectionStartDate:
+    Type: String
+    Default: '2025-01-01'
+    AllowedPattern: '^\d{4}-\d{2}-\d{2}$'
+    Description: Earliest date partition Athena will look for (must cover backfilled data).
+
+Resources:
+  # ------------------------------------------------------------------ storage
+  DataBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireAthenaResults
+            Status: Enabled
+            Prefix: athena-results/
+            ExpirationInDays: 7
+
+  DataBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DataBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt DataBucket.Arn
+              - !Sub '${DataBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+  WebBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+  WebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontReadViaOAC
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${WebBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}'
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt WebBucket.Arn
+              - !Sub '${WebBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+  # ------------------------------------------------------------------ web delivery
+  WebOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-web-oac'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  SecurityHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-security-headers'
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: true
+            Override: true
+
+  WebDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Sub '${AWS::StackName} air quality dashboard'
+        Enabled: true
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200 # includes Asia edge locations
+        Origins:
+          - Id: web-s3
+            DomainName: !GetAtt WebBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt WebOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: web-s3
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized (honours origin Cache-Control)
+          ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
+
+  # ------------------------------------------------------------------ ingest
+  IngestLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-ingest'
+      RetentionInDays: 14
+
+  IngestRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Least-privilege role for the air-quality ingest Lambda.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ingest-least-privilege
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: WriteOwnLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt IngestLogGroup.Arn
+              - Sid: WriteRawData
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub '${DataBucket.Arn}/raw/air_quality/*'
+              - Sid: ReadWriteDashboardJson
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: !Sub '${WebBucket.Arn}/data/dashboard.json'
+
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-ingest'
+      Description: Hourly air-quality ingest and manual backfill.
+      CodeUri: src/ingest/
+      Handler: app.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 120
+      Role: !GetAtt IngestRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref IngestLogGroup
+        LogFormat: Text
+      Environment:
+        Variables:
+          DATA_BUCKET: !Ref DataBucket
+          WEB_BUCKET: !Ref WebBucket
+          DASHBOARD_KEY: data/dashboard.json
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0 # the next hourly run re-writes yesterday + today anyway
+      Events:
+        Hourly:
+          Type: ScheduleV2
+          Properties:
+            Name: !Sub '${AWS::StackName}-hourly'
+            Description: Ingest air-quality data at minute 5 of every hour.
+            ScheduleExpression: cron(5 * * * ? *)
+            ScheduleExpressionTimezone: Asia/Ho_Chi_Minh
+            FlexibleTimeWindow:
+              Mode: 'OFF'
+            Input: '{"mode":"hourly","scheduledTime":"<aws.scheduler.scheduled-time>"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 1
+              MaximumEventAgeInSeconds: 3600
+            State: !Ref ScheduleState
+
+  # ------------------------------------------------------------------ analytics
+  GlueDatabase:
+    Type: AWS::Glue::Database
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseInput:
+        Name: !Ref GlueDatabaseName
+        Description: Air quality data lake (Athena metadata only, no Glue jobs).
+
+  AirQualityTable:
+    Type: AWS::Glue::Table
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseName: !Ref GlueDatabase
+      TableInput:
+        Name: air_quality_hourly
+        TableType: EXTERNAL_TABLE
+        Parameters:
+          classification: json
+          projection.enabled: 'true'
+          projection.city.type: enum
+          projection.city.values: hcm,hanoi,danang,cantho,haiphong
+          projection.dt.type: date
+          projection.dt.format: yyyy-MM-dd
+          projection.dt.range: !Sub '${ProjectionStartDate},NOW+1DAYS'
+          storage.location.template: !Sub 's3://${DataBucket}/raw/air_quality/city=${!city}/dt=${!dt}/'
+        PartitionKeys:
+          - { Name: city, Type: string }
+          - { Name: dt, Type: string }
+        StorageDescriptor:
+          Location: !Sub 's3://${DataBucket}/raw/air_quality/'
+          InputFormat: org.apache.hadoop.mapred.TextInputFormat
+          OutputFormat: org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat
+          SerdeInfo:
+            SerializationLibrary: org.openx.data.jsonserde.JsonSerDe
+          Columns:
+            - { Name: city_name, Type: string }
+            - { Name: lat, Type: double }
+            - { Name: lon, Type: double }
+            - { Name: ts_local, Type: string }
+            - { Name: ts_utc, Type: string }
+            - { Name: local_hour, Type: int }
+            - { Name: pm2_5, Type: double }
+            - { Name: pm10, Type: double }
+            - { Name: carbon_monoxide, Type: double }
+            - { Name: nitrogen_dioxide, Type: double }
+            - { Name: sulphur_dioxide, Type: double }
+            - { Name: ozone, Type: double }
+            - { Name: us_aqi, Type: double }
+            - { Name: source, Type: string }
+            - { Name: ingested_at, Type: string }
+
+  AthenaWorkGroup:
+    Type: AWS::Athena::WorkGroup
+    Properties:
+      Name: !Sub '${AWS::StackName}-wg'
+      Description: Air quality analytics; results forced to the data bucket, 10 MB scan cap per query.
+      RecursiveDeleteOption: true
+      State: ENABLED
+      WorkGroupConfiguration:
+        EnforceWorkGroupConfiguration: true
+        PublishCloudWatchMetricsEnabled: false
+        BytesScannedCutoffPerQuery: 10485760
+        EngineVersion:
+          SelectedEngineVersion: AUTO
+        ResultConfiguration:
+          OutputLocation: !Sub 's3://${DataBucket}/athena-results/'
+          EncryptionConfiguration:
+            EncryptionOption: SSE_S3
+
+  # ------------------------------------------------------------------ alerting
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: AQI Pipeline Alerts
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+
+  AqiHighHcmAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-aqi-high-hcm'
+      AlarmDescription: Ho Chi Minh City US AQI above threshold for 2 consecutive hours.
+      Namespace: AQIPipeline
+      MetricName: USAQI
+      Dimensions: [{ Name: City, Value: hcm }]
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: !Ref AqiThreshold
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  AqiHighHanoiAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-aqi-high-hanoi'
+      AlarmDescription: Hanoi US AQI above threshold for 2 consecutive hours.
+      Namespace: AQIPipeline
+      MetricName: USAQI
+      Dimensions: [{ Name: City, Value: hanoi }]
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: !Ref AqiThreshold
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  AqiHighDanangAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-aqi-high-danang'
+      AlarmDescription: Da Nang US AQI above threshold for 2 consecutive hours.
+      Namespace: AQIPipeline
+      MetricName: USAQI
+      Dimensions: [{ Name: City, Value: danang }]
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: !Ref AqiThreshold
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  AqiHighCanthoAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-aqi-high-cantho'
+      AlarmDescription: Can Tho US AQI above threshold for 2 consecutive hours.
+      Namespace: AQIPipeline
+      MetricName: USAQI
+      Dimensions: [{ Name: City, Value: cantho }]
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: !Ref AqiThreshold
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  AqiHighHaiphongAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-aqi-high-haiphong'
+      AlarmDescription: Hai Phong US AQI above threshold for 2 consecutive hours.
+      Namespace: AQIPipeline
+      MetricName: USAQI
+      Dimensions: [{ Name: City, Value: haiphong }]
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: !Ref AqiThreshold
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  LambdaErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-lambda-errors'
+      AlarmDescription: Ingest Lambda failed (all cities failed or S3 write error).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{ Name: FunctionName, Value: !Ref IngestFunction }]
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  CitiesFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-cities-failed'
+      AlarmDescription: At least one city could not be ingested in the last hour.
+      Namespace: AQIPipeline
+      MetricName: CitiesFailed
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  HeartbeatAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-heartbeat'
+      AlarmDescription: >
+        No fresh data. Fires when the pipeline stopped reporting for 2 hours (missing = breaching)
+        or the newest data point is older than 3 hours. Missing data never means clean air.
+      Namespace: AQIPipeline
+      MetricName: DataAgeMinutes
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: 180
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  # ------------------------------------------------------------------ operator dashboard
+  OpsDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub '${AWS::StackName}-ops'
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric", "x": 0, "y": 0, "width": 16, "height": 7,
+              "properties": {
+                "title": "US AQI by city (hourly max)",
+                "region": "${AWS::Region}", "view": "timeSeries", "stat": "Maximum", "period": 3600,
+                "metrics": [
+                  ["AQIPipeline", "USAQI", "City", "hcm", { "label": "Ho Chi Minh City" }],
+                  ["...", "hanoi", { "label": "Hanoi" }],
+                  ["...", "danang", { "label": "Da Nang" }],
+                  ["...", "cantho", { "label": "Can Tho" }],
+                  ["...", "haiphong", { "label": "Hai Phong" }]
+                ],
+                "annotations": { "horizontal": [{ "label": "Alarm threshold", "value": ${AqiThreshold} }] },
+                "yAxis": { "left": { "min": 0 } }
+              }
+            },
+            {
+              "type": "alarm", "x": 16, "y": 0, "width": 8, "height": 7,
+              "properties": {
+                "title": "Alarms",
+                "alarms": [
+                  "${HeartbeatAlarm.Arn}", "${LambdaErrorsAlarm.Arn}", "${CitiesFailedAlarm.Arn}",
+                  "${AqiHighHanoiAlarm.Arn}", "${AqiHighHcmAlarm.Arn}", "${AqiHighDanangAlarm.Arn}",
+                  "${AqiHighCanthoAlarm.Arn}", "${AqiHighHaiphongAlarm.Arn}"
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 0, "y": 7, "width": 8, "height": 6,
+              "properties": {
+                "title": "Ingest Lambda", "region": "${AWS::Region}", "view": "timeSeries", "period": 3600,
+                "metrics": [
+                  ["AWS/Lambda", "Invocations", "FunctionName", "${IngestFunction}", { "stat": "Sum" }],
+                  [".", "Errors", ".", ".", { "stat": "Sum" }],
+                  [".", "Duration", ".", ".", { "stat": "Maximum", "yAxis": "right" }]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 8, "y": 7, "width": 8, "height": 6,
+              "properties": {
+                "title": "Pipeline health", "region": "${AWS::Region}", "view": "timeSeries", "period": 3600, "stat": "Maximum",
+                "metrics": [
+                  ["AQIPipeline", "DataAgeMinutes", { "label": "Data age (min)" }],
+                  [".", "CitiesFailed", { "label": "Cities failed", "yAxis": "right" }]
+                ],
+                "annotations": { "horizontal": [{ "label": "Heartbeat threshold", "value": 180 }] }
+              }
+            },
+            {
+              "type": "log", "x": 16, "y": 7, "width": 8, "height": 6,
+              "properties": {
+                "title": "Recent errors", "region": "${AWS::Region}", "view": "table",
+                "query": "SOURCE '${IngestLogGroup}' | fields @timestamp, @message | filter @message like /\"level\":\"ERROR\"/ | sort @timestamp desc | limit 20"
+              }
+            }
+          ]
+        }
+
+Outputs:
+  WebsiteUrl:
+    Description: Public dashboard URL
+    Value: !Sub 'https://${WebDistribution.DomainName}'
+  DistributionId:
+    Value: !Ref WebDistribution
+  WebBucketName:
+    Value: !Ref WebBucket
+  DataBucketName:
+    Value: !Ref DataBucket
+  IngestFunctionName:
+    Value: !Ref IngestFunction
+  AthenaWorkGroupName:
+    Value: !Ref AthenaWorkGroup
+  GlueDatabaseName:
+    Value: !Ref GlueDatabase
+  AlertTopicArn:
+    Value: !Ref AlertTopic
+  OpsDashboardUrl:
+    Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards/dashboard/${AWS::StackName}-ops'

@@ -1,0 +1,48 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ApiError, buildUrl, fetchAirQuality } from '../src/ingest/client.mjs';
+import { CITIES } from '../src/ingest/cities.mjs';
+
+const city = CITIES[0];
+const noSleep = async () => {};
+
+test('buildUrl uses past_days for hourly and dates for backfill', () => {
+  const hourly = buildUrl(city, { pastDays: 7, forecastDays: 1 });
+  assert.equal(hourly.searchParams.get('past_days'), '7');
+  assert.equal(hourly.searchParams.get('timezone'), 'Asia/Ho_Chi_Minh');
+  const backfill = buildUrl(city, { startDate: '2026-09-01', endDate: '2026-09-30' });
+  assert.equal(backfill.searchParams.get('start_date'), '2026-09-01');
+  assert.equal(backfill.searchParams.has('past_days'), false);
+});
+
+test('retries once on HTTP 500 then succeeds', async () => {
+  let calls = 0;
+  const fetchImpl = async () => (++calls === 1 ? new Response('oops', { status: 500 }) : Response.json({ ok: 1 }));
+  assert.deepEqual(await fetchAirQuality(city, { pastDays: 7 }, { fetchImpl, sleep: noSleep }), { ok: 1 });
+  assert.equal(calls, 2);
+});
+
+test('does not retry HTTP 400 and surfaces the API reason', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls++;
+    return Response.json({ error: true, reason: 'End-date must be larger' }, { status: 400 });
+  };
+  await assert.rejects(fetchAirQuality(city, { pastDays: 7 }, { fetchImpl, sleep: noSleep }), (err) => {
+    assert.ok(err instanceof ApiError);
+    assert.equal(err.status, 400);
+    assert.match(err.message, /End-date/);
+    return true;
+  });
+  assert.equal(calls, 1);
+});
+
+test('gives up after retries on repeated timeouts', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls++;
+    throw new DOMException('timed out', 'TimeoutError');
+  };
+  await assert.rejects(fetchAirQuality(city, { pastDays: 7 }, { fetchImpl, sleep: noSleep, retries: 1 }), /timed out/);
+  assert.equal(calls, 2);
+});

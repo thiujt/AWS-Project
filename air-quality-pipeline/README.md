@@ -1,0 +1,81 @@
+# Vietnam Air Quality Data Pipeline & Public Dashboard
+
+Serverless AWS workshop project (FCAJ): hourly air-quality ingest for 5 Vietnamese cities, an S3 data lake queried with Athena, a public dashboard served by CloudFront, and CloudWatch/SNS monitoring.
+
+```
+EventBridge Scheduler (hourly) → Lambda (Node.js 22) → S3 data lake ─→ Athena (SQL)
+                                      │
+                                      ├→ S3 web bucket (data/dashboard.json) ← CloudFront (HTTPS, OAC) ← users
+                                      └→ CloudWatch Logs/Metrics (EMF) → Alarms → SNS email
+```
+
+Data: [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS model data, non-commercial use, no API key).
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `src/ingest/` | Lambda: `hourly` and `backfill` modes |
+| `tests/` | Unit/integration tests (`node:test`, no network) |
+| `template.yaml` | AWS SAM: all infrastructure |
+| `athena/queries/` | Analysis queries Q1–Q7 |
+| `web/` | Static dashboard (HTML/CSS/JS + vendored Chart.js) |
+| `scripts/` | `deploy-web`, `backfill`, `cleanup`, `dev-server` |
+| `docs/` | Data contract and other documentation |
+
+## Prerequisites
+
+- AWS account with an IAM user (MFA enabled) — do not use the root user
+- AWS CLI v2, AWS SAM CLI, Node.js 22+, Git
+- Region: `ap-southeast-1`
+
+```bash
+aws configure            # region ap-southeast-1, output json
+aws sts get-caller-identity
+```
+
+## Test locally (no AWS needed)
+
+```bash
+npm test                              # or: node --test "tests/**/*.test.mjs"
+node scripts/dev-server.mjs --live    # http://localhost:5173 with real API data
+```
+
+## Deploy
+
+```bash
+sam build
+sam deploy --guided      # stack: aqi-pipeline, region: ap-southeast-1, AlertEmail: <your email>
+```
+
+1. Open the email from AWS Notifications and click **Confirm subscription**.
+2. Upload the website: `node scripts/deploy-web.mjs`
+3. Load history: `node scripts/backfill.mjs` (about 90 days; re-running is safe)
+4. Open the `WebsiteUrl` output (printed by `sam deploy` and `deploy-web`).
+
+The first hourly run happens at minute 5 of the next hour. To run it now:
+
+```bash
+aws lambda invoke --function-name aqi-pipeline-ingest --cli-binary-format raw-in-base64-out \
+  --payload '{"mode":"hourly"}' out.json && cat out.json
+```
+
+## Query with Athena
+
+Athena console → workgroup **aqi-pipeline-wg** → database **aqi_db** → paste a query from `athena/queries/`.
+
+## Simulate failures (testing)
+
+| Scenario | How |
+|---|---|
+| Pipeline stopped (heartbeat alarm) | `sam deploy --parameter-overrides ScheduleState=DISABLED ...`, wait ~2 h |
+| API down (errors alarm) | Set Lambda env `API_BASE_URL=https://invalid.example.invalid` and invoke |
+| Pollution alarm without real high AQI | `aws cloudwatch set-alarm-state --alarm-name aqi-pipeline-aqi-high-hanoi --state-value ALARM --state-reason "test"` (state simulation only) |
+
+## Clean up
+
+```bash
+node scripts/cleanup.mjs
+```
+
+Stops the Lambda, empties both buckets, deletes the stack (CloudFront takes 5–15 min) and verifies. Afterwards delete the AWS Budget if unused and check Billing after 24–48 h.

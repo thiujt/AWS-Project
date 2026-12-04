@@ -1,0 +1,43 @@
+# Vietnam Air Quality — FCAJ Workshop (nhóm)
+
+Data pipeline serverless trên AWS: thu thập chất lượng không khí 5 thành phố mỗi giờ → lưu S3 → phân tích bằng Athena → web dashboard công khai qua CloudFront → giám sát/cảnh báo bằng CloudWatch + SNS.
+
+| Thư mục / file | Nội dung |
+|---|---|
+| [`AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md`](AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) | Plan tổng: kiến trúc, chi phí, test, roadmap, đề cương Workshop |
+| [`air-quality-pipeline/`](air-quality-pipeline/) | Source code + hạ tầng (AWS SAM) — **hướng dẫn deploy ở [README](air-quality-pipeline/README.md)** |
+| [`air-quality-pipeline/docs/DATA-CONTRACT.md`](air-quality-pipeline/docs/DATA-CONTRACT.md) | Định dạng dữ liệu S3 / dashboard.json / metrics |
+
+## Trạng thái (04/12/2026)
+
+**Đã xong và đã kiểm thử trên máy (chưa deploy lên AWS):**
+- Lambda Node.js 22 (`hourly` + `backfill`) — 31/31 unit test PASS, chạy thử với API Open-Meteo thật OK.
+- `template.yaml` (SAM): S3 ×2 private, CloudFront + OAC, IAM least privilege, EventBridge Scheduler, Glue + Athena workgroup, 8 CloudWatch alarms, SNS, CloudWatch dashboard — `sam validate --lint` và `sam build` OK.
+- 7 câu query Athena (`athena/queries/`).
+- Web dashboard (HTML/CSS/JS + Chart.js) — đã kiểm tra trên trình duyệt 320–1920 px, không lỗi CSP.
+- Script: `deploy-web`, `backfill`, `cleanup`, `dev-server`.
+
+**Chưa làm / việc tiếp theo:**
+1. Cấu hình tài khoản AWS (IAM user có MFA, `aws configure`, region `ap-southeast-1`, AWS Budget $2).
+2. `sam build` → `sam deploy --guided` (nhập email nhận cảnh báo) → xác nhận email SNS.
+3. `node scripts/deploy-web.mjs` → `node scripts/backfill.mjs` → mở `WebsiteUrl`.
+4. Kiểm tra trên AWS thật: alarms, metric EMF, Athena query, test lỗi (xem README trong `air-quality-pipeline/`).
+5. AWS Pricing Calculator + ảnh Billing; vẽ sơ đồ kiến trúc bằng draw.io (tự vẽ, xuất `.xml`).
+6. Website Workshop VI/EN theo template FCAJ; video demo; cleanup.
+
+## Chạy thử trên máy (không cần AWS)
+
+```bash
+cd air-quality-pipeline
+node --test "tests/**/*.test.mjs"
+node scripts/dev-server.mjs --live     # mở http://localhost:5173
+```
+
+Yêu cầu: Node.js 22+. Để deploy cần thêm AWS CLI v2 và AWS SAM CLI.
+
+## Quy tắc bảo mật cho cả nhóm
+
+- **Không commit** access key, file `.pem`, `.env`, `samconfig.toml` (đã có trong `.gitignore`).
+- Mỗi người dùng IAM user riêng có MFA, không dùng root.
+- Không đưa key/secret vào ảnh chụp màn hình trong báo cáo.
+- Xong lab phải chạy `node scripts/cleanup.mjs` để tránh phát sinh chi phí.

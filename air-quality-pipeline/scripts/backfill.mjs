@@ -1,0 +1,54 @@
+// Load historical data by invoking the ingest Lambda in backfill mode, in 30-day chunks.
+//
+//   node scripts/backfill.mjs                         # last ~90 days before the hourly window
+//   node scripts/backfill.mjs --start 2026-09-01 --end 2026-11-30 [--cities hanoi,hcm]
+import { readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { addDays, vnParts } from '../src/ingest/time.mjs';
+import { aws, cliArgs, stackOutputs } from './lib/aws.mjs';
+
+const CHUNK_DAYS = 30;
+
+const args = cliArgs({
+  start: { type: 'string' },
+  end: { type: 'string' },
+  cities: { type: 'string' },
+});
+
+const today = vnParts(new Date()).date;
+const end = args.end ?? addDays(today, -2); // the hourly job owns yesterday and today
+const start = args.start ?? addDays(end, -89);
+const cities = args.cities ? args.cities.split(',').map((s) => s.trim()) : undefined;
+
+const fn = stackOutputs(args.stack, args.region).IngestFunctionName;
+if (!fn) throw new Error(`stack ${args.stack} has no IngestFunctionName output`);
+
+const outFile = join(tmpdir(), `aqi-backfill-${process.pid}.json`);
+let failed = false;
+
+for (let chunkStart = start; chunkStart <= end; chunkStart = addDays(chunkStart, CHUNK_DAYS)) {
+  const candidate = addDays(chunkStart, CHUNK_DAYS - 1);
+  const chunkEnd = candidate < end ? candidate : end;
+  const payload = JSON.stringify({ mode: 'backfill', start_date: chunkStart, end_date: chunkEnd, ...(cities && { cities }) });
+  process.stdout.write(`backfill ${chunkStart} .. ${chunkEnd} ... `);
+
+  const meta = aws(
+    ['lambda', 'invoke', '--function-name', fn, '--cli-binary-format', 'raw-in-base64-out',
+      '--cli-read-timeout', '180', '--payload', payload, outFile],
+    { region: args.region },
+  );
+  const body = JSON.parse(readFileSync(outFile, 'utf8'));
+  if (meta.FunctionError) {
+    failed = true;
+    console.log(`FAILED: ${body.errorMessage ?? JSON.stringify(body)}`);
+  } else {
+    console.log(`ok, ${body.filesWritten} files`);
+  }
+}
+
+rmSync(outFile, { force: true });
+if (failed) {
+  console.error('Some chunks failed. Check CloudWatch Logs; re-running is safe (files are overwritten).');
+  process.exit(1);
+}

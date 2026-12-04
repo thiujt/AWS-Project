@@ -1,0 +1,162 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { run, validateBackfill } from '../src/ingest/app.mjs';
+import { CITIES } from '../src/ingest/cities.mjs';
+import { ValidationError } from '../src/ingest/transform.mjs';
+import { CONFIG, fakeFetch, fakeStorage, makeApi, makeDeps } from './helpers.mjs';
+
+// 03:05 UTC = 10:05 in Vietnam on 2026-12-02.
+const NOW = '2026-12-02T03:05:00Z';
+const rawKeyOf = (city, date) => `${CONFIG.dataBucket}/raw/air_quality/city=${city}/dt=${date}/data.jsonl`;
+const dashboardKey = `${CONFIG.webBucket}/${CONFIG.dashboardKey}`;
+const lines = (obj) => obj.body.trim().split('\n');
+
+// The hourly request returns 7 past days + today (forecast hours included).
+const healthyApi = () => makeApi({ startDate: '2026-11-25', days: 8, aqi: () => 160 });
+
+test('hourly run writes yesterday + today for every city and the dashboard', async () => {
+  const { deps, storage, emf } = makeDeps({ now: NOW, fetchImpl: fakeFetch(healthyApi) });
+  const result = await run({ mode: 'hourly' }, deps);
+
+  assert.equal(result.citiesOk, 5);
+  assert.deepEqual(result.citiesFailed, []);
+  assert.equal(result.filesWritten, 10);
+  for (const c of CITIES) {
+    assert.equal(lines(storage.objects.get(rawKeyOf(c.id, '2026-12-01'))).length, 24);
+    assert.equal(lines(storage.objects.get(rawKeyOf(c.id, '2026-12-02'))).length, 11); // 00:00..10:00
+  }
+
+  const dash = storage.objects.get(dashboardKey);
+  assert.equal(dash.cacheControl, 'public, max-age=300');
+  const parsed = JSON.parse(dash.body);
+  assert.equal(parsed.cities.length, 5);
+  assert.equal(parsed.cities[1].latest.tsLocal, '2026-12-02T10:00');
+  assert.equal(parsed.cities[1].latest.category, 'unhealthy');
+
+  const aqiMetrics = emf.filter((m) => 'USAQI' in m);
+  assert.equal(aqiMetrics.length, 5);
+  assert.equal(aqiMetrics[0]._aws.Timestamp, Date.parse('2026-12-02T03:00:00Z')); // data hour, not run time
+  const pipeline = emf.find((m) => 'CitiesFailed' in m);
+  assert.equal(pipeline.CitiesFailed, 0);
+  assert.equal(pipeline.DataAgeMinutes, 5);
+});
+
+test('running the same hour twice gives identical objects (idempotent)', async () => {
+  const storage = fakeStorage();
+  const first = makeDeps({ now: NOW, fetchImpl: fakeFetch(healthyApi), storage });
+  await run({ mode: 'hourly' }, first.deps);
+  const snapshot = new Map([...storage.objects].map(([k, v]) => [k, v.body]));
+
+  await run({ mode: 'hourly' }, makeDeps({ now: NOW, fetchImpl: fakeFetch(healthyApi), storage }).deps);
+  assert.equal(storage.objects.size, snapshot.size);
+  for (const [k, body] of snapshot) assert.equal(storage.objects.get(k).body, body, k);
+});
+
+test('one failing city does not block the others and keeps its previous data as stale', async () => {
+  const storage = fakeStorage();
+  await run({ mode: 'hourly' }, makeDeps({ now: NOW, fetchImpl: fakeFetch(healthyApi), storage }).deps);
+  const oldHanoiRaw = storage.objects.get(rawKeyOf('hanoi', '2026-12-02')).body;
+
+  const fetchImpl = fakeFetch((city) => (city.id === 'hanoi' ? new Response('down', { status: 503 }) : healthyApi()));
+  const later = makeDeps({ now: '2026-12-02T04:05:00Z', fetchImpl, storage });
+  const result = await run({ mode: 'hourly' }, later.deps);
+
+  assert.deepEqual(result.citiesFailed, ['hanoi']);
+  assert.equal(result.citiesOk, 4);
+  assert.equal(storage.objects.get(rawKeyOf('hanoi', '2026-12-02')).body, oldHanoiRaw);
+  assert.equal(lines(storage.objects.get(rawKeyOf('hcm', '2026-12-02'))).length, 12);
+
+  const dash = JSON.parse(storage.objects.get(dashboardKey).body);
+  const hanoi = dash.cities.find((c) => c.city === 'hanoi');
+  assert.equal(hanoi.stale, true);
+  assert.equal(hanoi.latest.tsLocal, '2026-12-02T10:00');
+  assert.equal(later.emf.find((m) => 'CitiesFailed' in m).CitiesFailed, 1);
+  assert.equal(later.emf.find((m) => 'CitiesFailed' in m).DataAgeMinutes, 65);
+  assert.ok(later.logs.some((l) => l.event === 'city_failed' && l.city === 'hanoi'));
+});
+
+test('invalid data for one city never overwrites its stored file', async () => {
+  const storage = fakeStorage();
+  await run({ mode: 'hourly' }, makeDeps({ now: NOW, fetchImpl: fakeFetch(healthyApi), storage }).deps);
+  const before = storage.objects.get(rawKeyOf('danang', '2026-12-01')).body;
+
+  const bad = () => makeApi({ startDate: '2026-11-25', days: 8, pm25: () => -5 });
+  const fetchImpl = fakeFetch((city) => (city.id === 'danang' ? bad() : healthyApi()));
+  const result = await run({ mode: 'hourly' }, makeDeps({ now: NOW, fetchImpl, storage }).deps);
+
+  assert.deepEqual(result.citiesFailed, ['danang']);
+  assert.equal(storage.objects.get(rawKeyOf('danang', '2026-12-01')).body, before);
+});
+
+test('when every city fails the run throws, emits CitiesFailed=5 and keeps the old dashboard', async () => {
+  const storage = fakeStorage();
+  await run({ mode: 'hourly' }, makeDeps({ now: NOW, fetchImpl: fakeFetch(healthyApi), storage }).deps);
+  const oldDash = storage.objects.get(dashboardKey).body;
+
+  const down = makeDeps({
+    now: '2026-12-02T06:05:00Z',
+    fetchImpl: fakeFetch(() => new Response('down', { status: 500 })),
+    storage,
+  });
+  await assert.rejects(run({ mode: 'hourly' }, down.deps), /all 5 cities failed/);
+  assert.equal(storage.objects.get(dashboardKey).body, oldDash);
+  const pipeline = down.emf.find((m) => 'CitiesFailed' in m);
+  assert.equal(pipeline.CitiesFailed, 5);
+  assert.equal(pipeline.DataAgeMinutes, 185); // heartbeat keeps growing while the source is down
+});
+
+test('an incomplete "today" is not written but yesterday still is', async () => {
+  // Source lags: data stops at 06:00 while it is already 10:05.
+  const lagging = () => {
+    const api = healthyApi();
+    api.hourly.time.forEach((t, i) => {
+      if (t > '2026-12-02T06:00') for (const k of Object.keys(api.hourly)) if (k !== 'time') api.hourly[k][i] = null;
+    });
+    return api;
+  };
+  const { deps, storage, logs } = makeDeps({ now: NOW, fetchImpl: fakeFetch(lagging) });
+  await run({ mode: 'hourly' }, deps);
+  assert.ok(storage.objects.has(rawKeyOf('hcm', '2026-12-01')));
+  assert.ok(!storage.objects.has(rawKeyOf('hcm', '2026-12-02')));
+  const log = logs.find((l) => l.event === 'city_ingested' && l.city === 'hcm');
+  assert.deepEqual(log.skipped, [{ date: '2026-12-02', hours: 7 }]);
+});
+
+test('unknown mode is rejected', async () => {
+  const { deps } = makeDeps({ now: NOW, fetchImpl: fakeFetch(healthyApi) });
+  await assert.rejects(run({ mode: 'nope' }, deps), ValidationError);
+});
+
+test('backfill validation', () => {
+  const today = '2026-12-02';
+  assert.throws(() => validateBackfill({ start_date: '2026-11-05', end_date: '2026-11-01' }, today), /on or before end_date/);
+  assert.throws(() => validateBackfill({ start_date: '2026-11-01', end_date: '2026-12-01' }, today), /2026-11-30/);
+  assert.throws(() => validateBackfill({ start_date: '2026-01-01', end_date: '2026-11-30' }, today), /maximum is 92/);
+  assert.throws(() => validateBackfill({ start_date: '2026-13-01', end_date: '2026-11-30' }, today), /YYYY-MM-DD/);
+  assert.throws(() => validateBackfill({ start_date: '2026-11-01', end_date: '2026-11-02', cities: ['paris'] }, today), /unknown city/);
+  const ok = validateBackfill({ start_date: '2026-11-01', end_date: '2026-11-30', cities: ['hanoi'] }, today);
+  assert.equal(ok.days, 30);
+  assert.deepEqual(ok.cities.map((c) => c.id), ['hanoi']);
+});
+
+test('backfill writes one file per city per day', async () => {
+  const fetchImpl = fakeFetch((city, url) =>
+    makeApi({ startDate: url.searchParams.get('start_date'), days: 10 }),
+  );
+  const { deps, storage } = makeDeps({ now: NOW, fetchImpl });
+  const result = await run({ mode: 'backfill', start_date: '2026-11-01', end_date: '2026-11-10', cities: ['hcm', 'hanoi'] }, deps);
+
+  assert.equal(result.filesWritten, 20);
+  assert.equal(lines(storage.objects.get(rawKeyOf('hanoi', '2026-11-10'))).length, 24);
+  assert.ok(!storage.objects.has(dashboardKey));
+  assert.ok(fetchImpl.calls.every((u) => u.includes('start_date=2026-11-01') && u.includes('end_date=2026-11-10')));
+});
+
+test('backfill reports failure when a city cannot be fetched', async () => {
+  const fetchImpl = fakeFetch((city, url) =>
+    city.id === 'hcm' ? new Response('bad', { status: 400 }) : makeApi({ startDate: url.searchParams.get('start_date'), days: 2 }),
+  );
+  const { deps, storage } = makeDeps({ now: NOW, fetchImpl });
+  await assert.rejects(run({ mode: 'backfill', start_date: '2026-11-01', end_date: '2026-11-02' }, deps), /hcm/);
+  assert.ok(storage.objects.has(rawKeyOf('hanoi', '2026-11-02')));
+});

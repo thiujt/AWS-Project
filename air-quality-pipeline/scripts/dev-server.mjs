@@ -1,0 +1,90 @@
+// Local preview of the dashboard. No AWS account needed.
+//
+//   node scripts/dev-server.mjs           # serves web/ with web/dev-fixtures/dashboard.json
+//   node scripts/dev-server.mjs --live    # builds dashboard.json from the real Open-Meteo API
+//
+// Sends the same Content-Security-Policy as CloudFront so CSP problems show up locally.
+import { createServer } from 'node:http';
+import { readFile, writeFile } from 'node:fs/promises';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { run } from '../src/ingest/app.mjs';
+
+const { values } = parseArgs({
+  options: { live: { type: 'boolean', default: false }, port: { type: 'string', default: '5173' } },
+});
+
+const WEB_DIR = fileURLToPath(new URL('../web/', import.meta.url));
+const FIXTURE = join(WEB_DIR, 'dev-fixtures', 'dashboard.json');
+const CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+};
+
+async function buildLiveDashboard() {
+  const objects = new Map();
+  const storage = {
+    async put({ key, body }) {
+      objects.set(key, body);
+    },
+    async getText() {
+      return null;
+    },
+  };
+  await run(
+    { mode: 'hourly' },
+    {
+      config: { dataBucket: 'local', webBucket: 'local', dashboardKey: 'data/dashboard.json' },
+      storage,
+      now: () => new Date(),
+      fetchImpl: fetch,
+      log: () => {},
+      emit: () => {},
+    },
+  );
+  return objects.get('data/dashboard.json');
+}
+
+let liveCache = null;
+async function dashboardJson() {
+  if (!values.live) return readFile(FIXTURE, 'utf8');
+  if (!liveCache || Date.now() - liveCache.at > 10 * 60_000) {
+    liveCache = { at: Date.now(), body: await buildLiveDashboard() };
+    await writeFile(FIXTURE, liveCache.body); // keep a fresh fixture for offline work
+  }
+  return liveCache.body;
+}
+
+const server = createServer(async (req, res) => {
+  const headers = { 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' };
+  try {
+    const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (path === '/data/dashboard.json') {
+      res.writeHead(200, { ...headers, 'Content-Type': TYPES['.json'] });
+      return res.end(await dashboardJson());
+    }
+    const rel = path === '/' ? 'index.html' : path.slice(1);
+    const file = normalize(join(WEB_DIR, rel));
+    if (!file.startsWith(WEB_DIR.replace(/[\\/]$/, '') + sep)) throw Object.assign(new Error('forbidden'), { code: 'ENOENT' });
+    const body = await readFile(file);
+    res.writeHead(200, { ...headers, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    res.end(body);
+  } catch (err) {
+    const notFound = err.code === 'ENOENT' || err.code === 'EISDIR';
+    res.writeHead(notFound ? 404 : 500, { ...headers, 'Content-Type': 'text/plain' });
+    res.end(notFound ? 'Not found' : `Error: ${err.message}`);
+    if (!notFound) console.error(err);
+  }
+});
+
+server.listen(Number(values.port), () => {
+  console.log(`dashboard: http://localhost:${values.port}  (${values.live ? 'live API data' : 'fixture data'})`);
+});

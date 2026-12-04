@@ -1,0 +1,12 @@
+# Copy to samconfig.toml and set your own email. samconfig.toml is git-ignored.
+version = 0.1
+
+[default.global.parameters]
+stack_name = "aqi-pipeline"
+
+[default.deploy.parameters]
+region = "ap-southeast-1"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+parameter_overrides = "AlertEmail=\"you@example.com\" AqiThreshold=150 ScheduleState=ENABLED"

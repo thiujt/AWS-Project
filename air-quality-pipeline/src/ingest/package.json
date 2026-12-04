@@ -1,0 +1,8 @@
+{
+  "name": "aqi-ingest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lambda: hourly air-quality ingest and backfill. AWS SDK v3 comes from the nodejs22.x runtime.",
+  "type": "module",
+  "main": "app.mjs"
+}
