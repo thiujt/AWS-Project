@@ -76,7 +76,7 @@ Tất cả phản hồi HTTP 200 có `timezone=Asia/Ho_Chi_Minh`, `utc_offset_se
 
 ## G. Next Phase
 
-Theo §10, **P2 — Ingest** gồm Lambda, data bucket, Scheduler và unit tests. Nghiệm thu yêu cầu dữ liệu thật theo giờ của năm thành phố xuất hiện trong các phân vùng S3. Hãy duyệt Phase 1 trước khi bắt đầu P2. Lần triển khai AWS, các thao tác có chi phí và các thay đổi tài khoản cần phê duyệt riêng.
+Theo §10, **P2 — Ingest** gồm Lambda, data bucket, Scheduler và unit tests. Nghiệm thu yêu cầu dữ liệu thật theo giờ của năm thành phố xuất hiện trong các phân vùng S3. P2 chờ chủ dự án nghiệm thu Phase 1 và phê duyệt triển khai riêng. [Checklist xác minh quyền, chi phí, kiểm thử và rollback](PHASE-2-CHECKLIST.md)
 
 ## H. Rà soát cuối Phase 1
 
@@ -127,3 +127,11 @@ Bản vẽ chuyển thể sơ đồ luồng của nhóm trong §2.2, bố trí l
 | Hoạt động AWS thực tế | **UNVERIFIED.** Kiểm thử thuộc các phase triển khai, chưa thực hiện trong đợt này. |
 
 Sơ đồ thể hiện thiết kế trước triển khai. Budget **$10**, Spend Limit **$20**, IAM/MFA và Advanced Features giữ nguyên. Trước P2, chủ dự án cần xác nhận nghiệm thu Phase 1 và phê duyệt triển khai riêng. Chi phí thực tế phụ thuộc vào tải và các mức sử dụng trong [dự toán](COST.md).
+
+## J. Kiểm tra xác nhận của nhóm
+
+Sau `git fetch --all --prune` ngày 04/12/2026, `main` vẫn ở `d0edcdd` và nhánh `phase-1/final-review` trước cập nhật checklist vẫn ở [`9402784`](https://github.com/thiujt/AWS-Project/commit/9402784641a4079b578c53a8dcbf874e0873f6ff). Ba tệp kiến trúc giữ cùng nội dung đã kiểm tra trên diagrams.net. [PR #2](https://github.com/thiujt/AWS-Project/pull/2) đang mở ở trạng thái Draft và chưa có review, bình luận hoặc commit khác ghi nhận bản chốt của nhóm.
+
+Đối chiếu lại 14 kết nối trong XML với Master Plan, SAM và contract v1. Hai test hợp đồng dữ liệu đều PASS, 193 liên kết nội bộ hợp lệ, `git diff --check` và quét mẫu bí mật đạt. Đợt này chỉ thay đổi tài liệu, nên kết quả 38/38 Node tests và SAM lint/build ở mục I tiếp tục là mốc cho cùng mã ứng dụng.
+
+**Phase 1 vẫn PARTIAL.** Nhóm cần trực tiếp hoàn thiện bản draw.io theo §2.2, xuất lại XML và PNG đồng bộ, rồi xác nhận trên PR #2 cả ba tệp ở một SHA cụ thể. Kiểm tra phần sơ đồ thay đổi trước khi ghi `READY FOR ACCEPTANCE`. Chủ dự án xác nhận riêng trước khi ghi `APPROVED`. Checklist P2 đã chuẩn bị, còn việc triển khai và các phép thử AWS chờ phê duyệt. [Checklist P2](PHASE-2-CHECKLIST.md)
