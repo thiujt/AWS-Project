@@ -1,7 +1,7 @@
 // Upload the static dashboard to the private web bucket and invalidate CloudFront.
 // Only an explicit allow-list is uploaded: dev fixtures and data/ are never touched.
 //
-//   node scripts/deploy-web.mjs [--stack aqi-pipeline] [--region ap-southeast-1]
+//   node scripts/deploy-web.mjs [--stack aqi-pipeline] [--region ap-southeast-2] [--profile fcaj-workshop]
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,8 +40,8 @@ function filesToUpload() {
   return files;
 }
 
-const { stack, region } = cliArgs();
-const out = stackOutputs(stack, region);
+const { stack, ...awsOptions } = cliArgs();
+const out = stackOutputs(stack, awsOptions);
 const bucket = out.WebBucketName;
 const distributionId = out.DistributionId;
 if (!bucket || !distributionId) throw new Error(`stack ${stack} has no WebBucketName/DistributionId outputs`);
@@ -57,14 +57,14 @@ for (const file of filesToUpload()) {
   const cacheControl = ext === '.html' ? 'public, max-age=60' : 'public, max-age=86400';
   aws(
     ['s3', 'cp', file, `s3://${bucket}/${key}`, '--content-type', contentType, '--cache-control', cacheControl, '--only-show-errors'],
-    { region, json: false },
+    { ...awsOptions, json: false },
   );
   console.log(`uploaded ${key}`);
 }
 
 const inv = aws(
   ['cloudfront', 'create-invalidation', '--distribution-id', distributionId, '--paths', '/', '/index.html', '/about.html', '/assets/*'],
-  { region },
+  awsOptions,
 );
 console.log(`invalidation ${inv.Invalidation.Id} (${inv.Invalidation.Status})`);
 console.log(`site: ${out.WebsiteUrl}`);

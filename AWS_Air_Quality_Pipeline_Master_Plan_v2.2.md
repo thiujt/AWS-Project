@@ -4,11 +4,13 @@
 **Tên đầy đủ:** Serverless Air Quality Data Pipeline, Analytics & Public Web Dashboard on AWS
 **Phiên bản:** 2.2 — Node.js + sửa theo Codex plan review (04/12/2026)
 **Ngày lập:** 02/12/2026
-**Trạng thái:** **IMPLEMENTING — Phase 0–2 đang làm.**
+**Trạng thái:** **Phase 0 đạt các hạng mục nghiệm thu và chờ phê duyệt triển khai.** Đã xác minh STS, mô phỏng quyền IAM, đăng ký MFA, Budget, email cảnh báo và bản lưu Calculator Sydney. Xem [báo cáo Phase 0](air-quality-pipeline/docs/PHASE-0.md).
+
+**Phase 1: PARTIAL.** Đã kiểm thử curl, chốt hợp đồng dữ liệu và đối chiếu Calculator. Bản draw.io chính thức còn chờ nhóm tự vẽ theo mục 2.2. Xem [báo cáo Phase 1](air-quality-pipeline/docs/PHASE-1.md).
 
 **Thay đổi v2.2 (đã kiểm chứng):**
 - Runtime **Node.js 22** (`nodejs22.x`, JavaScript ESM `.mjs`, không TypeScript); test bằng `node:test` có sẵn.
-- Đã gọi thử API thật (03/12/2026): HTTP 200, `past_days` ≤ 92, `start_date/end_date` lấy được dữ liệu từ 2025, 4 tháng/1 lần gọi OK, `us_aqi` kiểu number.
+- Đã gọi thử API thật (03/12/2026): HTTP 200, `start_date/end_date` lấy được dữ liệu từ 2025, 4 tháng/1 lần gọi OK, `us_aqi` kiểu number. Đợt kiểm chứng Phase 1 ghi nhận mức công bố `past_days` là 0–92 và phản hồi thử nghiệm với 93 trong [báo cáo Phase 1](air-quality-pipeline/docs/PHASE-1.md).
 - Gọi 5 thành phố **song song** (`Promise.allSettled`); một thành phố lỗi **không throw** → báo qua metric `CitiesFailed`. Lambda async **MaximumRetryAttempts = 0**, Scheduler retry tối đa 1 lần (lần chạy kế tiếp tự lấp dữ liệu).
 - Web dùng **1 file `data/dashboard.json`** (ghi atomic 1 lần PUT); Lambda có `GetObject` **đúng key đó** để giữ dữ liệu cũ của thành phố lỗi (`stale`).
 - Heartbeat dùng metric **`DataAgeMinutes`** (tuổi của giờ dữ liệu mới nhất), không dùng `RecordsWritten`. EMF ghi thẳng `process.stdout`, timestamp metric = giờ của dữ liệu.
@@ -62,7 +64,7 @@ Một hệ thống serverless trên AWS gồm 4 phần:
 | Backfill | 1–3 tháng (chốt theo giới hạn API) | Cho phân tích Athena |
 | Chạy thật tối thiểu | ≥ 7 ngày liên tục (mục tiêu 14 ngày) | Minh chứng pipeline tự động |
 | Ngưỡng cảnh báo | US AQI > 150 trong 2 giờ liên tiếp | Tham số hóa |
-| Region | ap-southeast-1 (Singapore); CloudFront là dịch vụ global | |
+| Region | ap-southeast-2 (Sydney); CloudFront là dịch vụ global | Project AWS Try Catch Finally, profile `fcaj-workshop` |
 | Runtime | Node.js 22 (`nodejs22.x`), ESM `.mjs` | `fetch` có sẵn + AWS SDK v3 |
 | Web | HTML/CSS/JavaScript thuần + Chart.js | Không build step, không framework |
 
@@ -132,8 +134,8 @@ EventBridge Scheduler ──(1h)──► Lambda: aqi-ingest ──────�
                                   ▼            ▼                   CloudWatch
    S3 DATA bucket (private)              S3 WEB bucket (private)   Logs/Metrics
    raw/air_quality/city=/dt=/            index.html, assets/          │
-             │                           data/latest.json          ┌──┴───┐
-   Glue Data Catalog (projection)        data/summary-7d.json      ▼      ▼
+             │                           data/dashboard.json       ┌──┴───┐
+   Glue Data Catalog (projection)                                 ▼      ▼
              │                                   ▲              Dashboard Alarms
              ▼                                   │ OAC                     │
    Athena (workgroup giới hạn quét)       CloudFront (HTTPS)               ▼
@@ -382,7 +384,7 @@ ORDER BY local_hour;
 | Data bucket | Không gắn CloudFront → dữ liệu thô/kết quả Athena không thể truy cập từ Internet. |
 | CloudFront | HTTPS bắt buộc, security headers, CSP `'self'`. |
 | Credentials | Không có secret (Open-Meteo không cần key). Không commit `samconfig.toml` thật; dùng CLI profile. Nếu đổi sang OpenAQ → **SSM Parameter Store SecureString**. |
-| Tài khoản | MFA root + IAM user, không dùng root làm lab. |
+| Tài khoản | Phiên đăng nhập có MFA cho project AWS và thông tin xác thực ngắn hạn qua profile `fcaj-workshop`. |
 | Dữ liệu | Dữ liệu môi trường công khai, không có thông tin cá nhân; web không có form nhập liệu. |
 | Input | Backfill validate ngày/khoảng ngày; danh sách thành phố cố định, không nhận URL từ ngoài. |
 
@@ -395,42 +397,28 @@ ORDER BY local_hour;
 | Chỉ số | Giá trị |
 |---|---|
 | Lambda invocations | 24 × 30 = **720** (+ backfill/test) |
-| Thời gian chạy | ~5–8 giây × 128 MB |
-| S3 PUT (data + web JSON) | 720 × (10 + 2) ≈ **8.640** |
+| Thời gian chạy | ~5–8 giây × 256 MB (Arm64) |
+| S3 PUT (data + web JSON) | 720 × (10 + 1) = **7.920** (+ backfill, deploy và query) |
 | Dung lượng S3 | < 10 MB (dữ liệu thô 3 tháng + web) |
 | Athena | ~200 query × tối thiểu 10 MB ≈ 2 GB quét |
 | CloudFront | Giả định **3.000 lượt xem/tháng** × ~350 KB ≈ 1 GB; ~20.000 requests |
-| CloudWatch | 7 metrics, 7 alarms, 1 dashboard, < 100 MB logs |
+| CloudWatch | 7 metrics, 8 alarms, 1 dashboard, < 100 MB logs |
 | SNS email | < 100 email |
 
-## 7.2. Ước tính (ap-southeast-1, **phải kiểm chứng bằng Pricing Calculator**)
+## 7.2. Ước tính (ap-southeast-2)
 
-| Dịch vụ | Không có Free Tier | Có always-free |
-|---|---:|---:|
-| Lambda | < $0.01 | $0 |
-| EventBridge Scheduler | < $0.01 | $0 |
-| S3 (2 bucket, storage + requests) | ~$0.06 | ~$0.06 |
-| Athena | ~$0.01 | ~$0.01 |
-| CloudFront (~1 GB + 20K requests) | ~$0.15 | $0 (1 TB + 10M requests/tháng) |
-| CloudWatch metrics (7 × $0.30) | ~$2.10 | $0 |
-| CloudWatch alarms (7 × $0.10) | ~$0.70 | $0 |
-| CloudWatch dashboard | ~$3.00 | $0 |
-| CloudWatch logs | < $0.10 | $0 |
-| SNS email | $0 | $0 |
-| **Tổng / tháng** | **~$6.2** | **< $0.10** |
-
-> Không kết luận "0 USD". Kiểm tra loại tài khoản (Free plan/credits cho tài khoản tạo từ 15/07/2025 khác Free Tier cũ). Lưu link Calculator và ảnh Billing cuối mỗi tuần.
+AWS Pricing Calculator lưu Workload estimate **$6,21/tháng** cho tải dự kiến tại Sydney, khớp với phép tính theo đơn giá công khai sau khi làm tròn. [Dự toán Sydney](air-quality-pipeline/docs/COST.md) ghi rõ khối lượng, chênh lệch và cách xuất. Đối chiếu Billing sau khi triển khai được duyệt.
 
 ## 7.3. Chiến lược tối ưu
 
 1. **Web đọc JSON tĩnh tạo sẵn** thay vì API Gateway + Lambda mỗi lượt xem → chi phí không tăng theo số người xem (chỉ CloudFront).
 2. **CloudFront cache** (`max-age=300` cho data, dài hạn cho file tĩnh) → giảm request về S3.
 3. **Partition projection + lọc `dt`/`city`** → Athena chỉ quét đúng phân vùng (minh chứng "Data scanned" trước/sau).
-4. **Workgroup giới hạn bytes quét/query** (ví dụ 100 MB).
+4. **Workgroup giới hạn bytes quét/query** ở mức 10 MiB theo template hiện tại.
 5. **S3 Lifecycle:** `athena-results/` xóa sau 7 ngày.
 6. **Không chuyển Glacier/IA** cho dữ liệu thô: file ~7 KB, các lớp IA/Glacier tính tối thiểu 128 KB/object + phí chuyển lớp → **đắt hơn** Standard.
-7. Lambda 128 MB, chạy 1 lần/giờ; log retention 14 ngày; chỉ 7 custom metrics.
-8. AWS Budgets ngưỡng $2 và $5 (Budget **không tự chặn chi tiêu**).
+7. Lambda Arm64 256 MB, chạy 1 lần/giờ; log retention 14 ngày; 7 custom metrics.
+8. AWS Budget $10/tháng với cảnh báo $5 và $10. Spend Limit $20/tháng của project được giữ nguyên.
 9. Mở rộng: chuyển dữ liệu cũ sang Parquet bằng Athena CTAS.
 
 ---
@@ -507,7 +495,7 @@ air-quality-pipeline/
 
 | Phase | Nội dung | Thời lượng | PASS khi | Evidence |
 |---|---|---|---|---|
-| **P0 – Chuẩn bị** | MFA, IAM user/profile, AWS CLI, SAM CLI, Python, Git; Budget | 1 ngày | `aws sts get-caller-identity` đúng account; budget tạo xong | Ảnh Budgets, version tools |
+| **P0 – Chuẩn bị** | MFA, quyền IAM, profile `fcaj-workshop`, AWS CLI, SAM CLI, Python, Git; Budget và Spend Limit | 1 ngày | STS đúng project, Budget đã tạo và quyền đã xác minh | [Báo cáo Phase 0](air-quality-pipeline/docs/PHASE-0.md), ảnh Budgets và AWS Settings |
 | **P1 – Thiết kế** | Kiểm chứng API; chốt schema + data contract web; vẽ draw.io; Calculator | 1–2 ngày | Gọi API thật bằng curl; contract khóa | curl output, sơ đồ, Calculator |
 | **P2 – Ingest** | Lambda + data bucket + Scheduler (SAM); unit tests | 2–3 ngày | Dữ liệu 5 thành phố lên S3 mỗi giờ; test PASS | Ảnh S3, log, pytest |
 | **P3 – Backfill** | Chế độ backfill 1–3 tháng | 1 ngày | Số phân vùng khớp ngày × 5 | Ảnh S3, log |
@@ -552,7 +540,7 @@ air-quality-pipeline/
 
 1. Mở **link web trên điện thoại**: AQI 5 thành phố, biểu đồ 7 ngày, giờ cao điểm.
 2. Bài toán + sơ đồ kiến trúc.
-3. Scheduler → log Lambda → file mới trên S3 → `latest.json` cập nhật → web đổi giờ "Cập nhật lúc".
+3. Scheduler → log Lambda → file mới trên S3 → `data/dashboard.json` cập nhật → web đổi giờ "Cập nhật lúc".
 4. Athena: Q2, Q3 trên dữ liệu nhiều tháng; chỉ ra bytes scanned.
 5. CloudWatch dashboard + fault demo (disable schedule) → email ALARM → web hiện "dữ liệu cũ" → khôi phục → email OK.
 6. Bảo mật: truy cập S3 trực tiếp bị 403.
@@ -672,4 +660,4 @@ Mỗi bước: mục tiêu → lệnh/file cấu hình (code block có highlight
 ---
 
 **KẾT THÚC MASTER PLAN v2.1**
-**Bước tiếp theo:** Phase 0 (môi trường + Budget) → Phase 1 (gọi thử API thật, chốt schema + data contract, lập Calculator).
+**Bước tiếp theo:** Hoàn thành bản draw.io tự vẽ và duyệt Phase 1 trước khi bắt đầu P2. Triển khai lên AWS cần phê duyệt riêng.
