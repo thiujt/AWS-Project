@@ -1,0 +1,52 @@
+---
+title : "Chi phí và bảo mật"
+date : 2026-12-04
+weight : 7
+chapter : false
+pre : " <b> 5.7. </b> "
+---
+
+#### Ước tính chi phí
+
+Ước tính bằng **AWS Pricing Calculator** cho 30 ngày chạy một stack tại Sydney, trước credits, hạn mức miễn phí và thuế: **khoảng $6,21/tháng**.
+
+| Dịch vụ | Giả định chính | USD/tháng |
+|---|---|---:|
+| Lambda (Arm64, 256 MB) | 750 lượt × 8 giây | 0,02 |
+| EventBridge Scheduler | 750 lượt | 0,00 |
+| S3 Standard | 0,05 GB, 9.000 PUT/LIST, 20.000 GET | 0,06 |
+| Athena | 200 truy vấn × 10 MB tối thiểu | 0,01 |
+| CloudFront | 1 GB, 20.000 request HTTPS | 0,14 |
+| CloudWatch | 7 custom metric, 8 alarm, 1 dashboard, logs | 5,97 |
+| SNS | 100 email | 0,00 |
+| **Tổng** | | **≈ 6,21** |
+
+![AWS Pricing Calculator](/images/5-Workshop/5.7-Cost-and-security/pricing-calculator.png)
+
+**Nhận xét:** khoảng 96% chi phí đến từ CloudWatch, chủ yếu là **dashboard ($3/tháng)** và custom metric. Phần xử lý dữ liệu (Lambda, S3, Athena) chưa tới $0,10/tháng. Nếu cần giảm chi phí, có thể bỏ CloudWatch dashboard và chỉ giữ các alarm quan trọng.
+
+**Chi phí thực tế** (điền sau khi chạy): ảnh **Billing → Bills** hoặc **Cost Explorer** lọc theo khoảng thời gian chạy workshop.
+
+![Chi phí thực tế](/images/5-Workshop/5.7-Cost-and-security/billing.png)
+
+#### Bảo mật
+
+| Nguyên tắc | Cách áp dụng |
+|---|---|
+| Least privilege | Role của Lambda chỉ được ghi log vào log group của chính nó, ghi vào `raw/air_quality/*` và đọc/ghi đúng một file `data/dashboard.json`. Role của Scheduler chỉ được gọi đúng hàm Lambda này. |
+| Không hard-code thông tin xác thực | Lambda dùng IAM role; CLI dùng profile với thông tin xác thực ngắn hạn. Không có key nào trong mã nguồn hay trong repo. |
+| S3 private | Bật **Block Public Access**, mã hoá **SSE-S3**, `BucketOwnerEnforced`, và bucket policy **từ chối mọi request không dùng TLS**. |
+| Website qua CloudFront | Chỉ CloudFront (qua **OAC**, ký mọi request) mới đọc được web bucket. Chỉ phục vụ HTTPS. |
+| Security headers | CloudFront gắn **Content-Security-Policy** chặt (`default-src 'self'`), HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`. Website không tải script, font hay dữ liệu từ bên ngoài. |
+| Giới hạn chi phí | AWS Budget có cảnh báo, Athena workgroup giới hạn 10 MB mỗi truy vấn, log giữ 14 ngày, kết quả Athena tự xoá sau 7 ngày. |
+
+#### Đối chiếu AWS Well-Architected
+
+| Trụ cột | Trong workshop |
+|---|---|
+| Operational Excellence | Toàn bộ hạ tầng là code (SAM), có dashboard vận hành và alarm; script triển khai, nạp dữ liệu và dọn dẹp tự động. |
+| Security | Như bảng trên: IAM quyền tối thiểu, bucket private, mã hoá, TLS, CSP. |
+| Reliability | Gọi API có timeout và thử lại; một thành phố lỗi không làm hỏng cả lần chạy; ghi lại cả ngày nên tự sửa dữ liệu thiếu; alarm `heartbeat` phát hiện pipeline ngừng. |
+| Performance Efficiency | Lambda Arm64; 5 thành phố gọi song song; website tĩnh có cache tại edge; Athena chỉ đọc đúng phân vùng. |
+| Cost Optimization | Serverless trả theo mức dùng, không có máy chủ chạy 24/7; giới hạn quét Athena; vòng đời cho log và kết quả truy vấn. |
+| Sustainability | Không có tài nguyên chạy không tải; Arm64 tiết kiệm năng lượng hơn x86. |
