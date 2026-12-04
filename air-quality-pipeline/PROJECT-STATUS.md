@@ -10,8 +10,8 @@
 | Kế hoạch | [Master Plan v2.2](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) |
 | Môi trường | AWS project **Try Catch Finally**, Sydney `ap-southeast-2`, profile `fcaj-workshop`. Kiểm thử mã nguồn tại máy dùng Node.js 22. |
 | Cập nhật | 04/12/2026, giờ Việt Nam |
-| Nhánh làm việc | `phase-1/design-validation` · [Đầu nhánh mới nhất trên GitHub](https://github.com/thiujt/AWS-Project/commits/phase-1/design-validation) |
-| Mốc đã đồng bộ trước bàn giao | [`1bd4b92f2882afe1ac3847ffe4a120753937a8bb`](https://github.com/thiujt/AWS-Project/commit/1bd4b92f2882afe1ac3847ffe4a120753937a8bb) |
+| Nhánh làm việc | `main` (nhánh `phase-1/design-validation` đã merge qua PR #1 và đã xoá). Việc mới làm trên nhánh riêng tạo từ `main`. |
+| Mốc mới nhất đã đồng bộ | [`e77d0b9`](https://github.com/thiujt/AWS-Project/commit/e77d0b9bc41e0da0134c6405f5f6f04cfce3496b): giao diện mới + bản nháp Workshop |
 
 ## B. Current Progress
 
@@ -46,7 +46,8 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 | EventBridge Scheduler | Có trong SAM | SAM lint offline | Chưa | Chưa quan sát lịch kích hoạt Lambda thực tế. [SAM template](template.yaml) |
 | Athena / Glue | Có | SAM lint offline. Chạy SQL trên AWS chưa xác minh. | Chưa | Có bảng projection, workgroup và 7 truy vấn SQL. [Truy vấn](athena/queries/) |
 | CloudWatch / SNS | Có | Test EMF và SAM lint offline | Chưa | Chưa có log CloudWatch của ứng dụng hoặc email cảnh báo SNS. [Metrics](src/ingest/metrics.mjs) |
-| Web dashboard | Có | Fixture dashboard v1 qua test contract. README đã ghi nhận thử trình duyệt tại máy. | Chưa | URL công khai và dữ liệu làm mới qua CDN chưa xác minh. [Web](web/) |
+| Web dashboard | Có (giao diện mới 04/12) | Fixture dashboard v1 qua test contract. Kiểm tra trình duyệt Edge 320–1920 px: không tràn ngang, không lỗi CSP/JS; chọn thành phố, so sánh, VI/EN, lỗi + thử lại, dữ liệu cũ, thành phố không có dữ liệu đều đạt. | Chưa | URL công khai và dữ liệu làm mới qua CDN chưa xác minh. Font tự host trong `web/assets/fonts/` (OFL). [Web](web/) |
+| Báo cáo Workshop (mục 5) | Bản nháp VI/EN | Build OK với Hugo 0.134.3 và template FCAJ; 16/16 liên kết nội bộ đúng | Không áp dụng | Thiếu 26/27 ảnh chụp từ AWS thật và sơ đồ nhóm tự vẽ. [Workshop](../workshop/) |
 | CloudFront | Có trong SAM | SAM lint offline | Chưa | OAC, cache, HTTPS và response headers chờ kiểm thử AWS. [SAM template](template.yaml) |
 | SAM infrastructure | Có | Lint offline PASS ở Phase 1, build PASS theo Phase 0 | Chưa | Stack ứng dụng chờ phê duyệt riêng. [Hạ tầng](template.yaml) |
 
@@ -56,11 +57,13 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 
 | Ưu tiên | Việc | Người phụ trách | Trạng thái | Nghiệm thu và bằng chứng | File liên quan | Phụ thuộc |
 |---|---|---|---|---|---|---|
-| P0 | Đồng bộ GitHub và bàn giao nhóm | Unassigned | IN REVIEW | Commit và tài liệu mở được trên nhánh Phase 1, kèm PR để nhóm review. | [README](../README.md), [TASK-BOARD](docs/TASK-BOARD.md) | Nhóm review PR. |
-| P1 | Vẽ, xuất và đối chiếu sơ đồ chính thức | Unassigned | TODO | `.drawio`, `.xml` và ghi nhận review khớp kiến trúc SAM. | [Kiến trúc](docs/ARCHITECTURE.md), [Master Plan](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) | Nhóm nhận việc vẽ. |
-| P1 | Nghiệm thu Phase 1 | Unassigned | BLOCKED | Chủ dự án duyệt milestone sau khi bằng chứng sơ đồ đầy đủ. | [PHASE-1](docs/PHASE-1.md) | Sơ đồ chính thức và kết quả review. |
-| P2 | Chuẩn bị Phase 2 — Ingest | Unassigned | BLOCKED | Sau khi được duyệt, kiểm tra Lambda, data bucket, Scheduler và test ingest theo Master Plan. | [Handler](src/ingest/app.mjs), [SAM](template.yaml), [tests](tests/) | Phase 1 đã nghiệm thu và chủ dự án cho phép chuyển phase. |
-| P3 | Triển khai AWS | Unassigned | BLOCKED | Có phê duyệt riêng trước lần deploy. Sau đó thu bằng chứng stack và ingest theo giờ. | [Hướng dẫn AWS](README.md), [PHASE-0](docs/PHASE-0.md) | Phê duyệt triển khai và điều kiện nghiệm thu theo Master Plan. |
+| P0 | Đăng nhập AWS trên máy deploy (`aws login --profile fcaj-workshop --region ap-southeast-2`) | thiujt | TODO | `aws sts get-caller-identity` trả về đúng project. | [Workshop 5.2](../workshop/content/5-Workshop/5.2-Prerequisite/) | Tài khoản có quyền vào project **Try Catch Finally**. Chỉ một người deploy. |
+| P1 | Vẽ, xuất và đối chiếu sơ đồ chính thức | Unassigned | TODO | `.drawio`, `.xml`, PNG cho Workshop 5.1 và ghi nhận review khớp kiến trúc SAM. | [Kiến trúc](docs/ARCHITECTURE.md), [Master Plan](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) | Nhóm nhận việc vẽ. |
+| P1 | Nghiệm thu Phase 1 và cho phép deploy | thiujt | BLOCKED | Chủ dự án duyệt milestone. | [PHASE-1](docs/PHASE-1.md) | Sơ đồ chính thức và kết quả review. |
+| P1 | Triển khai AWS (Phase 2–5) | thiujt | BLOCKED | Theo [Workshop 5.3 → 5.6](../workshop/content/5-Workshop/): stack `CREATE_COMPLETE`, email SNS đã xác nhận, website chạy qua `WebsiteUrl`, backfill 90 ngày, Athena 7 query, alarm gửi được email. Chụp ảnh theo [danh sách 27 ảnh](../workshop/README.md). | [SAM](template.yaml), [scripts](scripts/) | Đăng nhập AWS và phê duyệt deploy. |
+| P2 | Chạy liên tục ≈ 1 tuần, theo dõi alarm và chi phí | Người deploy | BLOCKED | Dashboard cập nhật mỗi giờ; Billing khớp dự toán ~$6,21/tháng. | [COST](docs/COST.md) | Deploy xong. |
+| P2 | Hoàn thiện báo cáo Workshop | Cả nhóm | IN PROGRESS | Đủ ảnh, sửa nội dung theo thực tế, viết lại bằng lời của nhóm; mỗi người chép mục 5 vào site Hugo cá nhân. | [Workshop](../workshop/) | Ảnh từ deploy, sơ đồ. |
+| P3 | Video demo, cleanup và kiểm tra Billing sau 24–48 giờ | Người deploy | BLOCKED | Video/live demo; `cleanup.mjs` xoá sạch stack; ảnh chứng minh. | [Workshop 5.8](../workshop/content/5-Workshop/5.8-Cleanup/) | Báo cáo đã có đủ ảnh. |
 
 ## G. Team Handoff
 
@@ -69,10 +72,11 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
    ```bash
    git clone https://github.com/thiujt/AWS-Project.git
    cd AWS-Project
-   git fetch origin
-   git switch --track origin/phase-1/design-validation
-   git log -1 --format=%H origin/phase-1/design-validation
+   git switch main
+   git pull
    ```
+
+   Ai đã clone trước đây và còn nhánh `phase-1/design-validation` thì chuyển về `main`, chạy `git pull` rồi xoá nhánh cũ.
 
 2. Đọc [README](../README.md), [Master Plan v2.2](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) và tài liệu này. Đối chiếu trạng thái với [Phase 0](docs/PHASE-0.md) và [Phase 1](docs/PHASE-1.md).
 3. Chạy `npm test` trong `air-quality-pipeline/` với Node.js 22. Chạy `node tests/live-open-meteo.mjs` khi cần kiểm lại API công khai. Các lệnh này chạy được với môi trường không có AWS credentials.
@@ -85,6 +89,9 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 - Phiên kiểm thử tại máy chưa chứng minh Scheduler, S3, Athena, CloudWatch/SNS hoặc CloudFront hoạt động trên AWS. Các hạng mục đó chờ deploy được duyệt và bằng chứng chạy thực tế.
 - Open-Meteo trả HTTP 200 cho `past_days=93` trong một mẫu, trong khi tài liệu công bố 0–92. Giới hạn ứng dụng vẫn là 92 ngày mỗi lần backfill. [Chi tiết mẫu](docs/PHASE-1.md#d-testing)
 - Phase 2 chờ chủ dự án duyệt Phase 1. Triển khai AWS cần duyệt riêng.
+- `tests/live-open-meteo.mjs` gọi Internet nên thỉnh thoảng lỗi do mạng (2/3 lần chạy ngày 04/12 lỗi ở bước curl, lần thứ ba đạt toàn bộ). Chạy lại trước khi kết luận là lỗi code.
+- Các script mặc định `--profile fcaj-workshop`. Ai đặt tên profile khác phải truyền `--profile <tên>`.
+- Template FCAJ chỉ build được với **Hugo 0.134.3** (bản mới bỏ hàm `getJSON` mà template dùng).
 
 ## I. Change Log
 
@@ -93,3 +100,6 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 | 04/12/2026 | Nền repo | Mốc `origin/main` dùng làm gốc nhánh Phase 1 | thiujt | [`fb0bf8e`](https://github.com/thiujt/AWS-Project/commit/fb0bf8e18d74555c7e00cdbe7dd47b93c044c295) |
 | 04/12/2026 | Phase 0 | Lưu cấu hình nghiệm thu và minh chứng chia sẻ | Codex | [`9297760`](https://github.com/thiujt/AWS-Project/commit/9297760eab69439661a86fada12d808fae9307d2) |
 | 04/12/2026 | Phase 1 | Kiểm chứng Open-Meteo và khóa contract v1 | Codex | [`1bd4b92`](https://github.com/thiujt/AWS-Project/commit/1bd4b92f2882afe1ac3847ffe4a120753937a8bb) |
+| 04/12/2026 | Bàn giao | Merge PR #1 (Phase 0 + Phase 1 + tài liệu bàn giao) vào `main` | HoangBuuGCS220552 | [`e3f808a`](https://github.com/thiujt/AWS-Project/commit/e3f808ab4830396c5acd967f5097207528918325) |
+| 04/12/2026 | Web | Thiết kế lại giao diện dashboard, font tự host | thiujt | [`a14b7f7`](https://github.com/thiujt/AWS-Project/commit/a14b7f79ccbaee62f9a1273503244e806f65b6ce) |
+| 04/12/2026 | Báo cáo | Bản nháp mục 5 – Workshop VI/EN và danh sách ảnh | thiujt | [`e77d0b9`](https://github.com/thiujt/AWS-Project/commit/e77d0b9bc41e0da0134c6405f5f6f04cfce3496b) |

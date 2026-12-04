@@ -8,6 +8,8 @@ Data pipeline serverless trên AWS: thu thập chất lượng không khí 5 th�
 | [`air-quality-pipeline/`](air-quality-pipeline/) | Source code + hạ tầng (AWS SAM) — **hướng dẫn deploy ở [README](air-quality-pipeline/README.md)** |
 | [`air-quality-pipeline/PROJECT-STATUS.md`](air-quality-pipeline/PROJECT-STATUS.md) | Tiến độ, bằng chứng kiểm thử và bàn giao nhóm |
 | [`air-quality-pipeline/docs/DATA-CONTRACT.md`](air-quality-pipeline/docs/DATA-CONTRACT.md) | Định dạng dữ liệu S3 / dashboard.json / metrics |
+| [`air-quality-pipeline/docs/TASK-BOARD.md`](air-quality-pipeline/docs/TASK-BOARD.md) | Bảng việc của nhóm: ai làm gì, trạng thái, phụ thuộc |
+| [`workshop/`](workshop/) | **Mục 5 – Workshop** của báo cáo FCAJ (VI/EN, Hugo) + [danh sách 27 ảnh cần chụp](workshop/README.md) |
 
 ## Trạng thái — Phase 1 — PARTIAL (04/12/2026)
 
@@ -19,16 +21,23 @@ Phase 1 đã kiểm chứng Open-Meteo bằng curl cho năm thành phố và ch�
 - Lambda Node.js 22 (`hourly` + `backfill`) — 34/34 tests PASS ở Phase 1, chạy thử với API Open-Meteo thật OK.
 - `template.yaml` (SAM): S3 ×2 private, CloudFront + OAC, IAM least privilege, EventBridge Scheduler, Glue + Athena workgroup, 8 CloudWatch alarms, SNS, CloudWatch dashboard — `sam validate --lint` và `sam build` OK.
 - 7 câu query Athena (`athena/queries/`).
-- Web dashboard (HTML/CSS/JS + Chart.js) — đã kiểm tra trên trình duyệt 320–1920 px, không lỗi CSP.
+- Web dashboard (HTML/CSS/JS + Chart.js), **giao diện mới** (khối AQI nổi bật theo màu mức ô nhiễm, font Bricolage Grotesque + Be Vietnam Pro tự host) — đã kiểm tra trên trình duyệt 320–1920 px, không lỗi CSP/JS.
 - Script: `deploy-web`, `backfill`, `cleanup`, `dev-server`.
+- **Bản nháp mục 5 – Workshop** của báo cáo (8 trang × VI/EN) trong [`workshop/`](workshop/), build thử OK với Hugo 0.134.3 (phiên bản template FCAJ dùng).
 
-**Chưa làm / việc tiếp theo:**
-1. Hoàn thiện bản draw.io để duyệt Phase 1. Chủ dự án phê duyệt riêng trước khi chạy bất kỳ thao tác triển khai nào.
-2. `sam build` → `sam deploy --guided` (nhập email nhận cảnh báo) → xác nhận email SNS.
-3. `node scripts/deploy-web.mjs` → `node scripts/backfill.mjs` → mở `WebsiteUrl`.
-4. Kiểm tra trên AWS thật: alarms, metric EMF, Athena query, test lỗi (xem README trong `air-quality-pipeline/`).
-5. Đối chiếu dự toán với Billing sau khi stack chạy.
-6. Website Workshop VI/EN theo template FCAJ; video demo; cleanup.
+**Kế hoạch tiếp theo** (chi tiết và người nhận ở [TASK-BOARD](air-quality-pipeline/docs/TASK-BOARD.md)):
+
+| # | Việc | Ai | Ghi chú |
+|---|---|---|---|
+| 1 | Đăng nhập AWS trên máy deploy: `aws login --profile fcaj-workshop --region ap-southeast-2` | Người deploy | Chỉ **một người** deploy, không chạy song song |
+| 2 | Tự vẽ sơ đồ kiến trúc draw.io, xuất `.drawio` + `.xml` + PNG | Nhóm | Bắt buộc của FCAJ; tham khảo [ARCHITECTURE](air-quality-pipeline/docs/ARCHITECTURE.md) |
+| 3 | Chủ dự án duyệt Phase 1 và cho phép deploy | thiujt | Cổng trước Phase 2 |
+| 4 | Deploy theo [workshop 5.3 → 5.4](workshop/content/5-Workshop/): `sam build` → `sam deploy` → xác nhận email SNS → `deploy-web` → `backfill` | Người deploy | Bắt đầu tính phí (~$6/tháng); chụp ảnh theo [danh sách](workshop/README.md) |
+| 5 | Kiểm tra trên AWS thật (workshop 5.5 → 5.6): Athena 7 query, logs, metrics, dashboard, thử alarm + email | Người deploy | Để pipeline chạy **≈ 1 tuần** cho có dữ liệu demo |
+| 6 | Chụp đủ 27 ảnh, sửa nội dung Workshop theo thực tế và **viết lại bằng lời của nhóm** | Cả nhóm | FCAJ không cho sao chép nguyên văn |
+| 7 | Chép mục 5 vào site Hugo cá nhân của từng người; mỗi người tự viết Worklog, Proposal, Blog, Event, Tự đánh giá, Feedback | Từng người | Xem [workshop/README](workshop/README.md) |
+| 8 | Quay video demo / chuẩn bị live demo | Nhóm | Trước cleanup |
+| 9 | Chụp Billing, chạy `cleanup`, chụp bằng chứng đã xoá; kiểm tra Billing sau 24–48 giờ | Người deploy | Workshop 5.7 – 5.8 |
 
 ## Start Here for Team Members
 
