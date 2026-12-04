@@ -11,7 +11,8 @@
 | Môi trường | AWS project **Try Catch Finally**, Sydney `ap-southeast-2`, profile `fcaj-workshop`. Kiểm thử mã nguồn tại máy dùng Node.js 22. |
 | Cập nhật | 04/12/2026, giờ Việt Nam |
 | Nhánh làm việc | `main` (nhánh `phase-1/design-validation` đã merge qua PR #1 và đã xoá). Việc mới làm trên nhánh riêng tạo từ `main`. |
-| Mốc mới nhất đã đồng bộ | [`e77d0b9`](https://github.com/thiujt/AWS-Project/commit/e77d0b9bc41e0da0134c6405f5f6f04cfce3496b): giao diện mới + bản nháp Workshop |
+| Mốc mới nhất đã đồng bộ | `main` mới nhất: đã kiểm tra sẵn sàng deploy trên máy của thiujt (xem mục F) |
+| **Lượt hiện tại** | **HoangBuuGCS220552**: vẽ sơ đồ draw.io (DRAWIO-01/02). Xong thì thiujt duyệt Phase 1 và deploy. Xem [mục G.0](#g0-lượt-làm-việc-hiện-tại-041226) |
 
 ## B. Current Progress
 
@@ -57,15 +58,30 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 
 | Ưu tiên | Việc | Người phụ trách | Trạng thái | Nghiệm thu và bằng chứng | File liên quan | Phụ thuộc |
 |---|---|---|---|---|---|---|
-| P0 | Đăng nhập AWS trên máy deploy (`aws login --profile fcaj-workshop --region ap-southeast-2`) | thiujt | TODO | `aws sts get-caller-identity` trả về đúng project. | [Workshop 5.2](../workshop/content/5-Workshop/5.2-Prerequisite/) | Tài khoản có quyền vào project **Try Catch Finally**. Chỉ một người deploy. |
-| P1 | Vẽ, xuất và đối chiếu sơ đồ chính thức | Unassigned | TODO | `.drawio`, `.xml`, PNG cho Workshop 5.1 và ghi nhận review khớp kiến trúc SAM. | [Kiến trúc](docs/ARCHITECTURE.md), [Master Plan](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) | Nhóm nhận việc vẽ. |
+| P0 | Đăng nhập AWS trên máy deploy (`aws login --profile fcaj-workshop --region ap-southeast-2`) | thiujt | **DONE** | 04/12 13:49: STS trả về project **Try Catch Finally**, Budget `fcaj-workshop-monthly` $10 còn, **chưa có CloudFormation stack nào** ở Sydney. `sam validate --lint` và `sam build` đạt trên máy deploy. | [Workshop 5.2](../workshop/content/5-Workshop/5.2-Prerequisite/) | — |
+| P1 | Vẽ, xuất và đối chiếu sơ đồ chính thức | **HoangBuuGCS220552** | **TODO — lượt hiện tại** | `.drawio`, `.xml`, PNG cho Workshop 5.1 và ghi nhận review khớp kiến trúc SAM. | [Kiến trúc](docs/ARCHITECTURE.md), [Master Plan](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) | — |
 | P1 | Nghiệm thu Phase 1 và cho phép deploy | thiujt | BLOCKED | Chủ dự án duyệt milestone. | [PHASE-1](docs/PHASE-1.md) | Sơ đồ chính thức và kết quả review. |
-| P1 | Triển khai AWS (Phase 2–5) | thiujt | BLOCKED | Theo [Workshop 5.3 → 5.6](../workshop/content/5-Workshop/): stack `CREATE_COMPLETE`, email SNS đã xác nhận, website chạy qua `WebsiteUrl`, backfill 90 ngày, Athena 7 query, alarm gửi được email. Chụp ảnh theo [danh sách 27 ảnh](../workshop/README.md). | [SAM](template.yaml), [scripts](scripts/) | Đăng nhập AWS và phê duyệt deploy. |
+| P1 | Triển khai AWS (Phase 2–5) | thiujt | BLOCKED | Theo [Workshop 5.3 → 5.6](../workshop/content/5-Workshop/): tạo `samconfig.toml` (email cảnh báo), xem change set, rồi stack `CREATE_COMPLETE`, email SNS đã xác nhận, website chạy qua `WebsiteUrl`, backfill 90 ngày, Athena 7 query, alarm gửi được email. Chụp ảnh theo [danh sách 27 ảnh](../workshop/README.md). | [SAM](template.yaml), [scripts](scripts/) | Phê duyệt Phase 1 và email nhận cảnh báo. Đăng nhập đã xong. |
 | P2 | Chạy liên tục ≈ 1 tuần, theo dõi alarm và chi phí | Người deploy | BLOCKED | Dashboard cập nhật mỗi giờ; Billing khớp dự toán ~$6,21/tháng. | [COST](docs/COST.md) | Deploy xong. |
 | P2 | Hoàn thiện báo cáo Workshop | Cả nhóm | IN PROGRESS | Đủ ảnh, sửa nội dung theo thực tế, viết lại bằng lời của nhóm; mỗi người chép mục 5 vào site Hugo cá nhân. | [Workshop](../workshop/) | Ảnh từ deploy, sơ đồ. |
 | P3 | Video demo, cleanup và kiểm tra Billing sau 24–48 giờ | Người deploy | BLOCKED | Video/live demo; `cleanup.mjs` xoá sạch stack; ảnh chứng minh. | [Workshop 5.8](../workshop/content/5-Workshop/5.8-Cleanup/) | Báo cáo đã có đủ ảnh. |
 
 ## G. Team Handoff
+
+### G.0 Lượt làm việc hiện tại (04/12/26)
+
+**Người làm tiếp: HoangBuuGCS220552.** Sau đó trả lượt cho thiujt.
+
+1. `git pull` trên `main`, tạo nhánh `phase-1/drawio`.
+2. **DRAWIO-01:** tự vẽ kiến trúc trong draw.io bằng AWS Architecture Icons, bám [ARCHITECTURE](docs/ARCHITECTURE.md) và [`template.yaml`](template.yaml). Phải có ranh giới Region Sydney, EventBridge Scheduler → Lambda → S3 (data + web) → CloudFront (OAC) → người dùng, Glue/Athena đọc data bucket, CloudWatch (logs, EMF metrics, 8 alarms, dashboard) → SNS email. Lưu vào `air-quality-pipeline/docs/` (theo cây thư mục trong Master Plan): `architecture.drawio`, `architecture.xml` (File → Export as → XML) và `architecture.png`. Chép PNG sang `workshop/static/images/5-Workshop/5.1-Workshop-overview/architecture.png` (đường dẫn Workshop 5.1 đang dùng).
+3. **DRAWIO-02:** đối chiếu từng dịch vụ và luồng trên sơ đồ với `template.yaml`, ghi kết quả (khớp hoặc chỗ đã sửa) vào [PHASE-1](docs/PHASE-1.md).
+4. Cập nhật TASK-BOARD (DRAWIO-01/02 → IN REVIEW, kèm link) và mở PR vào `main` để thiujt review.
+
+**Không làm trong lượt này:** không chạy `sam deploy`, `deploy-web`, `backfill` hay tạo tài nguyên AWS. thiujt là người deploy duy nhất của stack `aqi-pipeline` (máy đã đăng nhập và kiểm tra xong). Không commit `samconfig.toml`, key, `.pem`.
+
+**Sau khi PR merge (lượt của thiujt):** duyệt Phase 1 (GATE-01) → tạo `samconfig.toml` với email cảnh báo → xem change set → `sam deploy` → xác nhận email SNS → `deploy-web` → `backfill` → chạy thử hourly → kiểm tra theo Workshop 5.5–5.6 và chụp ảnh.
+
+### G.1 Cách bắt đầu cho thành viên mới
 
 1. Clone repository và kiểm tra nhánh bàn giao.
 
@@ -92,6 +108,20 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 - `tests/live-open-meteo.mjs` gọi Internet nên thỉnh thoảng lỗi do mạng (2/3 lần chạy ngày 04/12 lỗi ở bước curl, lần thứ ba đạt toàn bộ). Chạy lại trước khi kết luận là lỗi code.
 - Các script mặc định `--profile fcaj-workshop`. Ai đặt tên profile khác phải truyền `--profile <tên>`.
 - Template FCAJ chỉ build được với **Hugo 0.134.3** (bản mới bỏ hàm `getJSON` mà template dùng).
+- Trên Windows, `aws login --profile fcaj-workshop` có lúc đăng nhập thành công (token nằm trong `~/.aws/login/cache/`) nhưng **không ghi profile** vào `~/.aws/config`, nên `aws configure list-profiles` rỗng và mọi lệnh báo `config profile (fcaj-workshop) could not be found`. Cách sửa: lấy session ARN của lần đăng nhập vừa rồi (lệnh dưới chỉ in ARN, không in key), rồi tạo `~/.aws/config`:
+
+  ```bash
+  node -e 'const fs=require("fs"),p=require("path"),d=p.join(require("os").homedir(),".aws","login","cache");const f=fs.readdirSync(d).map(n=>p.join(d,n)).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs)[0];console.log(JSON.parse(Buffer.from(JSON.parse(fs.readFileSync(f,"utf8")).idToken.split(".")[1],"base64url")).session_arn)'
+  ```
+
+  ```ini
+  [profile fcaj-workshop]
+  login_session = <ARN in ra ở lệnh trên>
+  region = ap-southeast-2
+  output = json
+  ```
+
+  Sau đó `aws sts get-caller-identity --profile fcaj-workshop` phải trả về đúng project.
 
 ## I. Change Log
 
@@ -103,3 +133,5 @@ Còn thiếu bản `.drawio` chính thức do nhóm tự vẽ bằng AWS Archite
 | 04/12/2026 | Bàn giao | Merge PR #1 (Phase 0 + Phase 1 + tài liệu bàn giao) vào `main` | HoangBuuGCS220552 | [`e3f808a`](https://github.com/thiujt/AWS-Project/commit/e3f808ab4830396c5acd967f5097207528918325) |
 | 04/12/2026 | Web | Thiết kế lại giao diện dashboard, font tự host | thiujt | [`a14b7f7`](https://github.com/thiujt/AWS-Project/commit/a14b7f79ccbaee62f9a1273503244e806f65b6ce) |
 | 04/12/2026 | Báo cáo | Bản nháp mục 5 – Workshop VI/EN và danh sách ảnh | thiujt | [`e77d0b9`](https://github.com/thiujt/AWS-Project/commit/e77d0b9bc41e0da0134c6405f5f6f04cfce3496b) |
+| 04/12/2026 | Kế hoạch | Cập nhật trạng thái và kế hoạch tiếp theo | thiujt | [`851bd34`](https://github.com/thiujt/AWS-Project/commit/851bd34) |
+| 04/12/2026 | Phase 2 (chuẩn bị) | Đăng nhập AWS trên máy deploy, kiểm tra chưa có stack, SAM validate/build đạt; giao lượt draw.io cho HoangBuuGCS220552 | thiujt | Commit bàn giao lượt này |

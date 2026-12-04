@@ -29,8 +29,8 @@ Phase 1 đã kiểm chứng Open-Meteo bằng curl cho năm thành phố và ch�
 
 | # | Việc | Ai | Ghi chú |
 |---|---|---|---|
-| 1 | Đăng nhập AWS trên máy deploy: `aws login --profile fcaj-workshop --region ap-southeast-2` | Người deploy | Chỉ **một người** deploy, không chạy song song |
-| 2 | Tự vẽ sơ đồ kiến trúc draw.io, xuất `.drawio` + `.xml` + PNG | Nhóm | Bắt buộc của FCAJ; tham khảo [ARCHITECTURE](air-quality-pipeline/docs/ARCHITECTURE.md) |
+| 1 | ~~Đăng nhập AWS trên máy deploy~~ ✅ xong 04/12 | thiujt | Người deploy duy nhất là **thiujt**; chưa có stack nào trên AWS |
+| 2 | **Đang làm:** tự vẽ sơ đồ kiến trúc draw.io, xuất `.drawio` + `.xml` + PNG, đối chiếu với SAM | HoangBuuGCS220552 | Bắt buộc của FCAJ; hướng dẫn ở [PROJECT-STATUS §G.0](air-quality-pipeline/PROJECT-STATUS.md#g0-lượt-làm-việc-hiện-tại-041226) |
 | 3 | Chủ dự án duyệt Phase 1 và cho phép deploy | thiujt | Cổng trước Phase 2 |
 | 4 | Deploy theo [workshop 5.3 → 5.4](workshop/content/5-Workshop/): `sam build` → `sam deploy` → xác nhận email SNS → `deploy-web` → `backfill` | Người deploy | Bắt đầu tính phí (~$6/tháng); chụp ảnh theo [danh sách](workshop/README.md) |
 | 5 | Kiểm tra trên AWS thật (workshop 5.5 → 5.6): Athena 7 query, logs, metrics, dashboard, thử alarm + email | Người deploy | Để pipeline chạy **≈ 1 tuần** cho có dữ liệu demo |
