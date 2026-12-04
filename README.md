@@ -12,6 +12,8 @@ Data pipeline serverless trên AWS: thu thập chất lượng không khí 5 th�
 
 Phase 0 đã xác minh profile `fcaj-workshop`, project **Try Catch Finally** tại `ap-southeast-2` (Sydney), quyền IAM qua mô phỏng, đăng ký MFA, Budget $10/tháng và email của hai cảnh báo $5/$10. Workload estimate Sydney đã lưu và đối chiếu với SAM, khoảng $6,21/tháng. Chủ dự án sẽ phê duyệt riêng việc triển khai. Xem [báo cáo Phase 0](air-quality-pipeline/docs/PHASE-0.md) và [dự toán Sydney](air-quality-pipeline/docs/COST.md).
 
+Phase 1 đã kiểm chứng Open-Meteo bằng curl cho năm thành phố và chốt contract dashboard v1. Hồ sơ còn chờ bản draw.io tự vẽ và chủ dự án duyệt trước P2. Xem [báo cáo Phase 1](air-quality-pipeline/docs/PHASE-1.md).
+
 **Đã xong và đã kiểm thử trên máy (chưa deploy lên AWS):**
 - Lambda Node.js 22 (`hourly` + `backfill`) — 31/31 unit test PASS, chạy thử với API Open-Meteo thật OK.
 - `template.yaml` (SAM): S3 ×2 private, CloudFront + OAC, IAM least privilege, EventBridge Scheduler, Glue + Athena workgroup, 8 CloudWatch alarms, SNS, CloudWatch dashboard — `sam validate --lint` và `sam build` OK.
@@ -20,7 +22,7 @@ Phase 0 đã xác minh profile `fcaj-workshop`, project **Try Catch Finally** t�
 - Script: `deploy-web`, `backfill`, `cleanup`, `dev-server`.
 
 **Chưa làm / việc tiếp theo:**
-1. Chủ dự án duyệt triển khai dựa trên báo cáo Phase 0. Giữ nguyên Spend Limit $20/tháng của project.
+1. Hoàn thiện bản draw.io để duyệt Phase 1. Chủ dự án phê duyệt riêng trước khi chạy bất kỳ thao tác triển khai nào.
 2. `sam build` → `sam deploy --guided` (nhập email nhận cảnh báo) → xác nhận email SNS.
 3. `node scripts/deploy-web.mjs` → `node scripts/backfill.mjs` → mở `WebsiteUrl`.
 4. Kiểm tra trên AWS thật: alarms, metric EMF, Athena query, test lỗi (xem README trong `air-quality-pipeline/`).

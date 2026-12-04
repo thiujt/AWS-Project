@@ -43,6 +43,8 @@ npm test                              # or: node --test "tests/**/*.test.mjs"
 node scripts/dev-server.mjs --live    # http://localhost:5173 with real API data
 ```
 
+Run `node tests/live-open-meteo.mjs` for the Phase 1 curl check. It queries Open-Meteo and processes the responses in memory. The regular test suite runs offline. [Phase 1 evidence](docs/PHASE-1.md) · [Data contract v1](docs/DATA-CONTRACT.md) · [Architecture reference](docs/ARCHITECTURE.md)
+
 ## Deploy
 
 ```bash

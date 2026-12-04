@@ -22,6 +22,20 @@ test('retries once on HTTP 500 then succeeds', async () => {
   assert.equal(calls, 2);
 });
 
+test('an HTTP 429 is retried once and preserves its status if the API is still throttling', async () => {
+  let calls = 0;
+  const delays = [];
+  const fetchImpl = async () => {
+    calls++;
+    return Response.json({ reason: 'Rate limited' }, { status: 429 });
+  };
+  await assert.rejects(fetchAirQuality(city, { pastDays: 7 }, { fetchImpl, sleep: async (ms) => delays.push(ms) }), {
+    name: 'ApiError', status: 429, retryable: true,
+  });
+  assert.equal(calls, 2);
+  assert.deepEqual(delays, [500]);
+});
+
 test('does not retry HTTP 400 and surfaces the API reason', async () => {
   let calls = 0;
   const fetchImpl = async () => {

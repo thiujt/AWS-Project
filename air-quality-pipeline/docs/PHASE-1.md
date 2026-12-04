@@ -1,0 +1,79 @@
+# Phase 1 — Thiết kế và kiểm chứng
+
+## A. GitHub Repository
+
+- Repository [thiujt/AWS-Project](https://github.com/thiujt/AWS-Project), dự án trong `air-quality-pipeline/`.
+- Nhánh `phase-1/design-validation` tạo từ `origin/main` tại `fb0bf8e18d74555c7e00cdbe7dd47b93c044c295`. Commit thay thế trên GitHub có cùng cây mã nguồn với bản checkout trước đó `77d988d`.
+- Phạm vi lấy từ [Master Plan v2.2](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md), mục 2, 3, 7, 10 và 17. Repo dùng [DATA-CONTRACT.md](DATA-CONTRACT.md) làm đặc tả dữ liệu.
+- Commit `9297760eab69439661a86fada12d808fae9307d2` đưa kết quả Phase 0 đã nghiệm thu vào nhánh với bản bằng chứng phù hợp để chia sẻ. [Báo cáo Phase 0](PHASE-0.md)
+
+## B. Phase 1 Scope
+
+| Yêu cầu Phase 1 trong Master Plan | Trạng thái và bằng chứng |
+|---|---|
+| Kiểm chứng Open-Meteo thật bằng curl | **PASS.** Đã kiểm tra cấu hình hourly và 90 ngày cho cả năm thành phố, kèm mẫu lịch sử và kiểm tra biên `past_days`. |
+| Chốt schema và contract dashboard | **PASS.** Khóa hợp đồng v1 dựa trên dữ liệu phát ra từ Lambda, đối chiếu bảng Glue/Athena và web reader. Hai bài test kiểm tra JSON Lines và dashboard v1, gồm trường hợp dữ liệu không khả dụng. |
+| Vẽ draw.io | **UNVERIFIED.** Đã đối chiếu kiến trúc với SAM và chuẩn bị [sơ đồ tham chiếu kỹ thuật](ARCHITECTURE.md). Bản `.drawio` với AWS icons và tệp `.xml` phải do nhóm tự vẽ và xuất theo mục 2.2. |
+| AWS Pricing Calculator | **PASS từ Phase 0.** Workload estimate Sydney đã được lưu và xác minh với 17 dòng `VALID`, khoảng **$6,21/tháng**. Phase 1 đối chiếu bằng chứng đã lưu với mô hình và thông số SAM, không tạo thêm dự toán. [Dự toán](COST.md) · [Bằng chứng Calculator](phase-0-calculator.json) |
+
+## C. Implementation
+
+| Tệp | Thay đổi |
+|---|---|
+| `tests/live-open-meteo.mjs` | Kịch bản curl chạy chủ động cho các URL do client hiện tại tạo. Phản hồi thật được đưa vào hàm ingest với bộ lưu trữ trong bộ nhớ. |
+| `tests/contract.test.mjs`, `tests/client.test.mjs` | Kiểm tra wire format của Lambda và fixture web, cùng hành vi thử lại một lần khi HTTP 429. |
+| `docs/DATA-CONTRACT.md` | Chốt tên trường, kiểu dữ liệu, charset, quy tắc null/stale, phân vùng Athena và cách tính tuổi dữ liệu. |
+| `docs/ARCHITECTURE.md`, `docs/PHASE-1.md` | Tham chiếu sơ đồ cho bản vẽ của nhóm, minh chứng và đối chiếu sai khác. |
+| `README.md`, `air-quality-pipeline/README.md`, Master Plan | Liên kết kết quả Phase 1, hướng dẫn chạy lại và đồng bộ tên tệp dashboard với hợp đồng v2.2. |
+
+Giữ nguyên mã Lambda, frontend, Athena SQL và SAM. Giới hạn ứng dụng vẫn là tối đa 92 ngày cho mỗi lần gọi backfill, còn script vận hành chia khoảng theo 30 ngày. Đồng hồ phân vùng và dữ liệu hiển thị tiếp tục dùng giờ Việt Nam dù hạ tầng dự kiến tại Sydney.
+
+### Sai khác đã ghi nhận
+
+| Nguồn | Đối chiếu |
+|---|---|
+| Mục 2.2 và video dùng `latest.json`/`summary-7d.json` của v2.0 | Đã đồng bộ tài liệu theo contract v2.2 và mã nguồn đang dùng một `data/dashboard.json`. |
+| Mô tả `past_days` tối đa 92 | Tài liệu nhà cung cấp ghi 0–92. Curl với 93 ở Hà Nội vẫn trả dữ liệu đủ ở lần kiểm tra này. Đây là quan sát ngoài phạm vi công bố. Ứng dụng tiếp tục tôn trọng giới hạn của Master Plan. [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) |
+| Mục 5 và roadmap có mô tả 7 alarms, heartbeat 1 period, `RecordsWritten` và các tên `.py` | SAM hiện có 8 alarms, heartbeat 2/2 period một giờ, các EMF `USAQI`, `CitiesFailed`, `DataAgeMinutes`, cùng runtime và tests Node.js. Giữ các hành vi hiện tại và ghi nhận để nhóm đối chiếu khi nghiệm thu phase liên quan. |
+| Mục 2.3 nói lỗi ghi S3 làm invocation thất bại | Lỗi ghi raw của một thành phố hiện được cô lập vào `CitiesFailed` và các thành phố khác tiếp tục. Lỗi ghi dashboard hoặc thất bại cả năm thành phố làm invocation thất bại. Nghiệm thu lỗi S3 thực tế thuộc phase triển khai. |
+| Một bản ghi thô cho mỗi giờ và cửa sổ 7 ngày | Tính đầy đủ khi ghi dựa trên số hàng, còn Q7 kiểm tra giờ trùng. Dashboard lưu tối đa 168 bản ghi mới nhất. Nếu nguồn thiếu giờ, phạm vi thời gian được phủ có thể dài hơn bảy ngày. |
+| Mục 9 ghi Codex review read-only | Yêu cầu triển khai Phase 1 mới nhất của chủ dự án cho phép cập nhật tests và tài liệu của repo. |
+
+## D. Testing
+
+Chạy từ `air-quality-pipeline/` với Node.js 22. Lệnh kiểm chứng mạng chỉ gửi yêu cầu tới API công khai được cấu hình trong client.
+
+```powershell
+npm.cmd test
+node tests/live-open-meteo.mjs
+sam validate --lint --profile fcaj-workshop --region ap-southeast-2
+```
+
+`npm.cmd test` đạt **34/34** với Node.js 22.16.0. SAM lint **PASS** với cấu hình profile tại máy chỉ có Region, không có credentials. Lệnh curl chạy lúc **11:31:39 ngày 04/12/2026** theo giờ Việt Nam với các kết quả sau.
+
+| Phép thử curl | HTTP | Phản hồi |
+|---|---:|---|
+| `past_days=7`, `forecast_days=1` ở `hcm`, `hanoi`, `danang`, `cantho`, `haiphong` | 200 cho cả 5 | Mỗi thành phố 192 giờ, từ `2026-11-27T00:00` đến `2026-12-04T23:00`. |
+| `start_date=2026-09-04`, `end_date=2026-12-02` ở cả 5 thành phố | 200 cho cả 5 | Mỗi thành phố 2.160 giờ. |
+| Hà Nội `2025-01-01` đến `2025-01-02` | 200 | 48 giờ, kiểm chứng được mốc khởi đầu projection ở điểm lấy mẫu. |
+| Hà Nội `2026-08-05` đến `2026-12-02` | 200 | Khoảng ngày tường minh 120 ngày, 2.880 giờ. |
+| Hà Nội `past_days=92`, `forecast_days=1` | 200 | 2.232 giờ, gồm ngày hiện tại. |
+| Hà Nội `past_days=93`, `forecast_days=1` | 200 | 2.256 giờ, vượt mức `past_days` được công bố. |
+
+Tất cả phản hồi HTTP 200 có `timezone=Asia/Ho_Chi_Minh`, `utc_offset_seconds=25200`, đủ bảy mảng chỉ số khớp trục thời gian và `us_aqi` dạng số trong mẫu. Khi chạy ingest tại máy bằng các phản hồi đó, hourly ghi **10 đối tượng thô + 1 dashboard v1**, lọc các giờ sau giờ hiện tại. Backfill ở bộ nhớ ghi **450 phân vùng × 24 giờ** trong một lần gọi handler theo phạm vi đã kiểm tra.
+
+**Giới hạn kiểm chứng.** Các kết quả là mẫu tại thời điểm gọi, gồm một thành phố cho khảo sát mốc năm 2025, khoảng 120 ngày và biên `past_days`. Hạn mức Open-Access là thông tin nhà cung cấp, hiện công bố 600/phút, 5.000/giờ và 10.000/ngày. Khoảng truy vấn dài có thể được tính thành nhiều lượt. Retry HTTP 429 được kiểm thử bằng mock. Ngưỡng throttling thực tế, scheduler, thao tác S3/Glue/Athena trên AWS và tải CloudFront vẫn **UNVERIFIED** ở Phase 1. [Hạn mức Open-Meteo](https://open-meteo.com/en/pricing)
+
+## E. Security & Cost
+
+- Đối chiếu tĩnh SAM cho thấy hai bucket private, quyền OAC gắn distribution, và role Lambda giới hạn các khóa S3 theo mẫu đã định. Hiệu lực IAM khi triển khai thuộc kiểm thử trên AWS sau phê duyệt.
+- Phase 1 chạy curl công khai, kiểm thử local và SAM lint offline. Budget, IAM, MFA, Spend Limit, Advanced Features và tài nguyên AWS giữ nguyên trong Phase 1. Dự toán và các mức chi phí so sánh kế thừa từ Phase 0.
+- Commit Phase 0 giữ kết luận nghiệm thu và dự toán. Bản gốc tại máy giữ số dư, giá trị Billing và ID ước tính riêng. Nội dung chia sẻ đã loại các chi tiết đó cùng địa chỉ nhận email. Tệp credentials, `.env`, `samconfig.toml` thật và thư mục `tmp/` nằm ngoài commit.
+
+## F. Acceptance
+
+**PARTIAL.** Đúng repo và đúng phạm vi P1 theo §10. Kiểm chứng API, khóa contract, dự toán và kiểm thử hồi quy đều đạt. Thay đổi triển khai chỉ nằm ở tests và tài liệu, còn checkpoint Phase 0 bảo toàn cấu hình và kết quả đã xác minh. Bản draw.io chính thức vẫn **UNVERIFIED**. Trưởng nhóm cần bổ sung bản tự vẽ và duyệt gate để đóng Phase 1.
+
+## G. Next Phase
+
+Theo §10, **P2 — Ingest** gồm Lambda, data bucket, Scheduler và unit tests. Nghiệm thu yêu cầu dữ liệu thật theo giờ của năm thành phố xuất hiện trong các phân vùng S3. Hãy duyệt Phase 1 trước khi bắt đầu P2. Lần triển khai AWS, các thao tác có chi phí và các thay đổi tài khoản cần phê duyệt riêng.

@@ -6,9 +6,11 @@
 **Ngày lập:** 02/12/2026
 **Trạng thái:** **Phase 0 đạt các hạng mục nghiệm thu và chờ phê duyệt triển khai.** Đã xác minh STS, mô phỏng quyền IAM, đăng ký MFA, Budget, email cảnh báo và bản lưu Calculator Sydney. Xem [báo cáo Phase 0](air-quality-pipeline/docs/PHASE-0.md).
 
+**Phase 1: PARTIAL.** Đã kiểm thử curl, chốt hợp đồng dữ liệu và đối chiếu Calculator. Bản draw.io chính thức còn chờ nhóm tự vẽ theo mục 2.2. Xem [báo cáo Phase 1](air-quality-pipeline/docs/PHASE-1.md).
+
 **Thay đổi v2.2 (đã kiểm chứng):**
 - Runtime **Node.js 22** (`nodejs22.x`, JavaScript ESM `.mjs`, không TypeScript); test bằng `node:test` có sẵn.
-- Đã gọi thử API thật (03/12/2026): HTTP 200, `past_days` ≤ 92, `start_date/end_date` lấy được dữ liệu từ 2025, 4 tháng/1 lần gọi OK, `us_aqi` kiểu number.
+- Đã gọi thử API thật (03/12/2026): HTTP 200, `start_date/end_date` lấy được dữ liệu từ 2025, 4 tháng/1 lần gọi OK, `us_aqi` kiểu number. Đợt kiểm chứng Phase 1 ghi nhận mức công bố `past_days` là 0–92 và phản hồi thử nghiệm với 93 trong [báo cáo Phase 1](air-quality-pipeline/docs/PHASE-1.md).
 - Gọi 5 thành phố **song song** (`Promise.allSettled`); một thành phố lỗi **không throw** → báo qua metric `CitiesFailed`. Lambda async **MaximumRetryAttempts = 0**, Scheduler retry tối đa 1 lần (lần chạy kế tiếp tự lấp dữ liệu).
 - Web dùng **1 file `data/dashboard.json`** (ghi atomic 1 lần PUT); Lambda có `GetObject` **đúng key đó** để giữ dữ liệu cũ của thành phố lỗi (`stale`).
 - Heartbeat dùng metric **`DataAgeMinutes`** (tuổi của giờ dữ liệu mới nhất), không dùng `RecordsWritten`. EMF ghi thẳng `process.stdout`, timestamp metric = giờ của dữ liệu.
@@ -132,8 +134,8 @@ EventBridge Scheduler ──(1h)──► Lambda: aqi-ingest ──────�
                                   ▼            ▼                   CloudWatch
    S3 DATA bucket (private)              S3 WEB bucket (private)   Logs/Metrics
    raw/air_quality/city=/dt=/            index.html, assets/          │
-             │                           data/latest.json          ┌──┴───┐
-   Glue Data Catalog (projection)        data/summary-7d.json      ▼      ▼
+             │                           data/dashboard.json       ┌──┴───┐
+   Glue Data Catalog (projection)                                 ▼      ▼
              │                                   ▲              Dashboard Alarms
              ▼                                   │ OAC                     │
    Athena (workgroup giới hạn quét)       CloudFront (HTTPS)               ▼
@@ -538,7 +540,7 @@ air-quality-pipeline/
 
 1. Mở **link web trên điện thoại**: AQI 5 thành phố, biểu đồ 7 ngày, giờ cao điểm.
 2. Bài toán + sơ đồ kiến trúc.
-3. Scheduler → log Lambda → file mới trên S3 → `latest.json` cập nhật → web đổi giờ "Cập nhật lúc".
+3. Scheduler → log Lambda → file mới trên S3 → `data/dashboard.json` cập nhật → web đổi giờ "Cập nhật lúc".
 4. Athena: Q2, Q3 trên dữ liệu nhiều tháng; chỉ ra bytes scanned.
 5. CloudWatch dashboard + fault demo (disable schedule) → email ALARM → web hiện "dữ liệu cũ" → khôi phục → email OK.
 6. Bảo mật: truy cập S3 trực tiếp bị 403.
@@ -658,4 +660,4 @@ Mỗi bước: mục tiêu → lệnh/file cấu hình (code block có highlight
 ---
 
 **KẾT THÚC MASTER PLAN v2.1**
-**Bước tiếp theo:** Chủ dự án duyệt báo cáo Phase 0 trước khi triển khai lên AWS.
+**Bước tiếp theo:** Hoàn thành bản draw.io tự vẽ và duyệt Phase 1 trước khi bắt đầu P2. Triển khai lên AWS cần phê duyệt riêng.
