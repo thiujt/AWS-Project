@@ -11,6 +11,8 @@ EventBridge Scheduler (hourly) → Lambda (Node.js 22) → S3 data lake ─→ A
 
 Data: [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS model data, non-commercial use, no API key).
 
+Current milestone **Phase 1 — PARTIAL**. For onboarding and review, see [PROJECT-STATUS](PROJECT-STATUS.md), [TASK-BOARD](docs/TASK-BOARD.md), and [Start Here for Team Members](../README.md#start-here-for-team-members).
+
 ## Repository layout
 
 | Path | Content |
