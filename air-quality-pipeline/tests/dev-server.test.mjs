@@ -40,6 +40,7 @@ test('dashboard preview survives a missing fixture and serves the fixture and lo
   await copyFromRepo(`web/${dashboard}`, `web/${dashboard}`);
   const response = await fetch(`${url}/data/dashboard.json`);
   assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-aqi-data-mode'), 'fixture');
   assert.equal((await response.json()).schemaVersion, 1);
 
   const asset = await fetch(`${url}/${font}`);
