@@ -4,34 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Theo dõi chỉ số chất lượng không khí (US AQI, PM2.5, PM10) tại 34 tỉnh, thành của Việt Nam — dữ liệu mô hình CAMS qua Open-Meteo.">
+  <meta name="theme-color" content="#071426">
   <title>Chất lượng không khí Việt Nam</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque/vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/styles.css">
-  <link rel="stylesheet" href="assets/dashboard.css">
   <script src="assets/vendor/chart.umd.min.js" defer></script>
   <script type="module" src="assets/app.js"></script>
 </head>
-<body data-page="dashboard">
+<body data-page="dashboard" data-tone="unknown">
   <a class="skip-link" href="#main-content" data-i18n="skipToContent">Chuyển đến nội dung chính</a>
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand dashboard-brand" href="index.html">
+      <a class="brand" href="index.html">
         <svg class="brand__logo" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="7" fill="#14201B"/>
-          <path d="M6 12.5h12.5a2.75 2.75 0 1 0-2.75-2.75" fill="none" stroke="#F7F8F6" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M6 17.5h16.5a2.5 2.5 0 1 1-2.5 2.5" fill="none" stroke="#5EEAD4" stroke-width="2.2" stroke-linecap="round"/>
-          <rect x="6" y="23.5" width="4.5" height="3" rx="1" fill="#22C55E"/>
-          <rect x="11.5" y="23.5" width="4.5" height="3" rx="1" fill="#EAB308"/>
-          <rect x="17" y="23.5" width="4.5" height="3" rx="1" fill="#EA580C"/>
-          <rect x="22.5" y="23.5" width="3.5" height="3" rx="1" fill="#C81E1E"/>
+          <defs>
+            <linearGradient id="brand-sky" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#38BDF8"/>
+              <stop offset="1" stop-color="#6366F1"/>
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="9" fill="url(#brand-sky)"/>
+          <circle cx="23" cy="9.5" r="3.2" fill="#FBBF24"/>
+          <path d="M6.5 14.5h11.5a2.6 2.6 0 1 0-2.6-2.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M6.5 19.5h15.5a2.6 2.6 0 1 1-2.6 2.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
         </svg>
-        <span class="dashboard-brand__name" data-i18n="siteMark">Không khí Việt Nam</span>
+        <span class="brand__name" data-i18n="siteMark">Không khí Việt Nam</span>
       </a>
 
       <nav class="header-nav" aria-label="Điều hướng chính" data-i18n-aria-label="mainNavLabel">
-        <a class="nav-link dashboard-nav-link" href="#cities-heading" data-i18n="cityNav">Tỉnh, thành</a>
-        <a class="nav-link dashboard-nav-link" href="#history" data-i18n="historyNav">Xu hướng</a>
+        <a class="nav-link nav-link--anchor" href="#locations-heading" data-i18n="cityNav">Tỉnh, thành</a>
+        <a class="nav-link nav-link--anchor" href="#history" data-i18n="historyNav">Xu hướng</a>
         <a class="nav-link" href="about.html" data-i18n="methodNav">Phương pháp</a>
         <div class="lang-switch" role="group" aria-label="Chọn ngôn ngữ" data-i18n-aria-label="langSwitchLabel">
           <button type="button" class="lang-btn" id="lang-vi" data-lang="vi" aria-pressed="true">VI</button>
@@ -41,189 +45,223 @@
     </div>
   </header>
 
-  <main id="main-content" class="container main-content">
-    <div class="page-intro">
-      <div>
-        <h1 data-i18n="siteTitle">Chất lượng không khí Việt Nam</h1>
-        <p class="page-intro__summary" data-i18n="dashboardSummary">Theo dõi US AQI và bụi mịn tại một điểm đại diện ở mỗi tỉnh, thành từ mô hình khí quyển CAMS.</p>
+  <main id="main-content" class="main-content">
+    <section class="hero-band" aria-label="Chất lượng không khí hiện tại" data-i18n-aria-label="heroBandAria">
+      <div class="sky" aria-hidden="true">
+        <span class="sky__blob sky__blob--a"></span>
+        <span class="sky__blob sky__blob--b"></span>
+        <span class="sky__blob sky__blob--c"></span>
+        <span class="sky__dust"></span>
+        <span class="sky__dust sky__dust--far"></span>
       </div>
-      <div class="data-status" role="status" aria-live="polite">
-        <div class="data-status__top">
-          <span id="data-status-badge" class="data-status__badge" data-state="loading" data-i18n="statusLoading">Đang tải</span>
-          <span id="fixture-status" class="data-status__fixture is-hidden" data-i18n="statusFixture">Dữ liệu mẫu</span>
-        </div>
-        <p class="data-status__source">Open-Meteo · CAMS</p>
-        <p class="data-status__updated" id="last-updated">Đang tải thời gian cập nhật…</p>
-      </div>
-    </div>
 
-    <div id="stale-banner" class="alert-banner alert-banner--warning is-hidden" role="status" aria-live="polite">
-      <div class="alert-banner__body">
-        <svg class="alert-banner__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-          <line x1="12" y1="9" x2="12" y2="13"/>
-          <line x1="12" y1="17" x2="12.01" y2="17"/>
-        </svg>
-        <p class="alert-banner__text" data-i18n="staleBanner">Dữ liệu chưa được cập nhật hơn 2 giờ — số liệu có thể đã cũ.</p>
-      </div>
-    </div>
-
-    <div id="partial-banner" class="alert-banner alert-banner--partial is-hidden" role="status">
-      <p class="alert-banner__text" data-i18n="partialBanner">Một số địa phương hoặc chỉ số chưa có dữ liệu mới. Dấu — thể hiện giá trị chưa có.</p>
-    </div>
-
-    <div id="error-banner" class="alert-banner alert-banner--error is-hidden" role="alert">
-      <div class="alert-banner__body">
-        <svg class="alert-banner__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="8" x2="12" y2="12"/>
-          <line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        <p class="alert-banner__text" id="error-message">Không thể tải dữ liệu chất lượng không khí.</p>
-      </div>
-      <button type="button" class="btn btn--primary btn--sm" id="retry-btn" data-i18n="retryBtn">Thử lại</button>
-    </div>
-
-    <section id="empty-state" class="empty-state is-hidden" aria-labelledby="empty-heading" aria-live="polite">
-      <h2 id="empty-heading" data-i18n="emptyTitle">Chưa có dữ liệu để hiển thị</h2>
-      <p data-i18n="emptyMessage">Nguồn dữ liệu chưa trả về chỉ số hợp lệ cho các địa phương. Hãy thử lại sau.</p>
-      <button type="button" class="btn btn--primary" id="empty-retry" data-i18n="retryBtn">Thử lại</button>
-    </section>
-
-    <section id="loading-state" aria-busy="true" aria-label="Đang tải dữ liệu" data-i18n-aria-label="loadingAria">
-      <div class="skeleton-hero">
-        <div class="skeleton-line skeleton-line--short"></div>
-        <div class="skeleton-line skeleton-line--aqi"></div>
-        <div class="skeleton-line"></div>
-      </div>
-      <div class="skeleton-grid">
-        <div class="skeleton-tile"><div class="skeleton-line skeleton-line--title"></div><div class="skeleton-line skeleton-line--aqi"></div><div class="skeleton-line skeleton-line--short"></div></div>
-        <div class="skeleton-tile"><div class="skeleton-line skeleton-line--title"></div><div class="skeleton-line skeleton-line--aqi"></div><div class="skeleton-line skeleton-line--short"></div></div>
-        <div class="skeleton-tile"><div class="skeleton-line skeleton-line--title"></div><div class="skeleton-line skeleton-line--aqi"></div><div class="skeleton-line skeleton-line--short"></div></div>
-        <div class="skeleton-tile"><div class="skeleton-line skeleton-line--title"></div><div class="skeleton-line skeleton-line--aqi"></div><div class="skeleton-line skeleton-line--short"></div></div>
-        <div class="skeleton-tile"><div class="skeleton-line skeleton-line--title"></div><div class="skeleton-line skeleton-line--aqi"></div><div class="skeleton-line skeleton-line--short"></div></div>
-      </div>
-      <div class="skeleton-charts">
-        <div class="skeleton-panel"><div class="skeleton-line skeleton-line--title"></div><div class="skeleton-chart-area"></div></div>
-        <div class="skeleton-panel"><div class="skeleton-line skeleton-line--title"></div><div class="skeleton-chart-area"></div></div>
-      </div>
-    </section>
-
-    <div id="dashboard-content" class="dashboard-stack is-hidden">
-      <dl class="overview-strip" aria-label="Tổng quan US AQI" data-i18n-aria-label="overviewLabel">
-        <div class="overview-stat">
-          <dt data-i18n="overviewHighest">AQI cao nhất</dt>
-          <dd id="overview-highest">—</dd>
-        </div>
-        <div class="overview-stat">
-          <dt data-i18n="overviewLowest">AQI thấp nhất</dt>
-          <dd id="overview-lowest">—</dd>
-        </div>
-        <div class="overview-stat">
-          <dt data-i18n="overviewCoverage">Có AQI khả dụng</dt>
-          <dd class="overview-coverage"><strong id="overview-count">—</strong><span data-i18n="overviewCities">địa phương</span></dd>
-        </div>
-      </dl>
-
-      <div class="overview-grid">
-      <section class="hero hero--unknown" id="city-hero" aria-labelledby="hero-city-name">
-        <div class="hero__top">
-          <div class="hero__identity">
-            <p class="hero__kicker" data-i18n="heroKicker">Không khí hiện tại</p>
-            <h2 class="hero__city" id="hero-city-name">—</h2>
-          </div>
-          <p class="hero__observed" id="hero-observed">—</p>
-          <p class="hero__observed" id="hero-point"></p>
+      <div class="container hero-band__inner">
+        <div class="edition-bar" role="status" aria-live="polite">
+          <span id="data-status-badge" class="status-flag" data-state="loading" data-i18n="statusLoading">Đang tải</span>
+          <span id="fixture-status" class="status-flag status-flag--sample is-hidden" data-i18n="statusFixture">Dữ liệu mẫu</span>
+          <p class="edition-bar__meta">
+            <span id="last-updated">Đang tải thời gian cập nhật…</span>
+            <span class="edition-bar__sep" aria-hidden="true">·</span>
+            <span data-i18n="dataSourceLine">Dữ liệu mô hình khí quyển CAMS từ Open-Meteo</span>
+          </p>
         </div>
 
-        <div class="hero__body">
-          <div class="hero__readout">
-            <span class="hero__aqi" id="hero-aqi">—</span>
-            <div class="hero__readout-meta">
-              <span class="hero__unit">US AQI</span>
-              <span class="hero__category" id="hero-category">—</span>
+        <div id="fallback-header" class="fallback-header">
+          <h1 class="fallback-header__title" data-i18n="siteTitle">Chất lượng không khí Việt Nam</h1>
+          <p class="fallback-header__summary" data-i18n="dashboardSummary">Theo dõi US AQI và bụi mịn tại một điểm đại diện ở mỗi tỉnh, thành từ mô hình khí quyển CAMS.</p>
+        </div>
+
+        <div id="loading-state" class="loading-state" role="status" aria-busy="true" aria-label="Đang tải dữ liệu" data-i18n-aria-label="loadingAria">
+          <div class="loading-state__story">
+            <div class="skeleton skeleton--kicker"></div>
+            <div class="skeleton skeleton--numeral"></div>
+            <div class="skeleton skeleton--scale"></div>
+            <div class="skeleton-row">
+              <div class="skeleton skeleton--tile"></div>
+              <div class="skeleton skeleton--tile"></div>
+              <div class="skeleton skeleton--tile"></div>
             </div>
           </div>
-
-          <div class="hero__summary">
-            <p class="hero__delta" id="hero-delta">—</p>
-            <p class="hero__advice" id="hero-advice">—</p>
-          </div>
+          <div class="skeleton skeleton--map"></div>
         </div>
 
-        <div class="hero__scale" id="hero-scale"></div>
+        <section class="hero-live is-hidden" id="city-hero" aria-labelledby="lead-headline">
+          <div class="hero-story">
+            <div class="hero-story__copy" id="lead-copy">
+              <p class="hero-kicker">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span id="hero-point"></span>
+              </p>
+              <h1 class="lead-headline" id="lead-headline">—</h1>
+            </div>
 
-        <dl class="hero__metrics">
-          <div class="hero__metric">
-            <dt class="hero__metric-label">PM2.5</dt>
-            <dd class="hero__metric-value" id="hero-pm25">—</dd>
-          </div>
-          <div class="hero__metric">
-            <dt class="hero__metric-label">PM10</dt>
-            <dd class="hero__metric-value" id="hero-pm10">—</dd>
-          </div>
-          <div class="hero__metric">
-            <dt class="hero__metric-label" data-i18n="heroAvg7dLabel">PM2.5 TB trong kỳ</dt>
-            <dd class="hero__metric-value" id="hero-avg-pm25">—</dd>
-          </div>
-        </dl>
-      </section>
+            <div class="lead-specimen aqi-tone--unknown" id="lead-specimen">
+              <div class="lead-specimen__top">
+                <div class="lead-specimen__numeral" id="hero-aqi" aria-label="Chỉ số US AQI">
+                  <span class="lead-specimen__real" id="hero-aqi-real">—</span>
+                  <span class="lead-specimen__anim" id="hero-aqi-anim" aria-hidden="true"></span>
+                </div>
+                <div class="lead-specimen__meta">
+                  <span class="lead-specimen__unit">US AQI</span>
+                  <span class="lead-specimen__category" id="hero-category">—</span>
+                  <p class="lead-specimen__observed">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span id="hero-observed">—</span>
+                  </p>
+                </div>
+              </div>
+              <div class="lead-specimen__scale" id="hero-scale"></div>
+            </div>
 
-      <section class="map-panel" aria-labelledby="map-heading">
-        <div class="map-panel__heading">
-          <h2 id="map-heading" data-i18n="mapTitle">Vị trí theo dõi</h2>
-          <p data-i18n="mapHint">Mỗi chấm là một điểm đại diện. Tìm thêm trong danh sách tỉnh, thành.</p>
-        </div>
-        <div class="locator-area" id="locator-area">
-          <canvas aria-hidden="true"></canvas>
-          <span class="map-island" data-island="hoang_sa" data-i18n="mapHoangSa">QĐ. Hoàng Sa</span>
-          <span class="map-island" data-island="truong_sa" data-i18n="mapTruongSa">QĐ. Trường Sa</span>
-          <div class="map-markers"></div>
-        </div>
-        <p class="map-attribution" data-i18n="mapCredit">Natural Earth (đất liền) · sơ đồ vị trí gồm quần đảo Hoàng Sa và Trường Sa</p>
-      </section>
+            <p class="lead-standfirst" id="lead-standfirst">—</p>
+
+            <dl class="lead-metrics">
+              <div class="lead-metric">
+                <dt class="lead-metric__label">PM2.5</dt>
+                <dd class="lead-metric__value" id="hero-pm25">—</dd>
+              </div>
+              <div class="lead-metric">
+                <dt class="lead-metric__label">PM10</dt>
+                <dd class="lead-metric__value" id="hero-pm10">—</dd>
+              </div>
+              <div class="lead-metric">
+                <dt class="lead-metric__label" data-i18n="heroAvg7dLabel">PM2.5 TB trong kỳ</dt>
+                <dd class="lead-metric__value" id="hero-avg-pm25">—</dd>
+              </div>
+            </dl>
+          </div>
+
+          <aside class="map-panel" aria-labelledby="map-heading">
+            <div class="map-panel__head">
+              <h2 class="map-panel__title" id="map-heading" data-i18n="mapTitle">Bản đồ 34 điểm theo dõi</h2>
+              <p class="map-panel__hint" data-i18n="mapHint">Mỗi chấm là một điểm đại diện theo mức US AQI. Chọn điểm trên bản đồ hoặc ở bảng bên dưới.</p>
+            </div>
+            <div class="locator-area" id="locator-area">
+              <canvas aria-hidden="true"></canvas>
+              <span class="map-island" data-island="hoang_sa" data-i18n="mapHoangSa">QĐ. Hoàng Sa</span>
+              <span class="map-island" data-island="truong_sa" data-i18n="mapTruongSa">QĐ. Trường Sa</span>
+              <div class="map-markers"></div>
+            </div>
+            <p class="map-attribution" data-i18n="mapCredit">Đất liền từ Natural Earth; sơ đồ vị trí gồm quần đảo Hoàng Sa và Trường Sa.</p>
+          </aside>
+        </section>
+      </div>
+    </section>
+
+    <div class="container notices">
+      <div id="stale-banner" class="notice-strip notice-strip--warning is-hidden" role="status" aria-live="polite">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <p class="notice-strip__text" data-i18n="staleBanner">Dữ liệu chưa được cập nhật hơn 2 giờ — số liệu có thể đã cũ.</p>
       </div>
 
-      <section aria-labelledby="cities-heading">
+      <div id="partial-banner" class="notice-strip notice-strip--info is-hidden" role="status">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <p class="notice-strip__text" data-i18n="partialBanner">Một số địa phương hoặc chỉ số chưa có dữ liệu mới. Dấu — thể hiện giá trị chưa có.</p>
+      </div>
+
+      <div id="error-banner" class="notice-strip notice-strip--error is-hidden" role="alert">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg>
+        <p class="notice-strip__text" id="error-message">Không thể tải dữ liệu chất lượng không khí.</p>
+        <button type="button" class="btn btn--primary" id="retry-btn" data-i18n="retryBtn">Thử lại</button>
+      </div>
+
+      <section id="empty-state" class="empty-state is-hidden" aria-labelledby="empty-heading" aria-live="polite">
+        <h2 id="empty-heading" data-i18n="emptyTitle">Chưa có dữ liệu để hiển thị</h2>
+        <p data-i18n="emptyMessage">Nguồn dữ liệu chưa trả về chỉ số hợp lệ cho các địa phương. Hãy thử lại sau.</p>
+        <button type="button" class="btn btn--primary" id="empty-retry" data-i18n="retryBtn">Thử lại</button>
+      </section>
+    </div>
+
+    <div id="dashboard-content" class="container dashboard-stack is-hidden">
+      <section class="panel locations-section" id="locations-section" aria-labelledby="locations-heading" data-reveal="up">
         <div class="section-head">
-          <h2 class="section-title" id="cities-heading" data-i18n="citiesSectionTitle">Hiện trạng theo tỉnh, thành</h2>
-          <p class="section-hint" data-i18n="citiesSectionHint">Chọn địa phương để xem chi tiết và xu hướng theo giờ.</p>
+          <div class="section-head__main" data-reveal="left" data-reveal-delay="120">
+            <h2 class="section-title" id="locations-heading" data-i18n="locationsTitle">Hiện trạng 34 tỉnh, thành</h2>
+            <p class="national-summary" id="national-summary"></p>
+            <p class="section-hint" data-i18n="locationsHint">Chọn một địa phương để xem chi tiết, khuyến cáo sức khỏe và xu hướng theo giờ.</p>
+          </div>
+          <figure class="mix" id="national-mix" data-reveal="right" data-reveal-delay="200">
+            <figcaption class="mix__title" data-i18n="mixTitle">Phân bố theo mức US AQI</figcaption>
+            <div class="mix__bar" aria-hidden="true"></div>
+            <ul class="mix__legend"></ul>
+          </figure>
         </div>
-        <div class="location-toolbar">
-          <label for="location-search" data-i18n="locationSearch">Tìm tỉnh, thành hoặc điểm đại diện</label>
-          <input type="search" id="location-search" aria-controls="city-cards" autocomplete="off">
-          <p id="location-results" role="status"></p>
+
+        <div class="locations-controls" data-reveal="up" data-reveal-delay="160">
+          <div class="search-field">
+            <label class="search-field__label" for="location-search" data-i18n="locationSearch">Tìm tỉnh, thành hoặc điểm đại diện</label>
+            <div class="search-field__row">
+              <svg class="icon search-field__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="location-search" aria-controls="locations-body" autocomplete="off">
+              <button type="button" class="text-action is-hidden" id="location-clear" data-i18n="searchClear">Xóa tìm kiếm</button>
+            </div>
+            <p class="location-results" id="location-results" role="status"></p>
+          </div>
+
+          <div class="sort-controls" role="group" aria-label="Sắp xếp danh sách" data-i18n-aria-label="sortGroupLabel">
+            <span class="sort-controls__label" data-i18n="sortLabel">Sắp xếp theo</span>
+            <div class="segmented">
+              <button type="button" class="sort-btn" id="sort-aqi" data-sort="aqi" aria-pressed="true" data-i18n="sortByAqi">AQI hiện tại</button>
+              <button type="button" class="sort-btn" id="sort-pm25" data-sort="pm25" aria-pressed="false" data-i18n="sortByPm25">PM2.5 trong kỳ</button>
+              <button type="button" class="sort-btn" id="sort-name" data-sort="name" aria-pressed="false" data-i18n="sortByName">Tên A–Z</button>
+            </div>
+          </div>
         </div>
-        <div id="city-cards" class="city-grid"></div>
-        <button type="button" class="btn btn--toggle btn--sm location-more" id="location-more" aria-controls="city-cards" aria-expanded="false">Xem tất cả 34 địa phương</button>
+
+        <div id="location-empty" class="location-empty is-hidden">
+          <p data-i18n="locationNoResultsHint">Không tìm thấy địa phương phù hợp. Hãy thử nhập tên tỉnh không dấu (ví dụ: ha noi, da nang) hoặc xóa bộ lọc.</p>
+          <button type="button" class="btn" id="location-empty-reset" data-i18n="searchClear">Xóa tìm kiếm</button>
+        </div>
+
+        <div class="locations-table-wrap">
+          <table class="locations-table" id="locations-table" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader" data-i18n="colRank">Hạng</th>
+                <th scope="col" role="columnheader" data-i18n="colCity">Tỉnh, thành</th>
+                <th scope="col" role="columnheader" data-i18n="colCurrentAqi">US AQI hiện tại</th>
+                <th scope="col" role="columnheader" class="col-pm25" data-i18n="colCurrentPm25">PM2.5 hiện tại</th>
+                <th scope="col" role="columnheader" class="col-avg-pm25" data-i18n="colAvgPm25">PM2.5 TB kỳ</th>
+                <th scope="col" role="columnheader" class="col-who" data-i18n="colDaysOverWho">Ngày vượt WHO 24h</th>
+              </tr>
+            </thead>
+            <tbody id="locations-body" role="rowgroup"></tbody>
+          </table>
+        </div>
+
+        <button type="button" class="btn btn--ghost locations-more" id="locations-more" aria-controls="locations-body" aria-expanded="false">Xem tất cả 34 địa phương</button>
       </section>
 
       <section id="history" class="charts-grid" aria-label="Biểu đồ xu hướng và giờ cao điểm" data-i18n-aria-label="chartsSectionAria">
-        <article class="chart-block" aria-labelledby="trend-heading">
+        <article class="panel chart-block chart-block--trend" aria-labelledby="trend-heading" data-reveal="left">
           <div class="chart-block__header">
             <div class="chart-block__titles">
               <h2 class="chart-block__title" id="trend-heading">Xu hướng US AQI</h2>
               <p class="chart-block__subtitle" id="trend-subtitle" data-i18n="trendSubtitle">Theo giờ địa phương (UTC+7)</p>
             </div>
-            <button type="button" class="btn btn--toggle btn--sm" id="compare-toggle" aria-pressed="false" data-i18n="compareAll">So sánh địa phương</button>
+            <button type="button" class="btn btn--toggle" id="compare-toggle" aria-pressed="false" data-i18n="compareAll">So sánh địa phương</button>
           </div>
           <div class="chart-comparison" id="chart-comparison" hidden>
             <label for="compare-location" data-i18n="compareLocation">So sánh với</label>
             <select id="compare-location"></select>
           </div>
           <p class="chart-summary" id="trend-summary" aria-live="polite"></p>
+          <div class="chart-empty is-hidden" id="trend-empty"></div>
           <div class="chart-box" id="trend-chart-box">
             <canvas id="trend-chart" role="img" aria-label="Biểu đồ xu hướng US AQI"></canvas>
           </div>
           <div class="history-reader is-hidden" id="history-reader">
-            <div class="history-reader__top"><label for="history-hour" data-i18n="historyInspect">Xem từng mốc giờ</label><span id="history-time"></span></div>
+            <div class="history-reader__top">
+              <label for="history-hour" data-i18n="historyInspect">Xem từng mốc giờ</label>
+              <span id="history-time"></span>
+            </div>
             <input id="history-hour" type="range" min="0" max="0" value="0" step="1" aria-describedby="history-values">
             <output for="history-hour" id="history-values" aria-live="polite"></output>
           </div>
-          <p class="chart-footnote" data-i18n="trendFootnote">Tối đa 168 bản ghi mỗi địa phương. Khoảng đứt là giờ thiếu bản ghi hoặc thiếu AQI.</p>
+          <p class="chart-footnote" data-i18n="trendFootnote">Tối đa 168 bản ghi mỗi địa phương. Khoảng đứt là giờ thiếu bản ghi hoặc thiếu AQI. Đường chấm ngang đánh dấu các ngưỡng US EPA.</p>
         </article>
 
-        <article class="chart-block" aria-labelledby="hourly-heading">
+        <article class="panel chart-block chart-block--hourly" aria-labelledby="hourly-heading" data-reveal="right" data-reveal-delay="120">
           <div class="chart-block__header">
             <div class="chart-block__titles">
               <h2 class="chart-block__title" id="hourly-heading">Giờ cao điểm ô nhiễm (PM2.5)</h2>
@@ -231,42 +269,24 @@
             </div>
           </div>
           <p class="chart-summary" id="hourly-summary" aria-live="polite"></p>
-          <div class="chart-box">
+          <p class="chart-sparse-note is-hidden" id="hourly-sparse-note"></p>
+          <div class="chart-empty is-hidden" id="hourly-empty"></div>
+          <div class="chart-box" id="hourly-chart-box">
             <canvas id="hourly-chart" role="img" aria-label="Biểu đồ trung bình PM2.5 theo giờ trong ngày"></canvas>
           </div>
           <p class="chart-footnote" data-i18n="hourlyFootnote">Đường tham chiếu WHO 2021 (15 µg/m³) là khuyến cáo cho trung bình 24 giờ, chỉ hiển thị để tham khảo; một giờ riêng lẻ vượt đường này không có nghĩa là cả ngày vượt khuyến cáo.</p>
         </article>
       </section>
-
-      <section class="ranking-section" aria-labelledby="ranking-heading">
-        <div class="section-head">
-          <h2 class="section-title" id="ranking-heading" data-i18n="rankingTitle">So sánh PM2.5 theo địa phương</h2>
-          <p class="section-hint" data-i18n="rankingSubtitle">Xếp theo PM2.5 trung bình trong kỳ. Chọn tên địa phương để xem chi tiết.</p>
-        </div>
-        <div class="table-scroll ranking-scroll" tabindex="0" aria-labelledby="ranking-heading" role="region">
-          <table class="ranking-table">
-            <thead>
-              <tr>
-                <th scope="col" data-i18n="colRank">Hạng</th>
-                <th scope="col" data-i18n="colCity">Địa phương</th>
-                <th scope="col" data-i18n="colAvgPm25">PM2.5 TB</th>
-                <th scope="col" data-i18n="colDaysOverWho">Ngày vượt ngưỡng WHO 24h</th>
-              </tr>
-            </thead>
-            <tbody id="ranking-body"></tbody>
-          </table>
-        </div>
-      </section>
     </div>
   </main>
 
   <footer class="site-footer">
-    <div class="container site-footer__inner">
+    <div class="container site-footer__inner" data-reveal="up">
       <div class="site-footer__row">
         <p id="footer-source" data-i18n="footerSourceDefault">Nguồn dữ liệu: Open-Meteo Air Quality API (dữ liệu mô hình CAMS).</p>
         <a class="footer-link" href="about.html" data-i18n="aboutLink">Giới thiệu &amp; Phương pháp</a>
       </div>
-      <p data-i18n="footerDisclaimer">Lưu ý: Đây là dữ liệu mô hình khí quyển (CAMS), không phải số đo trực tiếp từ trạm quan trắc mặt đất. Số liệu chỉ mang tính tham khảo thông tin môi trường, không thay thế tư vấn y tế.</p>
+      <p class="site-footer__note" data-i18n="footerDisclaimer">Lưu ý: Đây là dữ liệu mô hình khí quyển (CAMS), không phải số đo trực tiếp từ trạm quan trắc mặt đất. Số liệu chỉ mang tính tham khảo thông tin môi trường, không thay thế tư vấn y tế.</p>
     </div>
   </footer>
 </body>
