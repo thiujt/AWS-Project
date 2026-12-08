@@ -1,6 +1,6 @@
 # Vietnam Air Quality — FCAJ Workshop (nhóm)
 
-Data pipeline serverless trên AWS: thu thập chất lượng không khí 5 thành phố mỗi giờ → lưu S3 → phân tích bằng Athena → web dashboard công khai qua CloudFront → giám sát/cảnh báo bằng CloudWatch + SNS.
+Data pipeline serverless trên AWS thu thập chất lượng không khí theo giờ, lưu dữ liệu vào S3, phân tích bằng Athena và phục vụ dashboard qua CloudFront. Bản mở rộng bổ sung một điểm đại diện cho mỗi tỉnh, thành. [Phạm vi 34 địa phương](air-quality-pipeline/docs/VIETNAM-COVERAGE.md)
 
 | Thư mục / file | Nội dung |
 |---|---|

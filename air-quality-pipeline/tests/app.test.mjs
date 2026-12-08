@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { run, validateBackfill } from '../src/ingest/app.mjs';
-import { CITIES } from '../src/ingest/cities.mjs';
+import { AQI_ALARM_CITY_IDS, CITIES, CITY_CONCURRENCY } from '../src/ingest/cities.mjs';
 import { ValidationError } from '../src/ingest/transform.mjs';
 import { CONFIG, fakeFetch, fakeStorage, makeApi, makeDeps } from './helpers.mjs';
 
@@ -16,12 +16,23 @@ const lines = (obj) => obj.body.trim().split('\n');
 const healthyApi = () => makeApi({ startDate: '2026-11-25', days: 8, aqi: () => 160 });
 
 test('hourly run writes yesterday + today for every city and the dashboard', async () => {
-  const { deps, storage, emf } = makeDeps({ now: NOW, fetchImpl: fakeFetch(healthyApi) });
+  let inFlight = 0;
+  let peak = 0;
+  const mock = fakeFetch(healthyApi);
+  const fetchImpl = async (...args) => {
+    inFlight++;
+    peak = Math.max(peak, inFlight);
+    await setImmediate();
+    inFlight--;
+    return mock(...args);
+  };
+  const { deps, storage, emf } = makeDeps({ now: NOW, fetchImpl });
   const result = await run({ mode: 'hourly' }, deps);
 
-  assert.equal(result.citiesOk, 5);
+  assert.equal(result.citiesOk, CITIES.length);
+  assert.equal(peak, CITY_CONCURRENCY);
   assert.deepEqual(result.citiesFailed, []);
-  assert.equal(result.filesWritten, 10);
+  assert.equal(result.filesWritten, 2 * CITIES.length);
   for (const c of CITIES) {
     assert.equal(lines(storage.objects.get(rawKeyOf(c.id, '2026-12-01'))).length, 24);
     assert.equal(lines(storage.objects.get(rawKeyOf(c.id, '2026-12-02'))).length, 11); // 00:00..10:00
@@ -30,12 +41,12 @@ test('hourly run writes yesterday + today for every city and the dashboard', asy
   const dash = storage.objects.get(dashboardKey);
   assert.equal(dash.cacheControl, 'public, max-age=300');
   const parsed = JSON.parse(dash.body);
-  assert.equal(parsed.cities.length, 5);
+  assert.deepEqual(parsed.cities.map(({ city }) => city), CITIES.map(({ id }) => id));
   assert.equal(parsed.cities[1].latest.tsLocal, '2026-12-02T10:00');
   assert.equal(parsed.cities[1].latest.category, 'unhealthy');
 
   const aqiMetrics = emf.filter((m) => 'USAQI' in m);
-  assert.equal(aqiMetrics.length, 5);
+  assert.deepEqual(aqiMetrics.map(({ City }) => City), AQI_ALARM_CITY_IDS);
   assert.equal(aqiMetrics[0]._aws.Timestamp, Date.parse('2026-12-02T03:00:00Z')); // data hour, not run time
   const pipeline = emf.find((m) => 'CitiesFailed' in m);
   assert.equal(pipeline.CitiesFailed, 0);
@@ -63,7 +74,7 @@ test('one failing city does not block the others and keeps its previous data as 
   const result = await run({ mode: 'hourly' }, later.deps);
 
   assert.deepEqual(result.citiesFailed, ['hanoi']);
-  assert.equal(result.citiesOk, 4);
+  assert.equal(result.citiesOk, CITIES.length - 1);
   assert.equal(storage.objects.get(rawKeyOf('hanoi', '2026-12-02')).body, oldHanoiRaw);
   assert.equal(lines(storage.objects.get(rawKeyOf('hcm', '2026-12-02'))).length, 12);
 
@@ -89,7 +100,7 @@ test('invalid data for one city never overwrites its stored file', async () => {
   assert.equal(storage.objects.get(rawKeyOf('danang', '2026-12-01')).body, before);
 });
 
-test('when every city fails the run throws, emits CitiesFailed=5 and keeps the old dashboard', async () => {
+test('when every location fails the run reports the entire catalog and keeps the old dashboard', async () => {
   const storage = fakeStorage();
   await run({ mode: 'hourly' }, makeDeps({ now: NOW, fetchImpl: fakeFetch(healthyApi), storage }).deps);
   const oldDash = storage.objects.get(dashboardKey).body;
@@ -99,10 +110,10 @@ test('when every city fails the run throws, emits CitiesFailed=5 and keeps the o
     fetchImpl: fakeFetch(() => new Response('down', { status: 500 })),
     storage,
   });
-  await assert.rejects(run({ mode: 'hourly' }, down.deps), /all 5 cities failed/);
+  await assert.rejects(run({ mode: 'hourly' }, down.deps), /all 34 cities failed/);
   assert.equal(storage.objects.get(dashboardKey).body, oldDash);
   const pipeline = down.emf.find((m) => 'CitiesFailed' in m);
-  assert.equal(pipeline.CitiesFailed, 5);
+  assert.equal(pipeline.CitiesFailed, CITIES.length);
   assert.equal(pipeline.DataAgeMinutes, 185); // heartbeat keeps growing while the source is down
 });
 
@@ -120,8 +131,8 @@ test('a raw PUT failure counts the city once and preserves its previous partitio
   const dashboard = JSON.parse(storage.objects.get(dashboardKey).body);
   const hanoi = dashboard.cities.find((city) => city.city === 'hanoi');
   assert.deepEqual(result.citiesFailed, ['hanoi']);
-  assert.equal(result.citiesOk, 4);
-  assert.equal(result.filesWritten, 9);
+  assert.equal(result.citiesOk, CITIES.length - 1);
+  assert.equal(result.filesWritten, 2 * CITIES.length - 1);
   assert.equal(storage.objects.get(key), old);
   assert.equal(hanoi.stale, true);
   assert.equal(hanoi.latest.tsLocal, '2026-12-02T10:00');

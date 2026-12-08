@@ -1,5 +1,7 @@
 # Tiến độ dự án và bàn giao nhóm
 
+**Mở rộng dashboard · 08/12/2026.** Mã nguồn đã hỗ trợ 34 điểm đại diện và có bản mẫu CAMS kiểm thử tại máy. Baseline Phase 0/1 và các mốc AWS bên dưới ghi lại phạm vi đã nghiệm thu. [Phạm vi và kiểm thử mở rộng](docs/VIETNAM-COVERAGE.md)
+
 ## A. Project Overview
 
 **Vietnam Air Quality Data Pipeline & Public Dashboard** thu thập dữ liệu CAMS theo giờ cho năm thành phố Việt Nam, lưu dữ liệu thô trên S3, phân tích qua Athena và phục vụ dashboard công khai qua CloudFront. Dự án phục vụ Workshop FCAJ.

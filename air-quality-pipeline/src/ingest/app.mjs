@@ -1,4 +1,4 @@
-import { CITIES, findCity } from './cities.mjs';
+import { AQI_ALARM_CITY_IDS, CITIES, CITY_CONCURRENCY, findCity } from './cities.mjs';
 import { fetchAirQuality } from './client.mjs';
 import { ValidationError, groupByDate, isDayComplete, rawKey, toJsonl, toRecords } from './transform.mjs';
 import { SCHEMA_VERSION, buildCitySummary, dataAgeMinutes, mergeDashboard } from './summary.mjs';
@@ -69,6 +69,15 @@ function errorInfo(err) {
   return { errorType: err?.name ?? 'Error', errorMessage: err?.message ?? String(err) };
 }
 
+async function settleCities(cities, operation) {
+  const results = [];
+  for (let index = 0; index < cities.length; index += CITY_CONCURRENCY) {
+    const batch = cities.slice(index, index + CITY_CONCURRENCY);
+    results.push(...await Promise.allSettled(batch.map(operation)));
+  }
+  return results;
+}
+
 // ---------------------------------------------------------------- hourly
 
 async function runHourly(event, deps) {
@@ -110,7 +119,7 @@ async function runHourly(event, deps) {
     return { city, records, written, skipped, durationMs: Date.now() - started };
   };
 
-  const settled = await Promise.allSettled(CITIES.map(ingestCity));
+  const settled = await settleCities(CITIES, ingestCity);
 
   const summaries = new Map();
   const failed = [];
@@ -145,7 +154,7 @@ async function runHourly(event, deps) {
     summaries.size > 0 ? mergeDashboard({ cities: CITIES, summaries, previous, generatedAt: ingestedAt }) : null;
 
   for (const summary of summaries.values()) {
-    if (summary.latest?.usAqi == null) continue;
+    if (summary.latest?.usAqi == null || !AQI_ALARM_CITY_IDS.includes(summary.city)) continue;
     emit(
       emfLine({
         metrics: { USAQI: summary.latest.usAqi },
@@ -211,7 +220,7 @@ export function validateBackfill(event, today) {
   let cities = CITIES;
   if (event.cities !== undefined) {
     if (!Array.isArray(event.cities) || event.cities.length === 0) throw new ValidationError('cities must be a non-empty array');
-    cities = event.cities.map((id) => {
+    cities = [...new Set(event.cities)].map((id) => {
       const city = findCity(id);
       if (!city) throw new ValidationError(`unknown city: ${id}`);
       return city;
@@ -240,7 +249,7 @@ async function runBackfill(event, deps) {
     const api = await fetchAirQuality(
       city,
       { startDate: start, endDate: end },
-      { baseUrl: config.apiBaseUrl, fetchImpl: deps.fetchImpl, sleep: deps.sleep, timeoutMs: 20000 },
+      { baseUrl: config.apiBaseUrl, fetchImpl: deps.fetchImpl, sleep: deps.sleep },
     );
     const records = toRecords(api, city, { notAfterLocal: `${end}T23:00`, ingestedAt });
     const byDate = groupByDate(records);
@@ -260,7 +269,7 @@ async function runBackfill(event, deps) {
     return { files: dates.length, missingDays: 0, incomplete };
   };
 
-  const settled = await Promise.allSettled(cities.map(backfillCity));
+  const settled = await settleCities(cities, backfillCity);
   const failed = [];
   settled.forEach((result, i) => {
     const city = cities[i];
