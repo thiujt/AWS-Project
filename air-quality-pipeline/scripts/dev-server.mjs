@@ -70,7 +70,7 @@ const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (path === '/data/dashboard.json') {
       const body = await dashboardJson();
-      res.writeHead(200, { ...headers, 'Content-Type': TYPES['.json'] });
+      res.writeHead(200, { ...headers, 'Content-Type': TYPES['.json'], 'X-AQI-Data-Mode': values.live ? 'preview' : 'fixture' });
       return res.end(body);
     }
     const rel = path === '/' ? 'index.html' : path.slice(1);

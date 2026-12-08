@@ -7,15 +7,16 @@
   <title>Chất lượng không khí Việt Nam</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/dashboard.css">
   <script src="assets/vendor/chart.umd.min.js" defer></script>
-  <script src="assets/app.js" defer></script>
+  <script type="module" src="assets/app.js"></script>
 </head>
 <body data-page="dashboard">
   <a class="skip-link" href="#main-content" data-i18n="skipToContent">Chuyển đến nội dung chính</a>
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <div class="brand">
+      <a class="brand dashboard-brand" href="index.html">
         <svg class="brand__logo" viewBox="0 0 32 32" aria-hidden="true">
           <rect width="32" height="32" rx="7" fill="#14201B"/>
           <path d="M6 12.5h12.5a2.75 2.75 0 1 0-2.75-2.75" fill="none" stroke="#F7F8F6" stroke-width="2.2" stroke-linecap="round"/>
@@ -25,14 +26,13 @@
           <rect x="17" y="23.5" width="4.5" height="3" rx="1" fill="#EA580C"/>
           <rect x="22.5" y="23.5" width="3.5" height="3" rx="1" fill="#C81E1E"/>
         </svg>
-        <div class="brand__text">
-          <h1 class="brand__title" data-i18n="siteTitle">Chất lượng không khí Việt Nam</h1>
-          <p class="brand__updated" id="last-updated" aria-live="polite">Đang tải thời gian cập nhật…</p>
-        </div>
-      </div>
+        <span class="dashboard-brand__name" data-i18n="siteMark">Không khí Việt Nam</span>
+      </a>
 
       <nav class="header-nav" aria-label="Điều hướng chính" data-i18n-aria-label="mainNavLabel">
-        <a class="nav-link" href="about.html" data-i18n="aboutLink">Giới thiệu &amp; Phương pháp</a>
+        <a class="nav-link dashboard-nav-link" href="#cities-heading" data-i18n="cityNav">Thành phố</a>
+        <a class="nav-link dashboard-nav-link" href="#history" data-i18n="historyNav">Xu hướng</a>
+        <a class="nav-link" href="about.html" data-i18n="methodNav">Phương pháp</a>
         <div class="lang-switch" role="group" aria-label="Chọn ngôn ngữ" data-i18n-aria-label="langSwitchLabel">
           <button type="button" class="lang-btn" id="lang-vi" data-lang="vi" aria-pressed="true">VI</button>
           <button type="button" class="lang-btn" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
@@ -42,6 +42,21 @@
   </header>
 
   <main id="main-content" class="container main-content">
+    <div class="page-intro">
+      <div>
+        <h1 data-i18n="siteTitle">Chất lượng không khí Việt Nam</h1>
+        <p class="page-intro__summary" data-i18n="dashboardSummary">Theo dõi US AQI và bụi mịn ở 5 thành phố từ mô hình khí quyển CAMS.</p>
+      </div>
+      <div class="data-status" role="status" aria-live="polite">
+        <div class="data-status__top">
+          <span id="data-status-badge" class="data-status__badge" data-state="loading" data-i18n="statusLoading">Đang tải</span>
+          <span id="fixture-status" class="data-status__fixture is-hidden" data-i18n="statusFixture">Dữ liệu mẫu</span>
+        </div>
+        <p class="data-status__source">Open-Meteo · CAMS</p>
+        <p class="data-status__updated" id="last-updated">Đang tải thời gian cập nhật…</p>
+      </div>
+    </div>
+
     <div id="stale-banner" class="alert-banner alert-banner--warning is-hidden" role="status" aria-live="polite">
       <div class="alert-banner__body">
         <svg class="alert-banner__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -51,6 +66,10 @@
         </svg>
         <p class="alert-banner__text" data-i18n="staleBanner">Dữ liệu chưa được cập nhật hơn 2 giờ — số liệu có thể đã cũ.</p>
       </div>
+    </div>
+
+    <div id="partial-banner" class="alert-banner alert-banner--partial is-hidden" role="status">
+      <p class="alert-banner__text" data-i18n="partialBanner">Một số thành phố hoặc chỉ số chưa có dữ liệu mới. Dấu — thể hiện giá trị chưa có.</p>
     </div>
 
     <div id="error-banner" class="alert-banner alert-banner--error is-hidden" role="alert">
@@ -64,6 +83,12 @@
       </div>
       <button type="button" class="btn btn--primary btn--sm" id="retry-btn" data-i18n="retryBtn">Thử lại</button>
     </div>
+
+    <section id="empty-state" class="empty-state is-hidden" aria-labelledby="empty-heading" aria-live="polite">
+      <h2 id="empty-heading" data-i18n="emptyTitle">Chưa có dữ liệu để hiển thị</h2>
+      <p data-i18n="emptyMessage">Nguồn dữ liệu chưa trả về chỉ số hợp lệ cho các thành phố. Hãy thử lại sau.</p>
+      <button type="button" class="btn btn--primary" id="empty-retry" data-i18n="retryBtn">Thử lại</button>
+    </section>
 
     <section id="loading-state" aria-busy="true" aria-label="Đang tải dữ liệu" data-i18n-aria-label="loadingAria">
       <div class="skeleton-hero">
@@ -85,6 +110,22 @@
     </section>
 
     <div id="dashboard-content" class="dashboard-stack is-hidden">
+      <dl class="overview-strip" aria-label="Tổng quan US AQI" data-i18n-aria-label="overviewLabel">
+        <div class="overview-stat">
+          <dt data-i18n="overviewHighest">AQI cao nhất</dt>
+          <dd id="overview-highest">—</dd>
+        </div>
+        <div class="overview-stat">
+          <dt data-i18n="overviewLowest">AQI thấp nhất</dt>
+          <dd id="overview-lowest">—</dd>
+        </div>
+        <div class="overview-stat">
+          <dt data-i18n="overviewCoverage">Có AQI khả dụng</dt>
+          <dd class="overview-coverage"><strong id="overview-count">—</strong><span data-i18n="overviewCities">thành phố</span></dd>
+        </div>
+      </dl>
+
+      <div class="overview-grid">
       <section class="hero hero--unknown" id="city-hero" aria-labelledby="hero-city-name">
         <div class="hero__top">
           <div class="hero__identity">
@@ -121,41 +162,59 @@
             <dd class="hero__metric-value" id="hero-pm10">—</dd>
           </div>
           <div class="hero__metric">
-            <dt class="hero__metric-label" data-i18n="heroAvg7dLabel">PM2.5 trung bình 7 ngày</dt>
+            <dt class="hero__metric-label" data-i18n="heroAvg7dLabel">PM2.5 TB trong kỳ</dt>
             <dd class="hero__metric-value" id="hero-avg-pm25">—</dd>
           </div>
         </dl>
       </section>
 
+      <section class="map-panel" aria-labelledby="map-heading">
+        <div class="map-panel__heading">
+          <h2 id="map-heading" data-i18n="mapTitle">Vị trí theo dõi</h2>
+          <p data-i18n="mapHint">Chọn thành phố trên bản đồ</p>
+        </div>
+        <div class="locator-area" id="locator-area">
+          <canvas aria-hidden="true"></canvas>
+          <div class="map-markers"></div>
+        </div>
+        <p class="map-attribution" data-i18n="mapCredit">Natural Earth · sơ đồ vị trí trên đất liền</p>
+      </section>
+      </div>
+
       <section aria-labelledby="cities-heading">
         <div class="section-head">
           <h2 class="section-title" id="cities-heading" data-i18n="citiesSectionTitle">Hiện trạng theo thành phố</h2>
-          <p class="section-hint" data-i18n="citiesSectionHint">Chọn một thành phố để xem xu hướng 7 ngày và giờ cao điểm bên dưới.</p>
+          <p class="section-hint" data-i18n="citiesSectionHint">Chọn thành phố để xem chi tiết và xu hướng theo giờ.</p>
         </div>
         <div id="city-cards" class="city-grid"></div>
       </section>
 
-      <section class="charts-grid" aria-label="Biểu đồ xu hướng và giờ cao điểm" data-i18n-aria-label="chartsSectionAria">
+      <section id="history" class="charts-grid" aria-label="Biểu đồ xu hướng và giờ cao điểm" data-i18n-aria-label="chartsSectionAria">
         <article class="chart-block" aria-labelledby="trend-heading">
           <div class="chart-block__header">
             <div class="chart-block__titles">
-              <h2 class="chart-block__title" id="trend-heading">Xu hướng US AQI 7 ngày</h2>
+              <h2 class="chart-block__title" id="trend-heading">Xu hướng US AQI</h2>
               <p class="chart-block__subtitle" id="trend-subtitle" data-i18n="trendSubtitle">Theo giờ địa phương (UTC+7)</p>
             </div>
             <button type="button" class="btn btn--toggle btn--sm" id="compare-toggle" aria-pressed="false" data-i18n="compareAll">So sánh 5 thành phố</button>
           </div>
           <p class="chart-summary" id="trend-summary" aria-live="polite"></p>
-          <div class="chart-box">
-            <canvas id="trend-chart" role="img" aria-label="Biểu đồ xu hướng US AQI 7 ngày"></canvas>
+          <div class="chart-box" id="trend-chart-box">
+            <canvas id="trend-chart" role="img" aria-label="Biểu đồ xu hướng US AQI"></canvas>
           </div>
-          <p class="chart-footnote" data-i18n="trendFootnote">Đường nét đứt thể hiện ngưỡng US EPA: 50 (Tốt), 100 (Trung bình), 150 (Kém cho nhóm nhạy cảm), 200 (Kém). Khoảng trống là giờ thiếu dữ liệu.</p>
+          <div class="history-reader is-hidden" id="history-reader">
+            <div class="history-reader__top"><label for="history-hour" data-i18n="historyInspect">Xem từng mốc giờ</label><span id="history-time"></span></div>
+            <input id="history-hour" type="range" min="0" max="0" value="0" step="1" aria-describedby="history-values">
+            <output for="history-hour" id="history-values" aria-live="polite"></output>
+          </div>
+          <p class="chart-footnote" data-i18n="trendFootnote">Tối đa 168 bản ghi mỗi thành phố. Khoảng đứt là giờ thiếu bản ghi hoặc thiếu AQI.</p>
         </article>
 
         <article class="chart-block" aria-labelledby="hourly-heading">
           <div class="chart-block__header">
             <div class="chart-block__titles">
               <h2 class="chart-block__title" id="hourly-heading">Giờ cao điểm ô nhiễm (PM2.5)</h2>
-              <p class="chart-block__subtitle" id="hourly-subtitle" data-i18n="hourlySubtitle">Trung bình theo giờ trong ngày (0h–23h, 7 ngày qua)</p>
+              <p class="chart-block__subtitle" id="hourly-subtitle" data-i18n="hourlySubtitle">Trung bình theo giờ từ các bản ghi hiện có (00:00–23:00)</p>
             </div>
           </div>
           <p class="chart-summary" id="hourly-summary" aria-live="polite"></p>
@@ -168,8 +227,8 @@
 
       <section class="ranking-section" aria-labelledby="ranking-heading">
         <div class="section-head">
-          <h2 class="section-title" id="ranking-heading" data-i18n="rankingTitle">Xếp hạng thành phố (7 ngày qua)</h2>
-          <p class="section-hint" data-i18n="rankingSubtitle">Sắp xếp theo nồng độ PM2.5 trung bình 7 ngày giảm dần. Nhấn tên thành phố để xem biểu đồ.</p>
+          <h2 class="section-title" id="ranking-heading" data-i18n="rankingTitle">So sánh PM2.5 theo thành phố</h2>
+          <p class="section-hint" data-i18n="rankingSubtitle">Xếp theo PM2.5 trung bình trong kỳ. Chọn tên thành phố để xem chi tiết.</p>
         </div>
         <div class="table-scroll">
           <table class="ranking-table">
@@ -177,7 +236,7 @@
               <tr>
                 <th scope="col" data-i18n="colRank">Hạng</th>
                 <th scope="col" data-i18n="colCity">Thành phố</th>
-                <th scope="col" data-i18n="colAvgPm25">PM2.5 TB 7 ngày</th>
+                <th scope="col" data-i18n="colAvgPm25">PM2.5 TB</th>
                 <th scope="col" data-i18n="colDaysOverWho">Ngày vượt ngưỡng WHO 24h</th>
               </tr>
             </thead>

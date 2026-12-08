@@ -162,3 +162,7 @@ Không commit `samconfig.toml`, key, `.pem`, `.env`.
 | 04/12/2026 | Kế hoạch | Làm việc luân phiên, ai giữ lượt thì deploy; làm xong kỹ thuật trước, draw.io và báo cáo sau; giao lượt deploy cho HoangBuuGCS220552 | thiujt | [`d0edcdd`](https://github.com/thiujt/AWS-Project/commit/d0edcdd) |
 | 04/12/2026 | Phase 1 | Rà soát cuối, sửa kiểm tra giờ và backfill, sơ đồ kỹ thuật, checklist P2 (PR #2) | Codex / HoangBuuGCS220552 | [`ada8ed8`](https://github.com/thiujt/AWS-Project/commit/ada8ed8), [`9402784`](https://github.com/thiujt/AWS-Project/commit/9402784), [`dcd7fde`](https://github.com/thiujt/AWS-Project/commit/dcd7fde) |
 | 04/12/2026 | Phase 1 → 2 | Merge PR #2; chủ dự án duyệt Phase 1 và cho phép deploy; khôi phục cách sửa lỗi profile của `aws login`; lượt deploy mở cho bất kỳ thành viên nào, nhận lượt trước khi làm | thiujt | Commit này |
+
+## J. Milestone giao diện FCAJ
+
+**IN REVIEW** trên `ui/dashboard-redesign`. Đã cập nhật tổng quan, vị trí năm thành phố, biểu đồ giờ có khoảng đứt khi thiếu dữ liệu, trạng thái dữ liệu và điều khiển bàn phím. **43/43** Node tests đạt và đã kiểm thử bốn viewport bằng Chrome local. Milestone này dựa trên Data Contract v1 của `main` và review riêng với PR #3. [Báo cáo và ảnh trước/sau](docs/UI-REVIEW.md)
