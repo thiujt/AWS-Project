@@ -15,7 +15,7 @@
 | Nhánh làm việc | `phase-2/ingest` lấy từ `main` tại `8e1198e`. PR #1 và PR #2 đã merge. [Hồ sơ Phase 2](docs/PHASE-2.md) |
 | Mốc mới nhất đã đồng bộ | `dcd7fde` (PR #2: rà soát cuối Phase 1, sơ đồ kỹ thuật, checklist P2) và commit duyệt Phase 1 ngày 04/12. [Rà soát cuối Phase 1](docs/PHASE-1.md#h-rà-soát-cuối-phase-1) |
 | Cách làm việc | **Luân phiên**: ai giữ lượt thì làm và deploy trên máy của mình; mỗi lúc chỉ **một người** thao tác với stack chung `aqi-pipeline`. **Làm xong phần kỹ thuật trước**, sau đó mới làm draw.io và các báo cáo theo yêu cầu FCAJ. |
-| **Lượt hiện tại** | **hoangbuu113**, nhận lúc 08/12/2026 10:30 (giờ Việt Nam; chủ dự án thiujt nhận giúp). Việc: deploy và nghiệm thu P2 trên máy hoangbuu113. Lúc nhận chưa kiểm tra được stack `aqi-pipeline` vì phiên AWS trên máy thiujt đã hết hạn, nên người giữ lượt chạy bước 2 [mục G.0](#g0-lượt-làm-việc-hiện-tại-041226) **trước khi** deploy. |
+| **Lượt hiện tại** | **hoangbuu113**, nhận lúc 08/12/2026 10:16 (giờ Việt Nam; chủ dự án thiujt nhận giúp). Việc: deploy và nghiệm thu P2 trên máy hoangbuu113. Lúc nhận chưa kiểm tra được stack `aqi-pipeline` vì phiên AWS trên máy thiujt đã hết hạn, nên người giữ lượt chạy bước 2 [mục G.0](#g0-lượt-làm-việc-hiện-tại-041226) **trước khi** deploy. |
 
 ## B. Current Progress
 
