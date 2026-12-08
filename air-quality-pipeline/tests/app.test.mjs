@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setImmediate } from 'node:timers/promises';
 import { run, validateBackfill } from '../src/ingest/app.mjs';
 import { AQI_ALARM_CITY_IDS, CITIES, CITY_CONCURRENCY } from '../src/ingest/cities.mjs';
 import { ValidationError } from '../src/ingest/transform.mjs';
@@ -21,7 +22,7 @@ test('hourly run writes yesterday + today for every city and the dashboard', asy
   const fetchImpl = async (...args) => {
     inFlight++;
     peak = Math.max(peak, inFlight);
-    await new Promise((resolve) => setImmediate(resolve));
+    await setImmediate();
     inFlight--;
     return mock(...args);
   };
