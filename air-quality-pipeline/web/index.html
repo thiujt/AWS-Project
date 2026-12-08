@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Theo dõi chỉ số chất lượng không khí (US AQI, PM2.5, PM10) tại 5 thành phố Việt Nam — dữ liệu mô hình CAMS qua Open-Meteo.">
+  <meta name="description" content="Theo dõi chỉ số chất lượng không khí (US AQI, PM2.5, PM10) tại 34 tỉnh, thành của Việt Nam — dữ liệu mô hình CAMS qua Open-Meteo.">
   <title>Chất lượng không khí Việt Nam</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/styles.css">
@@ -30,7 +30,7 @@
       </a>
 
       <nav class="header-nav" aria-label="Điều hướng chính" data-i18n-aria-label="mainNavLabel">
-        <a class="nav-link dashboard-nav-link" href="#cities-heading" data-i18n="cityNav">Thành phố</a>
+        <a class="nav-link dashboard-nav-link" href="#cities-heading" data-i18n="cityNav">Tỉnh, thành</a>
         <a class="nav-link dashboard-nav-link" href="#history" data-i18n="historyNav">Xu hướng</a>
         <a class="nav-link" href="about.html" data-i18n="methodNav">Phương pháp</a>
         <div class="lang-switch" role="group" aria-label="Chọn ngôn ngữ" data-i18n-aria-label="langSwitchLabel">
@@ -45,7 +45,7 @@
     <div class="page-intro">
       <div>
         <h1 data-i18n="siteTitle">Chất lượng không khí Việt Nam</h1>
-        <p class="page-intro__summary" data-i18n="dashboardSummary">Theo dõi US AQI và bụi mịn ở 5 thành phố từ mô hình khí quyển CAMS.</p>
+        <p class="page-intro__summary" data-i18n="dashboardSummary">Theo dõi US AQI và bụi mịn tại một điểm đại diện ở mỗi tỉnh, thành từ mô hình khí quyển CAMS.</p>
       </div>
       <div class="data-status" role="status" aria-live="polite">
         <div class="data-status__top">
@@ -69,7 +69,7 @@
     </div>
 
     <div id="partial-banner" class="alert-banner alert-banner--partial is-hidden" role="status">
-      <p class="alert-banner__text" data-i18n="partialBanner">Một số thành phố hoặc chỉ số chưa có dữ liệu mới. Dấu — thể hiện giá trị chưa có.</p>
+      <p class="alert-banner__text" data-i18n="partialBanner">Một số địa phương hoặc chỉ số chưa có dữ liệu mới. Dấu — thể hiện giá trị chưa có.</p>
     </div>
 
     <div id="error-banner" class="alert-banner alert-banner--error is-hidden" role="alert">
@@ -86,7 +86,7 @@
 
     <section id="empty-state" class="empty-state is-hidden" aria-labelledby="empty-heading" aria-live="polite">
       <h2 id="empty-heading" data-i18n="emptyTitle">Chưa có dữ liệu để hiển thị</h2>
-      <p data-i18n="emptyMessage">Nguồn dữ liệu chưa trả về chỉ số hợp lệ cho các thành phố. Hãy thử lại sau.</p>
+      <p data-i18n="emptyMessage">Nguồn dữ liệu chưa trả về chỉ số hợp lệ cho các địa phương. Hãy thử lại sau.</p>
       <button type="button" class="btn btn--primary" id="empty-retry" data-i18n="retryBtn">Thử lại</button>
     </section>
 
@@ -121,7 +121,7 @@
         </div>
         <div class="overview-stat">
           <dt data-i18n="overviewCoverage">Có AQI khả dụng</dt>
-          <dd class="overview-coverage"><strong id="overview-count">—</strong><span data-i18n="overviewCities">thành phố</span></dd>
+          <dd class="overview-coverage"><strong id="overview-count">—</strong><span data-i18n="overviewCities">địa phương</span></dd>
         </div>
       </dl>
 
@@ -133,6 +133,7 @@
             <h2 class="hero__city" id="hero-city-name">—</h2>
           </div>
           <p class="hero__observed" id="hero-observed">—</p>
+          <p class="hero__observed" id="hero-point"></p>
         </div>
 
         <div class="hero__body">
@@ -171,7 +172,7 @@
       <section class="map-panel" aria-labelledby="map-heading">
         <div class="map-panel__heading">
           <h2 id="map-heading" data-i18n="mapTitle">Vị trí theo dõi</h2>
-          <p data-i18n="mapHint">Chọn thành phố trên bản đồ</p>
+          <p data-i18n="mapHint">Mỗi chấm là một điểm đại diện. Tìm thêm trong danh sách tỉnh, thành.</p>
         </div>
         <div class="locator-area" id="locator-area">
           <canvas aria-hidden="true"></canvas>
@@ -183,10 +184,16 @@
 
       <section aria-labelledby="cities-heading">
         <div class="section-head">
-          <h2 class="section-title" id="cities-heading" data-i18n="citiesSectionTitle">Hiện trạng theo thành phố</h2>
-          <p class="section-hint" data-i18n="citiesSectionHint">Chọn thành phố để xem chi tiết và xu hướng theo giờ.</p>
+          <h2 class="section-title" id="cities-heading" data-i18n="citiesSectionTitle">Hiện trạng theo tỉnh, thành</h2>
+          <p class="section-hint" data-i18n="citiesSectionHint">Chọn địa phương để xem chi tiết và xu hướng theo giờ.</p>
+        </div>
+        <div class="location-toolbar">
+          <label for="location-search" data-i18n="locationSearch">Tìm tỉnh, thành hoặc điểm đại diện</label>
+          <input type="search" id="location-search" aria-controls="city-cards" autocomplete="off">
+          <p id="location-results" role="status"></p>
         </div>
         <div id="city-cards" class="city-grid"></div>
+        <button type="button" class="btn btn--toggle btn--sm location-more" id="location-more" aria-controls="city-cards" aria-expanded="false">Xem tất cả 34 địa phương</button>
       </section>
 
       <section id="history" class="charts-grid" aria-label="Biểu đồ xu hướng và giờ cao điểm" data-i18n-aria-label="chartsSectionAria">
@@ -196,7 +203,11 @@
               <h2 class="chart-block__title" id="trend-heading">Xu hướng US AQI</h2>
               <p class="chart-block__subtitle" id="trend-subtitle" data-i18n="trendSubtitle">Theo giờ địa phương (UTC+7)</p>
             </div>
-            <button type="button" class="btn btn--toggle btn--sm" id="compare-toggle" aria-pressed="false" data-i18n="compareAll">So sánh 5 thành phố</button>
+            <button type="button" class="btn btn--toggle btn--sm" id="compare-toggle" aria-pressed="false" data-i18n="compareAll">So sánh địa phương</button>
+          </div>
+          <div class="chart-comparison" id="chart-comparison" hidden>
+            <label for="compare-location" data-i18n="compareLocation">So sánh với</label>
+            <select id="compare-location"></select>
           </div>
           <p class="chart-summary" id="trend-summary" aria-live="polite"></p>
           <div class="chart-box" id="trend-chart-box">
@@ -207,7 +218,7 @@
             <input id="history-hour" type="range" min="0" max="0" value="0" step="1" aria-describedby="history-values">
             <output for="history-hour" id="history-values" aria-live="polite"></output>
           </div>
-          <p class="chart-footnote" data-i18n="trendFootnote">Tối đa 168 bản ghi mỗi thành phố. Khoảng đứt là giờ thiếu bản ghi hoặc thiếu AQI.</p>
+          <p class="chart-footnote" data-i18n="trendFootnote">Tối đa 168 bản ghi mỗi địa phương. Khoảng đứt là giờ thiếu bản ghi hoặc thiếu AQI.</p>
         </article>
 
         <article class="chart-block" aria-labelledby="hourly-heading">
@@ -227,15 +238,15 @@
 
       <section class="ranking-section" aria-labelledby="ranking-heading">
         <div class="section-head">
-          <h2 class="section-title" id="ranking-heading" data-i18n="rankingTitle">So sánh PM2.5 theo thành phố</h2>
-          <p class="section-hint" data-i18n="rankingSubtitle">Xếp theo PM2.5 trung bình trong kỳ. Chọn tên thành phố để xem chi tiết.</p>
+          <h2 class="section-title" id="ranking-heading" data-i18n="rankingTitle">So sánh PM2.5 theo địa phương</h2>
+          <p class="section-hint" data-i18n="rankingSubtitle">Xếp theo PM2.5 trung bình trong kỳ. Chọn tên địa phương để xem chi tiết.</p>
         </div>
-        <div class="table-scroll">
+        <div class="table-scroll ranking-scroll" tabindex="0" aria-labelledby="ranking-heading" role="region">
           <table class="ranking-table">
             <thead>
               <tr>
                 <th scope="col" data-i18n="colRank">Hạng</th>
-                <th scope="col" data-i18n="colCity">Thành phố</th>
+                <th scope="col" data-i18n="colCity">Địa phương</th>
                 <th scope="col" data-i18n="colAvgPm25">PM2.5 TB</th>
                 <th scope="col" data-i18n="colDaysOverWho">Ngày vượt ngưỡng WHO 24h</th>
               </tr>

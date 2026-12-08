@@ -271,7 +271,7 @@ Resources:
           classification: json
           projection.enabled: 'true'
           projection.city.type: enum
-          projection.city.values: hcm,hanoi,danang,cantho,haiphong
+          projection.city.values: hcm,hanoi,danang,cantho,haiphong,hue,cao_bang,tuyen_quang,dien_bien,lai_chau,son_la,lao_cai,thai_nguyen,lang_son,quang_ninh,bac_ninh,phu_tho,hung_yen,ninh_binh,thanh_hoa,nghe_an,ha_tinh,quang_tri,quang_ngai,gia_lai,khanh_hoa,dak_lak,lam_dong,dong_nai,tay_ninh,dong_thap,vinh_long,an_giang,ca_mau
           projection.dt.type: date
           projection.dt.format: yyyy-MM-dd
           projection.dt.range: !Sub '${ProjectionStartDate},NOW+1DAYS'

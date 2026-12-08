@@ -5,7 +5,7 @@
 //
 // Sends the same Content-Security-Policy as CloudFront so CSP problems show up locally.
 import { createServer } from 'node:http';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -55,11 +55,14 @@ async function buildLiveDashboard() {
 }
 
 let liveCache = null;
+let refresh = null;
 async function dashboardJson() {
   if (!values.live) return readFile(FIXTURE, 'utf8');
   if (!liveCache || Date.now() - liveCache.at > 10 * 60_000) {
-    liveCache = { at: Date.now(), body: await buildLiveDashboard() };
-    await writeFile(FIXTURE, liveCache.body); // keep a fresh fixture for offline work
+    refresh ??= buildLiveDashboard()
+      .then((body) => { liveCache = { at: Date.now(), body }; })
+      .finally(() => { refresh = null; });
+    await refresh;
   }
   return liveCache.body;
 }
@@ -87,6 +90,6 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(Number(values.port), () => {
+server.listen(Number(values.port), '127.0.0.1', () => {
   console.log(`dashboard: http://localhost:${server.address().port}  (${values.live ? 'live API data' : 'fixture data'})`);
 });

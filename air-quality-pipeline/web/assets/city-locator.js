@@ -4,7 +4,8 @@ import { aqiCategory } from './dashboard-data.js';
 const placement = {
   hanoi: { side: -1, dy: -17 },
   haiphong: { side: 1, dy: 13 },
-  danang: { side: 1, dy: 0 },
+  hue: { side: -1, dy: -8 },
+  danang: { side: 1, dy: 7 },
   hcm: { side: 1, dy: -9 },
   cantho: { side: -1, dy: 8 },
 };
@@ -15,6 +16,7 @@ export function createCityLocator(container, onSelect) {
   const context = canvas.getContext('2d');
   const markers = new Map();
   let locations = [];
+  let selectedId;
 
   function draw() {
     const width = container.clientWidth;
@@ -58,11 +60,30 @@ export function createCityLocator(container, onSelect) {
     context.stroke();
 
     for (const city of locations) {
+      const [x, y] = projection(city.lon, city.lat);
+      context.beginPath();
+      context.arc(x, y, 2.5, 0, Math.PI * 2);
+      context.fillStyle = '#487e79';
+      context.fill();
+    }
+
+    const labels = [];
+    const labelled = locations.filter((city) => city.city === selectedId || Object.hasOwn(placement, city.city));
+    labelled.sort((a, b) => Number(b.city === selectedId) - Number(a.city === selectedId));
+    for (const city of labelled) {
       const button = markers.get(city.city);
-      const { side, dy } = placement[city.city];
+      button.hidden = false;
+      const { side, dy } = placement[city.city] ?? { side: city.lon > 106.15 ? 1 : -1, dy: 0 };
       const [x, y] = projection(city.lon, city.lat);
       const labelY = Math.max(22, Math.min(height - 22, y + dy));
       const labelLeft = Math.max(5, Math.min(width - button.offsetWidth - 5, side < 0 ? x - 17 - button.offsetWidth : x + 17));
+      const box = { left: labelLeft, right: labelLeft + button.offsetWidth, top: labelY - button.offsetHeight / 2, bottom: labelY + button.offsetHeight / 2 };
+      if (labels.some((other) => box.left < other.right + 4 && other.left < box.right + 4
+        && box.top < other.bottom + 4 && other.top < box.bottom + 4)) {
+        button.hidden = true;
+        continue;
+      }
+      labels.push(box);
       button.style.left = `${labelLeft}px`;
       button.style.top = `${labelY}px`;
       const labelEdge = side < 0 ? labelLeft + button.offsetWidth : labelLeft;
@@ -75,7 +96,7 @@ export function createCityLocator(container, onSelect) {
       context.stroke();
       context.beginPath();
       context.arc(x, y, 4, 0, Math.PI * 2);
-      context.fillStyle = '#144853';
+      context.fillStyle = city.city === selectedId ? '#006f63' : '#144853';
       context.fill();
       context.strokeStyle = '#fff';
       context.lineWidth = 1.4;
@@ -89,8 +110,14 @@ export function createCityLocator(container, onSelect) {
 
   return function update(cities, selected, describe) {
     locations = cities;
+    selectedId = selected;
     for (const city of cities) {
       let button = markers.get(city.city);
+      const showLabel = city.city === selected || Object.hasOwn(placement, city.city);
+      if (!showLabel) {
+        if (button) button.hidden = true;
+        continue;
+      }
       if (!button) {
         button = document.createElement('button');
         button.type = 'button';

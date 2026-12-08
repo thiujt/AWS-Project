@@ -221,12 +221,33 @@ body[data-page="dashboard"] {
 }
 .map-marker strong { padding: 3px 5px; border-radius: 4px; background: var(--tone-wash, #e6edef); color: var(--tone-ink, #38535e); }
 .map-marker[aria-pressed="true"] { z-index: 2; border-color: #006f63; background: #e4f3ee; box-shadow: 0 0 0 1px #006f63; }
+.map-marker[hidden] { display: none; }
 .map-marker:hover, .map-marker:focus-visible { z-index: 3; }
 
 [data-page="dashboard"] .section-head { margin-bottom: 9px; }
 [data-page="dashboard"] .section-title { font-size: clamp(1.2rem, 2.1vw, 1.68rem); letter-spacing: -.025em; }
 [data-page="dashboard"] .section-hint { font-size: .81rem; }
 [data-page="dashboard"] .city-grid { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.location-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 12px; }
+.location-toolbar label, .chart-comparison label { font-size: .82rem; font-weight: 600; }
+.location-toolbar input, .chart-comparison select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #698287;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.location-toolbar input { width: min(100%, 26rem); min-width: 0; }
+.location-toolbar p { min-height: 1.25em; margin: 0; font-size: .82rem; }
+.location-more { margin-top: 12px; }
+.location-more[hidden] { display: none; }
+.chart-comparison { margin-bottom: 12px; }
+.chart-comparison label { display: block; margin-bottom: 4px; }
+.ranking-scroll { max-height: 27rem; overflow: auto; }
+.ranking-scroll th { position: sticky; top: 0; z-index: 1; }
 [data-page="dashboard"] .city-card {
   padding: 12px;
   gap: 6px;
@@ -274,7 +295,7 @@ body[data-page="dashboard"] {
 
 @media (min-width: 720px) {
   .page-intro { grid-template-columns: minmax(0, 1fr) minmax(230px, 28%); }
-  [data-page="dashboard"] .city-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  [data-page="dashboard"] .city-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .overview-stat { padding-inline: 17px; }
   .overview-choice strong, .overview-coverage strong { font-size: 2.08rem; }
 }

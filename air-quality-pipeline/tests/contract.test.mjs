@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { run } from '../src/ingest/app.mjs';
+import { CITIES } from '../src/ingest/cities.mjs';
 import { CONFIG, fakeFetch, makeApi, makeDeps } from './helpers.mjs';
 
 const NOW = '2026-12-02T03:05:00Z';
-const CITY_IDS = ['hcm', 'hanoi', 'danang', 'cantho', 'haiphong'];
+const CITY_IDS = CITIES.map(({ id }) => id);
 const POLLUTANTS = ['pm2_5', 'pm10', 'carbon_monoxide', 'nitrogen_dioxide', 'sulphur_dioxide', 'ozone'];
 const AQI_CATEGORIES = ['good', 'moderate', 'usg', 'unhealthy', 'very_unhealthy', 'hazardous'];
 const nullableMeasurement = (value) => value === null || (Number.isFinite(value) && value >= 0);

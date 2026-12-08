@@ -1,4 +1,4 @@
-import { aqiCategory, buildHistory, HOUR_MS, localHourLabel, normalizeDashboard, summarizeOverview } from './dashboard-data.js';
+import { aqiCategory, buildHistory, filterLocations, HOUR_MS, localHourLabel, normalizeDashboard, summarizeOverview } from './dashboard-data.js';
 import { createCityLocator } from './city-locator.js';
 
 (() => {
@@ -9,15 +9,7 @@ import { createCityLocator } from './city-locator.js';
   const STALE_THRESHOLD_MS = 2 * 60 * 60 * 1000;
   const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
   const WHO_PM25_24H = 15;
-
-  const CITY_LINE_COLORS = {
-    hcm: '#0F6B5E',
-    hanoi: '#C81E1E',
-    danang: '#B45309',
-    cantho: '#7E22CE',
-    haiphong: '#1F2937'
-  };
-  const FALLBACK_LINE_COLORS = ['#0F6B5E', '#C81E1E', '#B45309', '#7E22CE', '#1F2937'];
+  const FEATURED_LOCATION_COUNT = 6;
 
   const AQI_SCALE_TIERS = [
     { key: 'good', max: 50, tick: '0' },
@@ -94,10 +86,10 @@ import { createCityLocator } from './city-locator.js';
       skipToContent: 'Chuyển đến nội dung chính',
       siteTitle: 'Chất lượng không khí Việt Nam',
       siteMark: 'Không khí Việt Nam',
-      cityNav: 'Thành phố',
+      cityNav: 'Tỉnh, thành',
       historyNav: 'Xu hướng',
       methodNav: 'Phương pháp',
-      dashboardSummary: 'Theo dõi US AQI và bụi mịn ở 5 thành phố từ mô hình khí quyển CAMS.',
+      dashboardSummary: 'Theo dõi US AQI và bụi mịn tại một điểm đại diện ở mỗi tỉnh, thành từ mô hình khí quyển CAMS.',
       statusLoading: 'Đang tải',
       statusFresh: 'Đã cập nhật',
       statusStale: 'Dữ liệu cũ',
@@ -107,17 +99,17 @@ import { createCityLocator } from './city-locator.js';
       statusCached: 'Đang xem bản tải trước',
       statusFixture: 'Dữ liệu mẫu',
       statusPreview: 'Xem thử tại máy',
-      partialBanner: 'Một số thành phố hoặc chỉ số chưa có dữ liệu mới. Dấu — thể hiện giá trị chưa có.',
+      partialBanner: 'Một số địa phương hoặc chỉ số chưa có dữ liệu mới. Dấu — thể hiện giá trị chưa có.',
       unknownFreshness: 'Chưa xác minh được thời điểm cập nhật của dữ liệu.',
       emptyTitle: 'Chưa có dữ liệu để hiển thị',
-      emptyMessage: 'Nguồn dữ liệu chưa trả về chỉ số hợp lệ cho các thành phố. Hãy thử lại sau.',
+      emptyMessage: 'Nguồn dữ liệu chưa trả về chỉ số hợp lệ cho các địa phương. Hãy thử lại sau.',
       overviewLabel: 'Tổng quan US AQI',
       overviewHighest: 'AQI cao nhất',
       overviewLowest: 'AQI thấp nhất',
       overviewCoverage: 'Có AQI khả dụng',
-      overviewCities: 'thành phố',
+      overviewCities: 'địa phương',
       mapTitle: 'Vị trí theo dõi',
-      mapHint: 'Chọn thành phố trên bản đồ',
+      mapHint: 'Mỗi chấm là một điểm đại diện. Tìm thêm trong danh sách tỉnh, thành.',
       mapCredit: 'Natural Earth · sơ đồ vị trí trên đất liền',
       historyInspect: 'Xem từng mốc giờ',
       historyMissing: 'Thiếu bản ghi',
@@ -136,15 +128,22 @@ import { createCityLocator } from './city-locator.js';
       fetchErrorHttp: (status) => `Không thể tải dữ liệu (mã lỗi ${status}). Vui lòng thử lại.`,
       fetchErrorNetwork: 'Không thể kết nối để tải dữ liệu. Vui lòng kiểm tra mạng và thử lại.',
       fetchErrorInvalid: 'Dữ liệu trả về không hợp lệ hoặc sai phiên bản schema.',
-      heroKicker: 'Thành phố đang xem',
+      heroKicker: 'Địa phương đang xem',
       heroAvg7dLabel: 'PM2.5 TB trong kỳ',
       heroDeltaWorse: (diff, avg) => `Cao hơn trung bình trong kỳ ${diff} điểm AQI (TB ${avg}).`,
       heroDeltaBetter: (diff, avg) => `Thấp hơn trung bình trong kỳ ${diff} điểm AQI (TB ${avg}).`,
       heroDeltaSame: (avg) => `Gần mức trung bình trong kỳ (${avg} AQI).`,
       heroDeltaUnavailable: 'Chưa đủ bản ghi để so sánh với mức trung bình.',
       heroScaleAria: (city, val, cat) => `Thước đo US AQI của ${city}: ${val} (${cat}) trên thang từ 0 đến 300+`,
-      citiesSectionTitle: 'Hiện trạng theo thành phố',
-      citiesSectionHint: 'Chọn thành phố để xem chi tiết và xu hướng theo giờ.',
+      citiesSectionTitle: 'Hiện trạng theo tỉnh, thành',
+      citiesSectionHint: 'Chọn địa phương để xem chi tiết và xu hướng theo giờ.',
+      locationSearch: 'Tìm tỉnh, thành hoặc điểm đại diện',
+      locationResults: (visible, total) => `Đang hiện ${visible}/${total} địa phương`,
+      locationNoResults: 'Không tìm thấy địa phương phù hợp.',
+      locationShowAll: (count) => `Xem tất cả ${count} địa phương`,
+      locationShowLess: 'Thu gọn danh sách',
+      locationPoint: (point) => `Điểm đại diện · ${point}`,
+      compareLocation: 'So sánh với',
       chartsSectionAria: 'Biểu đồ xu hướng và giờ cao điểm',
       cityStaleBadge: 'Dữ liệu cũ',
       citySelectedBadge: 'Đang xem',
@@ -154,16 +153,16 @@ import { createCityLocator } from './city-locator.js';
       trendTitleSingle: (city) => `Xu hướng US AQI · ${city}`,
       trendTitleCompare: 'So sánh AQI theo giờ',
       trendSubtitle: 'Theo giờ địa phương (UTC+7)',
-      compareAll: 'So sánh 5 thành phố',
-      singleCityOnly: 'Chỉ xem 1 thành phố',
-      trendFootnote: 'Tối đa 168 bản ghi mỗi thành phố. Khoảng đứt là giờ thiếu bản ghi hoặc thiếu AQI. Đường nét đứt đánh dấu các ngưỡng US EPA.',
+      compareAll: 'So sánh địa phương',
+      singleCityOnly: 'Chỉ xem địa phương đã chọn',
+      trendFootnote: 'Tối đa 168 bản ghi mỗi địa phương. Khoảng đứt là giờ thiếu bản ghi hoặc thiếu AQI. Đường nét đứt đánh dấu các ngưỡng US EPA.',
       trendSummaryEmpty: 'Chưa có chỉ số AQI theo giờ để vẽ biểu đồ.',
       trendSummarySingle: (maxVal, maxTime, minVal, minTime, avgVal) =>
         `Cao nhất ${maxVal} lúc ${maxTime}; thấp nhất ${minVal} lúc ${minTime}; trung bình ${avgVal}.`,
       trendSummaryCompare: (topCity, topVal, topTime, selCity, selVal) =>
-        `Cao nhất toàn hệ thống là ${topCity} (${topVal} lúc ${topTime}); đỉnh của ${selCity} là ${selVal}.`,
+        `Cao nhất trong nhóm so sánh là ${topCity} (${topVal} lúc ${topTime}); đỉnh của ${selCity} là ${selVal}.`,
       trendAriaSingle: (city) => `Biểu đồ đường xu hướng US AQI của ${city}`,
-      trendAriaCompare: 'Biểu đồ đường so sánh xu hướng US AQI của 5 thành phố',
+      trendAriaCompare: 'Biểu đồ đường so sánh xu hướng US AQI của hai địa phương',
       hourlyTitle: (city) => `Giờ cao điểm ô nhiễm (PM2.5) — ${city}`,
       hourlySubtitle: 'Trung bình theo giờ từ các bản ghi hiện có (00:00–23:00)',
       hourlyFootnote: 'Đường tham chiếu WHO 2021 (15 µg/m³) là khuyến cáo cho trung bình 24 giờ, chỉ hiển thị để tham khảo; một giờ riêng lẻ vượt đường này không có nghĩa là cả ngày vượt khuyến cáo.',
@@ -174,10 +173,10 @@ import { createCityLocator } from './city-locator.js';
       hourlyLegendNormal: 'TB theo giờ (µg/m³)',
       hourlyLegendPeak: 'Giờ cao điểm nhất',
       whoLineLabel: 'WHO 24h: 15 µg/m³',
-      rankingTitle: 'So sánh PM2.5 theo thành phố',
-      rankingSubtitle: 'Xếp theo PM2.5 trung bình trong kỳ. Chọn tên thành phố để xem chi tiết.',
+      rankingTitle: 'So sánh PM2.5 theo địa phương',
+      rankingSubtitle: 'Xếp theo PM2.5 trung bình trong kỳ. Chọn tên địa phương để xem chi tiết.',
       colRank: 'Hạng',
-      colCity: 'Thành phố',
+      colCity: 'Tỉnh, thành',
       colAvgPm25: 'PM2.5 TB',
       colDaysOverWho: 'Ngày vượt ngưỡng WHO 24h',
       daysOverWhoValue: (days) => `${days} ngày`,
@@ -185,13 +184,13 @@ import { createCityLocator } from './city-locator.js';
       footerSourceDefault: 'Nguồn dữ liệu: Open-Meteo Air Quality API (dữ liệu mô hình CAMS).',
       footerDisclaimer: 'Lưu ý: Đây là dữ liệu mô hình khí quyển (CAMS), không phải số đo trực tiếp từ trạm quan trắc mặt đất. Số liệu chỉ mang tính tham khảo thông tin môi trường, không thay thế tư vấn y tế.',
       aboutHeading: 'Giới thiệu & Phương pháp',
-      aboutIntro1: 'Trang web này là sản phẩm thực hành workshop AWS dành cho sinh viên trong chương trình First Cloud AI Journey (FCAJ). Mục tiêu là cung cấp một kênh thông tin gọn nhẹ, dễ truy cập trên điện thoại giúp người dân theo dõi nhanh chất lượng không khí tại 5 thành phố lớn của Việt Nam.',
+      aboutIntro1: 'Trang web này là sản phẩm thực hành workshop AWS dành cho sinh viên trong chương trình First Cloud AI Journey (FCAJ). Mục tiêu là cung cấp một kênh thông tin gọn nhẹ, dễ truy cập trên điện thoại giúp người dân theo dõi nhanh chất lượng không khí tại một điểm đại diện ở mỗi tỉnh, thành của Việt Nam.',
       aboutIntro2: 'Hệ thống tự động thu thập dữ liệu hàng giờ theo kiến trúc serverless trên AWS, tổng hợp chỉ số US AQI, nồng độ bụi mịn PM2.5, PM10, xu hướng 7 ngày và khung giờ ô nhiễm cao nhất trong ngày.',
       workshopReportLink: 'Workshop report',
       archHeading: 'Cách hệ thống hoạt động',
       archDiagramAria: 'Sơ đồ luồng dữ liệu AWS: Open-Meteo tới Lambda, S3, Athena, CloudFront và CloudWatch với SNS',
       pipe1Title: 'Thu thập tự động hàng giờ (AWS Lambda)',
-      pipe1Desc: 'Mỗi giờ, một hàm AWS Lambda gọi Open-Meteo Air Quality API để lấy dữ liệu mới nhất cho 5 thành phố và tính chỉ số US AQI cùng thống kê 7 ngày.',
+      pipe1Desc: 'Mỗi giờ, một hàm AWS Lambda gọi Open-Meteo Air Quality API để lấy dữ liệu mới nhất cho 34 điểm đại diện và tính chỉ số US AQI cùng thống kê 7 ngày.',
       pipe2Title: 'Lưu trữ & Phân tích (Amazon S3 & Athena)',
       pipe2Desc: 'Lịch sử dữ liệu được lưu trong Amazon S3 và truy vấn phân tích bằng Amazon Athena để phục vụ thống kê dài hạn.',
       pipe3Title: 'Phân phối tĩnh bảo mật (Amazon CloudFront)',
@@ -213,10 +212,10 @@ import { createCityLocator } from './city-locator.js';
       skipToContent: 'Skip to main content',
       siteTitle: 'Vietnam Air Quality',
       siteMark: 'Vietnam Air Quality',
-      cityNav: 'Cities',
+      cityNav: 'Locations',
       historyNav: 'Trends',
       methodNav: 'Methodology',
-      dashboardSummary: 'Explore US AQI and particulate matter in five cities using the CAMS atmospheric model.',
+      dashboardSummary: 'Explore US AQI and particulate matter at one representative point in each of Vietnam’s 34 provinces and cities, using the CAMS model.',
       statusLoading: 'Loading',
       statusFresh: 'Updated',
       statusStale: 'Outdated data',
@@ -226,17 +225,17 @@ import { createCityLocator } from './city-locator.js';
       statusCached: 'Showing last loaded data',
       statusFixture: 'Sample data',
       statusPreview: 'Local preview',
-      partialBanner: 'Some cities or metrics are missing fresh data. A dash means the value is unavailable.',
+      partialBanner: 'Some locations or metrics are missing fresh data. A dash means the value is unavailable.',
       unknownFreshness: 'The update time could not be verified.',
       emptyTitle: 'No data to display yet',
-      emptyMessage: 'The source has not returned usable metrics for the monitored cities. Please try again later.',
+      emptyMessage: 'The source has not returned usable metrics for the monitored locations. Please try again later.',
       overviewLabel: 'US AQI overview',
       overviewHighest: 'Highest AQI',
       overviewLowest: 'Lowest AQI',
       overviewCoverage: 'AQI available',
-      overviewCities: 'cities',
+      overviewCities: 'locations',
       mapTitle: 'Monitoring locations',
-      mapHint: 'Select a city on the map',
+      mapHint: 'Each dot is a representative point. Find more in the location list.',
       mapCredit: 'Natural Earth · mainland locator',
       historyInspect: 'Explore hourly readings',
       historyMissing: 'No record',
@@ -255,15 +254,22 @@ import { createCityLocator } from './city-locator.js';
       fetchErrorHttp: (status) => `Could not load air quality data (HTTP ${status}). Please retry.`,
       fetchErrorNetwork: 'Network error while loading air quality data. Please check your connection and retry.',
       fetchErrorInvalid: 'Received invalid data format or unsupported schema version.',
-      heroKicker: 'Selected city',
+      heroKicker: 'Selected location',
       heroAvg7dLabel: 'Period avg PM2.5',
       heroDeltaWorse: (diff, avg) => `${diff} AQI points above the period average of ${avg}.`,
       heroDeltaBetter: (diff, avg) => `${diff} AQI points below the period average of ${avg}.`,
       heroDeltaSame: (avg) => `Close to the period average of ${avg} AQI.`,
       heroDeltaUnavailable: 'Too few readings to compare with the average.',
       heroScaleAria: (city, val, cat) => `${city} US AQI position: ${val} (${cat}) on a 0 to 300+ scale`,
-      citiesSectionTitle: 'Current status by city',
-      citiesSectionHint: 'Select a city to see details and hourly trends.',
+      citiesSectionTitle: 'Current status by location',
+      citiesSectionHint: 'Select a location to see details and hourly trends.',
+      locationSearch: 'Find a province, city or representative point',
+      locationResults: (visible, total) => `Showing ${visible} of ${total} locations`,
+      locationNoResults: 'No matching locations.',
+      locationShowAll: (count) => `Show all ${count} locations`,
+      locationShowLess: 'Collapse list',
+      locationPoint: (point) => `Representative point · ${point}`,
+      compareLocation: 'Compare with',
       chartsSectionAria: 'Trend and peak hours charts',
       cityStaleBadge: 'Stale data',
       citySelectedBadge: 'Selected',
@@ -273,30 +279,30 @@ import { createCityLocator } from './city-locator.js';
       trendTitleSingle: (city) => `US AQI trend · ${city}`,
       trendTitleCompare: 'Hourly AQI comparison',
       trendSubtitle: 'Local time (ICT, UTC+7)',
-      compareAll: 'Compare all 5 cities',
-      singleCityOnly: 'Selected city only',
-      trendFootnote: 'Up to 168 records per city. Gaps indicate a missing record or AQI value. Dashed lines mark US EPA thresholds.',
+      compareAll: 'Compare locations',
+      singleCityOnly: 'Selected location only',
+      trendFootnote: 'Up to 168 records per location. Gaps indicate a missing record or AQI value. Dashed lines mark US EPA thresholds.',
       trendSummaryEmpty: 'No hourly AQI values available for this chart.',
       trendSummarySingle: (maxVal, maxTime, minVal, minTime, avgVal) =>
         `Peak ${maxVal} at ${maxTime}; lowest ${minVal} at ${minTime}; average ${avgVal}.`,
       trendSummaryCompare: (topCity, topVal, topTime, selCity, selVal) =>
-        `Highest overall is ${topCity} (${topVal} at ${topTime}); ${selCity} peak is ${selVal}.`,
+        `Highest in this comparison is ${topCity} (${topVal} at ${topTime}); ${selCity} peak is ${selVal}.`,
       trendAriaSingle: (city) => `Line chart of US AQI for ${city}`,
-      trendAriaCompare: 'Line chart comparing hourly US AQI across 5 cities',
+      trendAriaCompare: 'Line chart comparing hourly US AQI for two locations',
       hourlyTitle: (city) => `Peak pollution hours (PM2.5) — ${city}`,
       hourlySubtitle: 'Average by hour from available records (00:00–23:00)',
       hourlyFootnote: 'The WHO 2021 line (15 µg/m³) is a guideline for the 24-hour mean, shown for reference only; a single hour above the line does not mean the whole day exceeds it.',
-      hourlySummaryEmpty: 'Not enough hourly average data for this city.',
+      hourlySummaryEmpty: 'Not enough hourly average data for this location.',
       hourlySummaryText: (peakHour, peakVal, lowHour, lowVal, overCount, validCount) =>
         `Peak hour ${peakHour} (avg ${peakVal} µg/m³), lowest ${lowHour} (avg ${lowVal} µg/m³). The WHO 15 µg/m³ guideline applies to the 24-hour mean — see days over WHO in the ranking.`,
       hourlyAria: (city) => `Bar chart of average PM2.5 by hour of day for ${city}`,
       hourlyLegendNormal: 'Hourly avg (µg/m³)',
       hourlyLegendPeak: 'Worst hour',
       whoLineLabel: 'WHO 24h: 15 µg/m³',
-      rankingTitle: 'PM2.5 by city',
-      rankingSubtitle: 'Sorted by period average PM2.5. Select a city to see its details.',
+      rankingTitle: 'PM2.5 by location',
+      rankingSubtitle: 'Sorted by period average PM2.5. Select a location to see its details.',
       colRank: 'Rank',
-      colCity: 'City',
+      colCity: 'Location',
       colAvgPm25: 'Avg PM2.5',
       colDaysOverWho: 'Days over WHO 24h',
       daysOverWhoValue: (days) => `${days} ${days === '1' ? 'day' : 'days'}`,
@@ -304,13 +310,13 @@ import { createCityLocator } from './city-locator.js';
       footerSourceDefault: 'Data source: Open-Meteo Air Quality API (CAMS model data).',
       footerDisclaimer: 'Note: This uses atmospheric model data (CAMS), not direct ground-station measurements. Figures are for environmental reference only and are not medical advice.',
       aboutHeading: 'About & Methodology',
-      aboutIntro1: 'This site is a student AWS workshop project built under the First Cloud AI Journey (FCAJ) program. It provides a fast, mobile-friendly public view of air quality across 5 major Vietnamese cities.',
+      aboutIntro1: 'This site is a student AWS workshop project built under the First Cloud AI Journey (FCAJ) program. It provides a fast, mobile-friendly public view of air quality at one representative point in each of Vietnam’s provinces and cities.',
       aboutIntro2: 'A serverless pipeline on AWS collects hourly data, computes US AQI, PM2.5 and PM10 metrics, tracks 7-day trends, and highlights the most polluted hours of the day.',
       workshopReportLink: 'Workshop report',
       archHeading: 'How the pipeline works',
       archDiagramAria: 'AWS data flow diagram: Open-Meteo to Lambda, S3, Athena, CloudFront, and CloudWatch with SNS',
       pipe1Title: 'Hourly automated ingestion (AWS Lambda)',
-      pipe1Desc: 'Every hour, an AWS Lambda function queries the Open-Meteo Air Quality API for 5 cities and computes US AQI and 7-day summaries.',
+      pipe1Desc: 'Every hour, an AWS Lambda function queries the Open-Meteo Air Quality API for 34 representative points and computes US AQI and 7-day summaries.',
       pipe2Title: 'Storage & analysis (Amazon S3 & Athena)',
       pipe2Desc: 'Historical records are archived in Amazon S3 and queried with Amazon Athena for longer-term environmental analysis.',
       pipe3Title: 'Secure static delivery (Amazon CloudFront)',
@@ -337,6 +343,8 @@ import { createCityLocator } from './city-locator.js';
     updateLocator: null,
     selectedCityId: null,
     compareAll: false,
+    comparisonCityId: null,
+    locationsExpanded: false,
     lastFetchAt: 0,
     lastErrorKey: null,
     lastErrorStatus: null,
@@ -678,6 +686,8 @@ import { createCityLocator } from './city-locator.js';
 
     heroEl.className = `hero hero--${category}`;
     if (nameEl) nameEl.textContent = cityName;
+    const point = state.lang === 'en' ? selected.pointEn : selected.point;
+    document.getElementById('hero-point').textContent = t('locationPoint', point || cityName);
 
     if (observedEl) {
       const obsText = latest && latest.tsLocal
@@ -749,8 +759,20 @@ import { createCityLocator } from './city-locator.js';
     container.replaceChildren();
 
     const selected = getSelectedCity();
+    const query = document.getElementById('location-search').value.trim();
+    const candidates = query ? filterLocations(state.data.cities, query) : state.data.cities;
+    const featured = candidates.slice(0, FEATURED_LOCATION_COUNT);
+    const cities = query || state.locationsExpanded ? candidates : featured;
+    if (!query && !state.locationsExpanded && !cities.includes(selected)) cities.push(selected);
+    const more = document.getElementById('location-more');
+    more.hidden = Boolean(query);
+    more.setAttribute('aria-expanded', String(state.locationsExpanded));
+    more.textContent = state.locationsExpanded ? t('locationShowLess') : t('locationShowAll', candidates.length);
+    document.getElementById('location-results').textContent = cities.length
+      ? t('locationResults', cities.length, state.data.cities.length)
+      : t('locationNoResults');
 
-    state.data.cities.forEach((city) => {
+    cities.forEach((city) => {
       const isSelected = selected && selected.city === city.city;
       const latest = city.latest;
       const category = resolveCategory(latest);
@@ -1000,7 +1022,20 @@ import { createCityLocator } from './city-locator.js';
       toggleBtn.textContent = state.compareAll ? t('singleCityOnly') : t('compareAll');
     }
 
-    const displayedCities = state.compareAll ? state.data.cities : [selected];
+    const controls = document.getElementById('chart-comparison');
+    controls.hidden = !state.compareAll;
+    const displayedCities = [selected];
+    if (state.compareAll) {
+      const select = document.getElementById('compare-location');
+      const others = state.data.cities.filter((city) => city !== selected);
+      const other = others.find((city) => city.city === state.comparisonCityId)
+        ?? others.find((city) => !city.stale && city.latest?.usAqi != null)
+        ?? others[0];
+      select.replaceChildren(...others.map((city) => new Option(getCityName(city), city.city)));
+      select.value = other.city;
+      state.comparisonCityId = other.city;
+      displayedCities.push(other);
+    }
 
     if (headingEl) {
       headingEl.textContent = state.compareAll
@@ -1020,7 +1055,7 @@ import { createCityLocator } from './city-locator.js';
       if (state.compareAll) {
         let bestCity = null;
         let bestStats = null;
-        state.data.cities.forEach((c) => {
+        displayedCities.forEach((c) => {
           const st = getSeriesStats(c.series);
           if (st && (!bestStats || st.maxVal > bestStats.maxVal)) {
             bestStats = st;
@@ -1066,11 +1101,9 @@ import { createCityLocator } from './city-locator.js';
     renderHistoryReader(history);
     if (hideChart) return;
 
-    const datasets = history.traces.map(({ city, points }, idx) => {
-      const color = state.compareAll
-        ? (CITY_LINE_COLORS[city.city] || FALLBACK_LINE_COLORS[idx % FALLBACK_LINE_COLORS.length])
-        : '#0F6B5E';
+    const datasets = history.traces.map(({ city, points }) => {
       const isSelectedCity = city.city === selected.city;
+      const color = isSelectedCity ? '#0F6B5E' : '#7E22CE';
 
       return {
         label: getCityName(city),
@@ -1502,6 +1535,15 @@ import { createCityLocator } from './city-locator.js';
     }
 
     state.updateLocator = createCityLocator(document.getElementById('locator-area'), selectCity);
+    document.getElementById('location-search').addEventListener('input', renderCityCards);
+    document.getElementById('location-more').addEventListener('click', () => {
+      state.locationsExpanded = !state.locationsExpanded;
+      renderCityCards();
+    });
+    document.getElementById('compare-location').addEventListener('change', (event) => {
+      state.comparisonCityId = event.currentTarget.value;
+      renderTrendChart();
+    });
     function retry() {
       clearErrorState();
       if (!state.overview || state.overview.empty) {

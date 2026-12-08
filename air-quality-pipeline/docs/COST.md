@@ -45,3 +45,17 @@ Các số về thời lượng, request, truy vấn và log là giả định t�
 Calculator áp dụng bậc giá $0 cho 750 lượt Scheduler và 100 lượt SNS cùng 100 email. Phép tính tham chiếu dùng đơn giá sau bậc $0 cho hai dịch vụ này. Các dòng còn lại khớp với phép tính tham chiếu, gồm $3 cho một CloudWatch Dashboard. Đây là Workload estimate miễn phí trong tài khoản. Không có Bill estimate. [Chi phí Workload estimate](https://docs.aws.amazon.com/cost-management/latest/userguide/pricing-calculator.html) · [Bằng chứng JSON từ AWS Calculator](phase-0-calculator.json)
 
 Bản lưu trong tài khoản không có link chia sẻ công khai. Để xuất bản gốc từ AWS, mở **Billing and Cost Management → Pricing Calculator → Saved estimates**, chọn `FCAJ-AQI-Pipeline-Sydney-Phase-0`, rồi chọn **Export → JSON** hoặc **CSV**. Có thể chia sẻ bản xuất cục bộ đi kèm báo cáo. [Mở AWS Cost Management](https://console.aws.amazon.com/costmanagement/) · [Hướng dẫn xuất bản dự toán](https://docs.aws.amazon.com/cost-management/latest/userguide/pc-export-estimates.html)
+
+## Kịch bản mở rộng 34 điểm đại diện
+
+Dùng đơn giá và tải tham chiếu ở trên. Kết quả ngoại suy **khoảng $7,19 cho 30 ngày có một đợt backfill 90 ngày**, trước credits và thuế. Dự toán Calculator $6,21 thuộc cấu hình Phase 0 với năm điểm. [Phạm vi và bằng chứng 34 điểm](VIETNAM-COVERAGE.md)
+
+| Giả định thay đổi so với Phase 0 | Chênh lệch USD |
+|---|---:|
+| S3 PUT theo lịch tăng từ 7.920 lên tối đa 49.680, cộng 2.610 PUT bổ sung khi backfill 90 ngày. S3 Standard tăng từ 0,05 lên 0,5 GB-tháng | 0,2553 |
+| Lambda giữ 750 lượt và 256 MB, tăng thời lượng giả định từ 8 lên 30 giây/lượt | 0,0550 |
+| CloudWatch giữ 7 custom metrics và 8 alarm metrics. Dự phòng thêm 0,1 GB log ingest và 0,1 GB-tháng lưu trữ | 0,0703 |
+| CloudFront giữ 20.000 HTTPS requests, tăng từ 1 lên 6 GB truyền ra để tính cả snapshot khoảng 293 KB trước nén | 0,6000 |
+| **Tổng tăng trên mốc $6,20829** | **0,9806** |
+
+Kịch bản giữ số lượng truy vấn, GET/LIST dự phòng và Logs Insights theo mốc cũ. Mỗi 100.000 LIST tăng thêm khoảng $0,55. Khi được duyệt chạy AWS, đo thời lượng Lambda, log, dữ liệu truyền và LIST thực tế trong tuần đầu. Nếu mở 29 chuỗi `USAQI` riêng, riêng phần metric sẽ tăng thêm khoảng $8,70 trước khi tính alarm. [Giá CloudWatch](https://aws.amazon.com/cloudwatch/pricing/)

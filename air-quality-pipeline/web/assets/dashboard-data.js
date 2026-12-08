@@ -1,11 +1,18 @@
-// Static locations mirror the five monitored cities in src/ingest/cities.mjs.
-export const CITY_LOCATIONS = Object.freeze([
-  { city: 'hcm', name: 'TP. Hồ Chí Minh', nameEn: 'Ho Chi Minh City', lat: 10.8231, lon: 106.6297 },
-  { city: 'hanoi', name: 'Hà Nội', nameEn: 'Hanoi', lat: 21.0285, lon: 105.8542 },
-  { city: 'danang', name: 'Đà Nẵng', nameEn: 'Da Nang', lat: 16.0544, lon: 108.2022 },
-  { city: 'cantho', name: 'Cần Thơ', nameEn: 'Can Tho', lat: 10.0452, lon: 105.7469 },
-  { city: 'haiphong', name: 'Hải Phòng', nameEn: 'Hai Phong', lat: 20.8449, lon: 106.6881 },
-]);
+import { LOCATIONS } from './locations.js';
+
+export const CITY_LOCATIONS = Object.freeze(LOCATIONS.map(({ id, ...location }) => ({ city: id, ...location })));
+
+function searchable(value) {
+  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replaceAll('đ', 'd');
+}
+
+export function filterLocations(locations, query) {
+  const words = searchable(query).trim().split(/\s+/);
+  return locations.filter((location) => {
+    const text = searchable([location.name, location.nameEn, location.point, location.pointEn].filter(Boolean).join(' '));
+    return words.every((word) => text.includes(word));
+  });
+}
 
 export const HOUR_MS = 3600000;
 const VN_OFFSET = 7 * HOUR_MS;

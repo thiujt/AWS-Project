@@ -1,6 +1,6 @@
 # Vietnam Air Quality Data Pipeline & Public Dashboard
 
-Serverless AWS workshop project (FCAJ): hourly air-quality ingest for 5 Vietnamese cities, an S3 data lake queried with Athena, a public dashboard served by CloudFront, and CloudWatch/SNS monitoring.
+This FCAJ workshop project uses AWS Lambda for hourly air-quality ingest, S3 and Athena for storage and analysis, CloudFront for the dashboard, and CloudWatch/SNS for monitoring. See the [34 representative points](docs/VIETNAM-COVERAGE.md) and [Sydney cost scenario](docs/COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện).
 
 ```
 EventBridge Scheduler (hourly) → Lambda (Node.js 22) → S3 data lake ─→ Athena (SQL)
@@ -11,7 +11,7 @@ EventBridge Scheduler (hourly) → Lambda (Node.js 22) → S3 data lake ─→ A
 
 Data: [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS model data, non-commercial use, no API key).
 
-Current milestone **Phase 1 — PARTIAL**. For onboarding and review, see [PROJECT-STATUS](PROJECT-STATUS.md), [TASK-BOARD](docs/TASK-BOARD.md), and [Start Here for Team Members](../README.md#start-here-for-team-members).
+For onboarding and review, see [PROJECT-STATUS](PROJECT-STATUS.md), [TASK-BOARD](docs/TASK-BOARD.md), and [Start Here for Team Members](../README.md#start-here-for-team-members).
 
 ## Repository layout
 
