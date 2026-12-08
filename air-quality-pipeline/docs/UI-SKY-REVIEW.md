@@ -26,6 +26,7 @@ Nhánh `ui/sky-ux-polish` dựa trên `main` tại `99f5fea`, đã gộp giao di
 
 - `npm.cmd test` đạt **51/51**. Hai kiểm thử frontend bổ sung kiểm tra cửa sổ thời gian chung, mốc thiếu/null và xếp hạng theo số liệu hợp lệ.
 - Chrome kiểm tra ở **320, 375, 768, 881, 1024 và 1440 px**, bằng VI/EN. Đã thử mở và thu gọn cảnh báo bằng phím Enter và chạm, điều hướng giữa hai trang, chọn địa phương, chọn khoảng giờ, hai đường AQI và phục hồi sau lỗi mạng hoặc JSON sai. Trang chạy với CSP của dev server, tài nguyên nội bộ và hỗ trợ giảm chuyển động.
+- Rà soát PR bổ sung ba trường hợp. Link từ Phương pháp cuộn tới đúng mục khi dữ liệu tải chậm. Biểu đồ chuyển bố cục khi đổi chiều màn hình qua mốc 640 px. Bộ chọn địa phương vẫn hoạt động khi trình duyệt chưa hỗ trợ `Array.prototype.toSorted`.
 - Các tệp web tĩnh tiếp tục đọc `data/dashboard.json` theo Data Contract v1. Các phép kiểm tra chạy ở local.
 
 Chạy `node scripts/dev-server.mjs --port 5176` trong thư mục `air-quality-pipeline`. Có thể mở [dashboard](http://localhost:5176/) hoặc [bản chọn sẵn Huế](http://localhost:5176/?location=hue).

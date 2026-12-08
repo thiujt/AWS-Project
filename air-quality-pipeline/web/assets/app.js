@@ -14,6 +14,7 @@ import { createCityLocator } from './city-locator.js';
   const WHO_PM25_24H = 15;
   const RANKING_COLLAPSED_COUNT = 10;
   const SPARSE_HOURLY_THRESHOLD = 6;
+  const compactTrendViewport = window.matchMedia('(max-width: 639px)');
 
   const AQI_SCALE_TIERS = [
     { key: 'good', tick: '0' },
@@ -822,7 +823,7 @@ import { createCityLocator } from './city-locator.js';
     const picker = document.getElementById('hero-location');
     if (picker.lang !== state.lang || !picker.options.length) {
       const names = new Intl.Collator(state.lang);
-      const sorted = state.data.cities.toSorted((a, b) => names.compare(getCityName(a), getCityName(b)));
+      const sorted = [...state.data.cities].sort((a, b) => names.compare(getCityName(a), getCityName(b)));
       picker.replaceChildren(...sorted.map((city) => new Option(getCityName(city), city.city)));
       picker.lang = state.lang;
     }
@@ -1588,7 +1589,7 @@ import { createCityLocator } from './city-locator.js';
       };
     });
 
-    const isNarrow = window.innerWidth < 640;
+    const isNarrow = compactTrendViewport.matches;
     const span = Math.max(HOUR_MS, last - first);
     const dayMs = 24 * HOUR_MS;
     const localOffset = 7 * HOUR_MS;
@@ -1888,6 +1889,7 @@ import { createCityLocator } from './city-locator.js';
       loadingEl.classList.add('is-hidden');
     }
     const empty = state.overview.empty;
+    const showingDashboard = !empty && contentEl.classList.contains('is-hidden');
     emptyEl.classList.toggle('is-hidden', !empty || Boolean(state.lastErrorKey));
     contentEl.classList.toggle('is-hidden', empty);
     document.getElementById('city-hero')?.classList.toggle('is-hidden', empty);
@@ -1901,6 +1903,12 @@ import { createCityLocator } from './city-locator.js';
     renderLocationsTable();
     renderTrendChart();
     renderHourlyChart();
+    if (showingDashboard) {
+      const section = window.location.hash.slice(1);
+      if (section === 'history' || section === 'locations-heading') {
+        document.getElementById(section)?.scrollIntoView({ block: 'start' });
+      }
+    }
     if (focusedId && document.activeElement === document.body) {
       document.getElementById(focusedId)?.focus({ preventScroll: true });
     }
@@ -2004,6 +2012,9 @@ import { createCityLocator } from './city-locator.js';
 
     state.updateLocator = createCityLocator(document.getElementById('locator-area'), selectCity);
     setupBarsObserver();
+    compactTrendViewport.addEventListener('change', () => {
+      if (state.trendChart) renderTrendChart();
+    });
     document.getElementById('hero-location').addEventListener('change', (event) => selectCity(event.currentTarget.value));
 
     const searchInput = document.getElementById('location-search');
