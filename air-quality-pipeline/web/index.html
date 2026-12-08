@@ -46,7 +46,7 @@
   </header>
 
   <main id="main-content" class="main-content">
-    <section class="hero-band" aria-label="Chất lượng không khí hiện tại" data-i18n-aria-label="heroBandAria">
+    <section class="hero-band" aria-label="Chất lượng không khí" data-i18n-aria-label="heroBandAria">
       <div class="sky" aria-hidden="true">
         <span class="sky__blob sky__blob--a"></span>
         <span class="sky__blob sky__blob--b"></span>
@@ -92,7 +92,7 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                 <span id="hero-point"></span>
               </p>
-              <h1 class="lead-headline" id="lead-headline">—</h1>
+              <h1 class="lead-headline" id="lead-headline" tabindex="-1">—</h1>
             </div>
 
             <div class="lead-specimen aqi-tone--unknown" id="lead-specimen">
@@ -129,6 +129,16 @@
                 <dd class="lead-metric__value" id="hero-avg-pm25">—</dd>
               </div>
             </dl>
+            <div class="lead-actions">
+              <label class="lead-picker" for="hero-location">
+                <span data-i18n="heroChooseLocation">Đổi tỉnh, thành</span>
+                <select id="hero-location"></select>
+              </label>
+              <a class="lead-history-link" href="#history">
+                <span data-i18n="heroViewTrend">Xem xu hướng</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+              </a>
+            </div>
           </div>
 
           <aside class="map-panel" aria-labelledby="map-heading">
@@ -218,10 +228,10 @@
             <thead role="rowgroup">
               <tr role="row">
                 <th scope="col" role="columnheader" data-i18n="colRank">Hạng</th>
-                <th scope="col" role="columnheader" data-i18n="colCity">Tỉnh, thành</th>
-                <th scope="col" role="columnheader" data-i18n="colCurrentAqi">US AQI hiện tại</th>
+                <th scope="col" role="columnheader" data-sort-column="name" data-i18n="colCity">Tỉnh, thành</th>
+                <th scope="col" role="columnheader" data-sort-column="aqi" data-i18n="colCurrentAqi">US AQI hiện tại</th>
                 <th scope="col" role="columnheader" class="col-pm25" data-i18n="colCurrentPm25">PM2.5 hiện tại</th>
-                <th scope="col" role="columnheader" class="col-avg-pm25" data-i18n="colAvgPm25">PM2.5 TB kỳ</th>
+                <th scope="col" role="columnheader" class="col-avg-pm25" data-sort-column="pm25" data-i18n="colAvgPm25">PM2.5 TB kỳ</th>
                 <th scope="col" role="columnheader" class="col-who" data-i18n="colDaysOverWho">Ngày vượt WHO 24h</th>
               </tr>
             </thead>
@@ -232,7 +242,7 @@
         <button type="button" class="btn btn--ghost locations-more" id="locations-more" aria-controls="locations-body" aria-expanded="false">Xem tất cả 34 địa phương</button>
       </section>
 
-      <section id="history" class="charts-grid" aria-label="Biểu đồ xu hướng và giờ cao điểm" data-i18n-aria-label="chartsSectionAria">
+      <section id="history" class="charts-grid" tabindex="-1" aria-label="Biểu đồ xu hướng và giờ cao điểm" data-i18n-aria-label="chartsSectionAria">
         <article class="panel chart-block chart-block--trend" aria-labelledby="trend-heading" data-reveal="left">
           <div class="chart-block__header">
             <div class="chart-block__titles">
@@ -240,6 +250,14 @@
               <p class="chart-block__subtitle" id="trend-subtitle" data-i18n="trendSubtitle">Theo giờ địa phương (UTC+7)</p>
             </div>
             <button type="button" class="btn btn--toggle" id="compare-toggle" aria-pressed="false" data-i18n="compareAll">So sánh địa phương</button>
+          </div>
+          <div class="trend-window">
+            <span id="trend-window-label" data-i18n="trendWindowLabel">Khoảng thời gian</span>
+            <div class="segmented" id="trend-window" role="group" aria-labelledby="trend-window-label">
+              <button type="button" class="sort-btn" data-hours="24" aria-pressed="false" data-i18n="trend24Hours">24 giờ</button>
+              <button type="button" class="sort-btn" data-hours="72" aria-pressed="false" data-i18n="trend72Hours">3 ngày</button>
+              <button type="button" class="sort-btn" data-hours="" aria-pressed="true" data-i18n="trendAllHours">Tất cả</button>
+            </div>
           </div>
           <div class="chart-comparison" id="chart-comparison" hidden>
             <label for="compare-location" data-i18n="compareLocation">So sánh với</label>

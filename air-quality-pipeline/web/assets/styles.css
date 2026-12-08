@@ -773,13 +773,67 @@ a {
 
 .lead-headline {
   margin: 0;
-  max-width: 24ch;
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 1.15rem + 2.1vw, 2.75rem);
+  font-size: clamp(2rem, 1.35rem + 2.6vw, 3.4rem);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.025em;
   color: #fff;
+}
+
+.lead-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+  margin-top: 18px;
+}
+
+.lead-picker {
+  display: grid;
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 280px;
+  gap: 5px;
+  color: var(--on-night-2);
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.lead-picker select,
+.lead-history-link {
+  min-height: 44px;
+  border: 1px solid rgba(186, 230, 253, .38);
+  border-radius: 12px;
+  color: #fff;
+  font-size: .86rem;
+  font-weight: 650;
+}
+
+.lead-picker select {
+  width: 100%;
+  padding: 0 12px;
+  background: #152941;
+  color-scheme: dark;
+}
+
+.lead-history-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  background: rgba(255, 255, 255, .06);
+  text-decoration: none;
+}
+
+.lead-history-link:hover {
+  background: rgba(255, 255, 255, .16);
+}
+
+.lead-history-link .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 
 .lead-specimen {
@@ -883,6 +937,27 @@ a {
   margin: 0;
   color: var(--on-night-3);
   font-size: 0.84rem;
+}
+
+@media (max-width: 520px) {
+  .lead-specimen__top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+  }
+
+  .lead-specimen__numeral {
+    font-size: clamp(3.65rem, 1.1rem + 13vw, 5.25rem);
+  }
+
+  .lead-specimen__category {
+    padding-inline: 10px;
+    font-size: .88rem;
+  }
+
+  .lead-specimen__observed .icon {
+    flex: none;
+  }
 }
 
 /* AQI scale */
@@ -1532,6 +1607,7 @@ html.motion-ok .is-revealed .mix__bar {
 
 .search-field {
   flex: 1 1 320px;
+  min-width: 0;
   max-width: 480px;
 }
 
@@ -1622,12 +1698,16 @@ html.motion-ok .is-revealed .mix__bar {
   .sort-controls,
   .segmented {
     width: 100%;
+    min-width: 0;
   }
 
   .sort-btn {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
     padding: 0 6px;
     font-size: 0.8rem;
+    line-height: 1.25;
+    white-space: normal;
   }
 }
 
@@ -2046,6 +2126,21 @@ html.motion-ok .loc-row[data-reveal]:not(.is-revealed) .aqi-bar-fill {
   margin: 4px 0 0;
   color: var(--muted);
   font-size: 0.84rem;
+}
+
+.trend-window {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.trend-window .sort-btn {
+  min-height: 44px;
 }
 
 .chart-comparison {

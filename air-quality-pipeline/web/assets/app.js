@@ -1,4 +1,7 @@
-import { aqiCategory, buildHistory, filterLocations, HOUR_MS, localHourLabel, normalizeDashboard, summarizeOverview } from './dashboard-data.js';
+import {
+  aqiCategory, buildHistory, filterLocations, HOUR_MS, limitHistoryHours,
+  localHourLabel, normalizeDashboard, rankLocations, summarizeOverview,
+} from './dashboard-data.js';
 import { createCityLocator } from './city-locator.js';
 
 (() => {
@@ -137,10 +140,8 @@ import { createCityLocator } from './city-locator.js';
       fetchErrorHttp: (status) => `Không thể tải dữ liệu (mã lỗi ${status}). Vui lòng thử lại.`,
       fetchErrorNetwork: 'Không thể kết nối để tải dữ liệu. Vui lòng kiểm tra mạng và thử lại.',
       fetchErrorInvalid: 'Dữ liệu trả về không hợp lệ hoặc sai phiên bản schema.',
-      leadHeadlineAqi: (city, timePhrase, catLabel) => `Không khí ở ${city} ${timePhrase} ở mức ${catLabel}`,
-      leadHeadlineMissing: (city) => `Chưa có chỉ số US AQI mới nhất tại ${city}`,
-      leadTimeToday: (hhmm, period) => `lúc ${hhmm} ${period} nay`,
-      leadTimeDate: (hhmm, ddmm) => `lúc ${hhmm} ngày ${ddmm}`,
+      heroChooseLocation: 'Đổi tỉnh, thành',
+      heroViewTrend: 'Xem xu hướng',
       heroAvg7dLabel: 'PM2.5 TB trong kỳ',
       heroDeltaWorse: (diff, avg) => `Cao hơn trung bình trong kỳ ${diff} điểm AQI (TB ${avg}).`,
       heroDeltaBetter: (diff, avg) => `Thấp hơn trung bình trong kỳ ${diff} điểm AQI (TB ${avg}).`,
@@ -152,7 +153,7 @@ import { createCityLocator } from './city-locator.js';
       locationsHint: 'Chọn một địa phương để xem chi tiết, khuyến cáo sức khỏe và xu hướng theo giờ.',
       nationalSummaryPrefix: (avail, total) => `${avail}/${total} địa phương có AQI khả dụng`,
       nationalHighestLabel: 'cao nhất',
-      heroBandAria: 'Chất lượng không khí hiện tại',
+      heroBandAria: 'Chất lượng không khí',
       mixTitle: 'Phân bố theo mức US AQI',
       mixCount: (n) => `${n} nơi`,
       nationalLowestLabel: 'thấp nhất',
@@ -173,21 +174,25 @@ import { createCityLocator } from './city-locator.js';
       chartsSectionAria: 'Biểu đồ xu hướng và giờ cao điểm',
       cityStaleBadge: 'Dữ liệu cũ',
       citySelectedBadge: 'Đang xem',
-      dataHourPrefix: 'Giờ đo: ',
-      noDataTime: 'Chưa có giờ đo',
+      dataHourPrefix: 'Mốc mô hình: ',
+      noDataTime: 'Chưa có mốc thời gian',
       noDataShort: 'Chưa có dữ liệu',
       trendTitleSingle: (city) => `Xu hướng US AQI tại ${city}`,
       trendTitleCompare: 'So sánh US AQI theo giờ',
       trendSubtitle: 'Theo giờ địa phương (UTC+7)',
+      trendWindowLabel: 'Khoảng thời gian',
+      trend24Hours: '24 giờ',
+      trend72Hours: '3 ngày',
+      trendAllHours: 'Tất cả',
       compareAll: 'So sánh địa phương',
       singleCityOnly: 'Chỉ xem địa phương đã chọn',
       trendFootnote: 'Tối đa 168 bản ghi mỗi địa phương. Khoảng đứt là giờ thiếu bản ghi hoặc thiếu AQI. Đường chấm ngang đánh dấu các ngưỡng US EPA.',
       trendSummaryEmpty: 'Chưa có chỉ số AQI theo giờ để vẽ biểu đồ.',
-      trendSingleReading: (city, val, time) => `Mới có 1 mốc đo cho ${city}: ${val} US AQI lúc ${time}. Cần từ 2 mốc trở lên để vẽ xu hướng.`,
+      trendSingleReading: (city, val, time) => `${city} có một mốc dữ liệu, ${val} US AQI lúc ${time}. Cần từ hai mốc để vẽ xu hướng.`,
       trendSummarySingle: (maxVal, maxTime, minVal, minTime, avgVal) =>
-        `Cao nhất ${maxVal} lúc ${maxTime}; thấp nhất ${minVal} lúc ${minTime}; trung bình ${avgVal}.`,
+        `Cao nhất ${maxVal} lúc ${maxTime}, thấp nhất ${minVal} lúc ${minTime} và trung bình ${avgVal}.`,
       trendSummaryCompare: (topCity, topVal, topTime, selCity, selVal) =>
-        `Cao nhất trong nhóm so sánh là ${topCity} (${topVal} lúc ${topTime}); đỉnh của ${selCity} là ${selVal}.`,
+        `${topCity} đạt mức cao nhất, ${topVal} US AQI lúc ${topTime}.${selVal === null ? '' : ` ${selCity} đạt đỉnh ${selVal} US AQI.`}`,
       trendAriaSingle: (city) => `Biểu đồ đường xu hướng US AQI của ${city}`,
       trendAriaCompare: 'Biểu đồ đường so sánh xu hướng US AQI của hai địa phương',
       hourlyTitle: (city) => `Giờ cao điểm ô nhiễm (PM2.5) tại ${city}`,
@@ -287,10 +292,8 @@ import { createCityLocator } from './city-locator.js';
       fetchErrorHttp: (status) => `Could not load air quality data (HTTP ${status}). Please retry.`,
       fetchErrorNetwork: 'Network error while loading air quality data. Please check your connection and retry.',
       fetchErrorInvalid: 'Received invalid data format or unsupported schema version.',
-      leadHeadlineAqi: (city, timePhrase, catLabel) => `Air quality in ${city} ${timePhrase} is ${catLabel}`,
-      leadHeadlineMissing: (city) => `Latest US AQI reading is unavailable for ${city}`,
-      leadTimeToday: (hhmm) => `at ${hhmm} today`,
-      leadTimeDate: (hhmm, ddmm) => `at ${hhmm} on ${ddmm}`,
+      heroChooseLocation: 'Change location',
+      heroViewTrend: 'View trends',
       heroAvg7dLabel: 'Period avg PM2.5',
       heroDeltaWorse: (diff, avg) => `${diff} AQI points above the period average of ${avg}.`,
       heroDeltaBetter: (diff, avg) => `${diff} AQI points below the period average of ${avg}.`,
@@ -302,7 +305,7 @@ import { createCityLocator } from './city-locator.js';
       locationsHint: 'Select a location to see details, health advice and hourly trends.',
       nationalSummaryPrefix: (avail, total) => `${avail}/${total} locations with AQI`,
       nationalHighestLabel: 'highest',
-      heroBandAria: 'Current air quality',
+      heroBandAria: 'Air quality',
       mixTitle: 'Split by US AQI level',
       mixCount: (n) => (n === 1 ? '1 place' : `${n} places`),
       nationalLowestLabel: 'lowest',
@@ -323,21 +326,25 @@ import { createCityLocator } from './city-locator.js';
       chartsSectionAria: 'Trend and peak hours charts',
       cityStaleBadge: 'Stale data',
       citySelectedBadge: 'Selected',
-      dataHourPrefix: 'Observed: ',
+      dataHourPrefix: 'Model time: ',
       noDataTime: 'No timestamp',
       noDataShort: 'No data yet',
       trendTitleSingle: (city) => `US AQI trend in ${city}`,
       trendTitleCompare: 'Hourly US AQI comparison',
       trendSubtitle: 'Local time (ICT, UTC+7)',
+      trendWindowLabel: 'Time range',
+      trend24Hours: '24 hours',
+      trend72Hours: '3 days',
+      trendAllHours: 'All data',
       compareAll: 'Compare locations',
       singleCityOnly: 'Selected location only',
       trendFootnote: 'Up to 168 records per location. Gaps indicate a missing record or AQI value. Dotted lines mark US EPA thresholds.',
       trendSummaryEmpty: 'No hourly AQI values available for this chart.',
       trendSingleReading: (city, val, time) => `Only 1 reading available for ${city}: ${val} US AQI at ${time}. At least 2 readings are needed to plot a trend.`,
       trendSummarySingle: (maxVal, maxTime, minVal, minTime, avgVal) =>
-        `Peak ${maxVal} at ${maxTime}; lowest ${minVal} at ${minTime}; average ${avgVal}.`,
+        `Peak ${maxVal} at ${maxTime}, low ${minVal} at ${minTime} and average ${avgVal}.`,
       trendSummaryCompare: (topCity, topVal, topTime, selCity, selVal) =>
-        `Highest in this comparison is ${topCity} (${topVal} at ${topTime}); ${selCity} peak is ${selVal}.`,
+        `${topCity} was highest at ${topVal} US AQI at ${topTime}.${selVal === null ? '' : ` ${selCity} peaked at ${selVal} US AQI.`}`,
       trendAriaSingle: (city) => `Line chart of US AQI for ${city}`,
       trendAriaCompare: 'Line chart comparing hourly US AQI for two locations',
       hourlyTitle: (city) => `Peak pollution hours (PM2.5) in ${city}`,
@@ -407,6 +414,7 @@ import { createCityLocator } from './city-locator.js';
     animateRows: true,
     compareAll: false,
     comparisonCityId: null,
+    trendHours: null,
     trendDrawnOnce: false,
     hourlyDrawnOnce: false,
     lastFetchAt: 0,
@@ -477,11 +485,6 @@ import { createCityLocator } from './city-locator.js';
     const mo = pad2(vn.getUTCMonth() + 1);
     const yyyy = vn.getUTCFullYear();
     return `${hh}:${mm} ${dd}/${mo}/${yyyy}`;
-  }
-
-  function getVietnamTodayIso() {
-    const vn = new Date(Date.now() + 7 * 60 * 60 * 1000);
-    return `${vn.getUTCFullYear()}-${pad2(vn.getUTCMonth() + 1)}-${pad2(vn.getUTCDate())}`;
   }
 
   function parseLocalIso(ts) {
@@ -670,23 +673,19 @@ import { createCityLocator } from './city-locator.js';
   }
 
   function selectCity(cityId) {
-    if (!state.data) return;
-    if (state.selectedCityId === cityId) return;
+    if (!state.data || state.selectedCityId === cityId) return;
     state.selectedCityId = cityId;
+    const url = new URL(window.location.href);
+    url.searchParams.set('location', cityId);
+    window.history.replaceState(window.history.state, '', url);
     renderDashboard();
   }
 
-  function buildTimePhrase(tsLocal) {
-    const p = parseLocalIso(tsLocal);
-    if (!p) return '';
-    const hhmm = `${p.hour}:${p.minute}`;
-    const localDate = `${p.year}-${p.month}-${p.day}`;
-    if (localDate === getVietnamTodayIso()) {
-      const h = Number(p.hour);
-      const periodVi = h < 5 ? 'rạng sáng' : h < 11 ? 'sáng' : h < 14 ? 'trưa' : h < 18 ? 'chiều' : 'tối';
-      return state.lang === 'en' ? t('leadTimeToday', hhmm) : t('leadTimeToday', hhmm, periodVi);
-    }
-    return t('leadTimeDate', hhmm, `${p.day}/${p.month}`);
+  function openCityDetail(cityId) {
+    selectCity(cityId);
+    const headline = document.getElementById('lead-headline');
+    headline.focus({ preventScroll: true });
+    headline.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
   function mapAqiToScalePercent(aqi) {
@@ -816,14 +815,15 @@ import { createCityLocator } from './city-locator.js';
     }
     state.hasRenderedHeroOnce = true;
 
-    if (headlineEl) {
-      if (hasAqi) {
-        const timePhrase = latest?.tsLocal ? buildTimePhrase(latest.tsLocal) : '';
-        headlineEl.textContent = t('leadHeadlineAqi', cityName, timePhrase, catText.label).replace(/\s+/g, ' ').trim();
-      } else {
-        headlineEl.textContent = t('leadHeadlineMissing', cityName);
-      }
+    headlineEl.textContent = cityName;
+    const picker = document.getElementById('hero-location');
+    if (picker.lang !== state.lang || !picker.options.length) {
+      const names = new Intl.Collator(state.lang);
+      const sorted = state.data.cities.toSorted((a, b) => names.compare(getCityName(a), getCityName(b)));
+      picker.replaceChildren(...sorted.map((city) => new Option(getCityName(city), city.city)));
+      picker.lang = state.lang;
     }
+    picker.value = selected.city;
 
     if (standfirstEl) {
       const stats = getSeriesStats(selected.series);
@@ -859,7 +859,7 @@ import { createCityLocator } from './city-locator.js';
     const point = state.lang === 'en' ? selected.pointEn : selected.point;
     const pointEl = document.getElementById('hero-point');
     if (pointEl) {
-      pointEl.textContent = t('locationPoint', point || cityName);
+      pointEl.textContent = point ? t('locationPoint', point) : t('heroBandAria');
     }
 
     if (observedEl) {
@@ -900,7 +900,7 @@ import { createCityLocator } from './city-locator.js';
         const hiBtn = el('button', 'inline-city-link', `${getCityName(highest)} (${formatNumber(highest.latest.usAqi)})`);
         hiBtn.type = 'button';
         hiBtn.id = 'summary-highest';
-        hiBtn.addEventListener('click', () => selectCity(highest.city));
+        hiBtn.addEventListener('click', () => openCityDetail(highest.city));
         nodes.push(hiBtn);
       }
       if (lowest && lowest !== highest) {
@@ -908,7 +908,7 @@ import { createCityLocator } from './city-locator.js';
         const loBtn = el('button', 'inline-city-link', `${getCityName(lowest)} (${formatNumber(lowest.latest.usAqi)})`);
         loBtn.type = 'button';
         loBtn.id = 'summary-lowest';
-        loBtn.addEventListener('click', () => selectCity(lowest.city));
+        loBtn.addEventListener('click', () => openCityDetail(lowest.city));
         nodes.push(loBtn);
       }
       nodes.push(document.createTextNode('.'));
@@ -956,39 +956,6 @@ import { createCityLocator } from './city-locator.js';
     legend.replaceChildren(...items);
   }
 
-  function sortCities(cities) {
-    const locale = state.lang === 'en' ? 'en' : 'vi';
-    return [...cities].sort((a, b) => {
-      if (state.sortBy === 'name') {
-        return getCityName(a).localeCompare(getCityName(b), locale);
-      }
-      if (state.sortBy === 'pm25') {
-        const av = a.avgPm25;
-        const bv = b.avgPm25;
-        if (av === null && bv === null) return getCityName(a).localeCompare(getCityName(b), locale);
-        if (av === null) return 1;
-        if (bv === null) return -1;
-        if (bv !== av) return bv - av;
-      }
-      // Default: Current US AQI descending
-      // Cached (stale) readings stay listed but rank after every fresh AQI, as in summarizeOverview.
-      const aa = a.stale ? null : a.latest?.usAqi ?? null;
-      const ba = b.stale ? null : b.latest?.usAqi ?? null;
-      if (aa === null && ba === null) {
-        const ap = a.avgPm25;
-        const bp = b.avgPm25;
-        if (ap === null && bp === null) return getCityName(a).localeCompare(getCityName(b), locale);
-        if (ap === null) return 1;
-        if (bp === null) return -1;
-        return bp - ap;
-      }
-      if (aa === null) return 1;
-      if (ba === null) return -1;
-      if (ba !== aa) return ba - aa;
-      return getCityName(a).localeCompare(getCityName(b), locale);
-    });
-  }
-
   function renderLocationsTable() {
     const table = document.getElementById('locations-table');
     const tbody = document.getElementById('locations-body');
@@ -1010,10 +977,12 @@ import { createCityLocator } from './city-locator.js';
       if (btn) btn.setAttribute('aria-pressed', String(state.sortBy === key));
     }
 
-    const sortedAll = sortCities(state.data.cities).map((city, idx) => ({
-      city,
-      rank: idx + 1
-    }));
+    for (const header of table.querySelectorAll('[data-sort-column]')) {
+      const column = header.dataset.sortColumn;
+      if (column === state.sortBy) header.setAttribute('aria-sort', column === 'name' ? 'ascending' : 'descending');
+      else header.removeAttribute('aria-sort');
+    }
+    const sortedAll = rankLocations(state.data.cities, state.sortBy, state.lang);
 
     const filtered = query
       ? (() => {
@@ -1077,7 +1046,7 @@ import { createCityLocator } from './city-locator.js';
       if (animateRows) tr.dataset.reveal = 'up';
       tr.addEventListener('click', (event) => {
         if (event.target.closest('button')) return;
-        selectCity(city.city);
+        openCityDetail(city.city);
       });
 
       // Rank cell
@@ -1085,8 +1054,8 @@ import { createCityLocator } from './city-locator.js';
       rankTd.setAttribute('role', 'cell');
       const rankSpan = el(
         'span',
-        rank === 1 && state.sortBy !== 'name' && (hasAqi || city.avgPm25 !== null) ? 'rank-num rank-num--top' : 'rank-num',
-        state.sortBy === 'name' ? '—' : formatNumber(rank, 0)
+        rank === 1 ? 'rank-num rank-num--top' : 'rank-num',
+        rank === null ? '—' : formatNumber(rank, 0)
       );
       rankTd.appendChild(rankSpan);
       tr.appendChild(rankTd);
@@ -1098,7 +1067,7 @@ import { createCityLocator } from './city-locator.js';
       btn.type = 'button';
       btn.id = `loc-${city.city}`;
       btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-      btn.addEventListener('click', () => selectCity(city.city));
+      btn.addEventListener('click', () => openCityDetail(city.city));
 
       btn.appendChild(el('span', 'loc-row__name', getCityName(city)));
       const point = state.lang === 'en' ? city.pointEn : city.point;
@@ -1510,22 +1479,25 @@ import { createCityLocator } from './city-locator.js';
       state.compareAll ? t('trendAriaCompare') : t('trendAriaSingle', getCityName(selected))
     );
 
-    const history = buildHistory(displayedCities);
+    const windowedCities = limitHistoryHours(displayedCities, state.trendHours);
+    const history = buildHistory(windowedCities);
     const validPoints = history.traces.flatMap((trace) => trace.points.filter((pt) => pt.y !== null));
     const nonNullTimes = [...new Set(validPoints.map((pt) => pt.x))].sort((a, b) => a - b);
 
     if (summaryEl) {
-      if (state.compareAll) {
+      if (nonNullTimes.length < 2) {
+        summaryEl.textContent = '';
+      } else if (state.compareAll) {
         let bestCity = null;
         let bestStats = null;
-        displayedCities.forEach((c) => {
+        windowedCities.forEach((c) => {
           const st = getSeriesStats(c.series);
           if (st && (!bestStats || st.maxVal > bestStats.maxVal)) {
             bestStats = st;
             bestCity = c;
           }
         });
-        const selStats = getSeriesStats(selected.series);
+        const selStats = bestCity === windowedCities[0] ? null : getSeriesStats(windowedCities[0].series);
         if (bestStats && bestCity) {
           summaryEl.textContent = t(
             'trendSummaryCompare',
@@ -1533,13 +1505,13 @@ import { createCityLocator } from './city-locator.js';
             formatNumber(bestStats.maxVal, 0),
             formatLocalShort(bestStats.maxTime),
             getCityName(selected),
-            selStats ? formatNumber(selStats.maxVal, 0) : '—'
+            selStats ? formatNumber(selStats.maxVal, 0) : null
           );
         } else {
           summaryEl.textContent = t('trendSummaryEmpty');
         }
       } else {
-        const stats = getSeriesStats(selected.series);
+        const stats = getSeriesStats(windowedCities[0].series);
         if (stats) {
           summaryEl.textContent = t(
             'trendSummarySingle',
@@ -1634,7 +1606,7 @@ import { createCityLocator } from './city-locator.js';
         maintainAspectRatio: false,
         layout: {
           padding: {
-            right: isNarrow ? 92 : 132
+            right: isNarrow ? 10 : 132
           }
         },
         animation: animDuration ? { duration: animDuration, easing: 'easeOutQuart' } : false,
@@ -1645,7 +1617,9 @@ import { createCityLocator } from './city-locator.js';
         },
         plugins: {
           legend: {
-            display: false
+            display: isNarrow && state.compareAll,
+            labels: { boxWidth: 20, color: THEME.muted, font: { size: 11, family: THEME.font } },
+            onClick: null,
           },
           tooltip: {
             callbacks: {
@@ -1709,7 +1683,7 @@ import { createCityLocator } from './city-locator.js';
           }
         }
       },
-      plugins: [aqiThresholdPlugin, directEndLabelsPlugin]
+      plugins: isNarrow ? [aqiThresholdPlugin] : [aqiThresholdPlugin, directEndLabelsPlugin]
     });
   }
 
@@ -1962,7 +1936,9 @@ import { createCityLocator } from './city-locator.js';
       state.dataMode = mode === 'fixture' || mode === 'preview' ? mode : null;
       state.lastFetchAt = Date.now();
       const firstAvailable = validated.cities.find((city) => city.latest?.usAqi != null && !city.stale);
-      state.selectedCityId ??= (firstAvailable ?? validated.cities[0]).city;
+      const linkedId = new URLSearchParams(window.location.search).get('location');
+      const linked = validated.cities.find((city) => city.city === linkedId);
+      state.selectedCityId ??= (linked ?? firstAvailable ?? validated.cities[0]).city;
 
       clearErrorState();
       renderDashboard();
@@ -2025,6 +2001,7 @@ import { createCityLocator } from './city-locator.js';
 
     state.updateLocator = createCityLocator(document.getElementById('locator-area'), selectCity);
     setupBarsObserver();
+    document.getElementById('hero-location').addEventListener('change', (event) => selectCity(event.currentTarget.value));
 
     const searchInput = document.getElementById('location-search');
     const clearSearch = () => {
@@ -2033,6 +2010,11 @@ import { createCityLocator } from './city-locator.js';
       searchInput.focus();
     };
     searchInput.addEventListener('input', renderLocationsTable);
+    searchInput.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing || !searchInput.value.trim()) return;
+      const matches = document.querySelectorAll('#locations-body .loc-row__btn');
+      if (matches.length === 1) matches[0].click();
+    });
     document.getElementById('location-clear').addEventListener('click', clearSearch);
     document.getElementById('location-empty-reset').addEventListener('click', clearSearch);
 
@@ -2050,6 +2032,16 @@ import { createCityLocator } from './city-locator.js';
       state.comparisonCityId = event.currentTarget.value;
       renderTrendChart();
     });
+    const rangeControls = document.querySelectorAll('#trend-window [data-hours]');
+    for (const button of rangeControls) {
+      button.addEventListener('click', () => {
+        const hours = Number(button.dataset.hours) || null;
+        if (hours === state.trendHours) return;
+        state.trendHours = hours;
+        for (const option of rangeControls) option.setAttribute('aria-pressed', String(option === button));
+        renderTrendChart();
+      });
+    }
 
     function retry() {
       clearErrorState();
