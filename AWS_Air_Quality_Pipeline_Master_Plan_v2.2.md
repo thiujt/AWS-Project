@@ -70,7 +70,7 @@ Một hệ thống serverless trên AWS gồm 4 phần:
 
 ## 1.5. Tiêu chí hoàn thành
 
-1. Scheduler tự gọi Lambda mỗi giờ; dữ liệu 5 thành phố xuất hiện trên S3 đúng phân vùng.
+1. Scheduler tự gọi Lambda mỗi giờ và dữ liệu của 34 điểm đại diện xuất hiện trên S3 đúng phân vùng.
 2. Chạy lại cùng giờ **không tạo bản ghi trùng** (idempotent).
 3. Một thành phố lỗi không ảnh hưởng thành phố khác; dữ liệu lỗi không ghi đè dữ liệu tốt.
 4. Backfill nạp đủ dữ liệu quá khứ theo khoảng ngày cấu hình.
@@ -491,16 +491,18 @@ air-quality-pipeline/
 
 # 10. Roadmap & cổng nghiệm thu
 
+> **Phạm vi triển khai hiện tại:** 34 điểm đại diện đã được tích hợp vào `main`. Dùng [Checklist P2](air-quality-pipeline/docs/PHASE-2-CHECKLIST.md) cho cổng triển khai và [dự toán 34 điểm](air-quality-pipeline/docs/COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện) khi đối chiếu chi phí. Thiết kế gốc và bằng chứng Phase 0/1 dùng phạm vi năm điểm.
+
 > **Nguyên tắc:** deploy pipeline **sớm nhất có thể** (cuối P2) để dữ liệu thật tích lũy song song.
 
 | Phase | Nội dung | Thời lượng | PASS khi | Evidence |
 |---|---|---|---|---|
 | **P0 – Chuẩn bị** | MFA, quyền IAM, profile `fcaj-workshop`, AWS CLI, SAM CLI, Python, Git; Budget và Spend Limit | 1 ngày | STS đúng project, Budget đã tạo và quyền đã xác minh | [Báo cáo Phase 0](air-quality-pipeline/docs/PHASE-0.md), ảnh Budgets và AWS Settings |
 | **P1 – Thiết kế** | Kiểm chứng API; chốt schema + data contract web; vẽ draw.io; Calculator | 1–2 ngày | Gọi API thật bằng curl; contract khóa | curl output, sơ đồ, Calculator |
-| **P2 – Ingest** | Lambda + data bucket + Scheduler (SAM); unit tests | 2–3 ngày | Dữ liệu 5 thành phố lên S3 mỗi giờ; test PASS | Ảnh S3, log, pytest |
-| **P3 – Backfill** | Chế độ backfill 1–3 tháng | 1 ngày | Số phân vùng khớp ngày × 5 | Ảnh S3, log |
+| **P2 – Ingest** | Lambda + data bucket + Scheduler (SAM), unit tests | 2–3 ngày | Hai lượt lịch liên tiếp ghi đủ 34 điểm vào S3 và dashboard, test PASS | Ảnh S3, CloudWatch logs, npm test |
+| **P3 – Backfill** | Chế độ backfill 1–3 tháng | 1 ngày | Số phân vùng khớp số ngày × số điểm đã chọn (34 mặc định) | Ảnh S3, log |
 | **P4 – Athena** | Glue table + projection, workgroup, Q1–Q7 | 2 ngày | 7 query đúng; bytes scanned nhỏ | Ảnh kết quả + bytes scanned |
-| **P5 – Monitoring** | EMF metrics, 7 alarms, SNS, CloudWatch dashboard | 2 ngày | Nhận email ALARM và OK thật | Dashboard, alarm history, email |
+| **P5 – Monitoring** | EMF metrics, 8 alarms, SNS, CloudWatch dashboard | 2 ngày | Nhận email ALARM và OK thật | Dashboard, alarm history, email |
 | **P6 – Web** | `summary.py` + JSON; web bucket + CloudFront OAC; UI; deploy script | 3–4 ngày | Link HTTPS mở được trên mobile, dữ liệu thật; S3 trực tiếp bị 403 | Link, ảnh desktop/mobile, Lighthouse |
 | **P7 – Security & Test** | IAM review, T01–T20, đo chi phí tuần đầu | 2 ngày | Test chính PASS | Bảng test, ảnh Billing |
 | **P8 – Workshop & nộp** | Website FCAJ VI/EN, video, redeploy ở stack mới, cleanup | 5–7 ngày | Workshop mở được, người khác làm theo được | Link Workshop, video |
@@ -513,13 +515,13 @@ air-quality-pipeline/
 
 | Mã | Tình huống | Cách tạo | Kỳ vọng |
 |---|---|---|---|
-| T01 | Chạy hourly bình thường | Chờ Scheduler | 5 thành phố có file hôm nay; web JSON cập nhật |
+| T01 | Chạy hourly bình thường | Theo dõi hai lượt Scheduler liên tiếp | Đủ 34 phân vùng theo ngày Việt Nam và dashboard v1 cập nhật ở mỗi lượt |
 | T02 | Chạy lại cùng giờ | Invoke tay 2 lần | Mỗi file ≤ 24 dòng, không trùng (Q7) |
 | T03 | API lỗi/timeout | `API_BASE_URL` trỏ host sai | Retry rồi báo lỗi; Errors alarm → email |
-| T04 | Một thành phố lỗi | Tọa độ sai cho 1 thành phố (cấu hình test) | 4 thành phố còn lại vẫn ghi; `CitiesFailed=1`; web đánh dấu stale |
+| T04 | Một điểm lỗi | Mô phỏng API lỗi tại một điểm | 33 điểm còn lại vẫn ghi, `CitiesFailed=1` và web đánh dấu stale |
 | T05 | Response sai định dạng | Unit test fixture hỏng | Không ghi đè file cũ |
 | T06 | Lọc giờ tương lai | Unit test | Không có bản ghi > giờ hiện tại |
-| T07 | Backfill hợp lệ | `scripts/backfill.sh` | Đủ phân vùng |
+| T07 | Backfill hợp lệ | `scripts/backfill.mjs` | Đủ phân vùng cho mỗi cặp điểm và ngày đã chọn |
 | T08 | Backfill input sai | end < start, tương lai, quá dài | Từ chối, log rõ lý do |
 | T09 | Partition pruning | Query có/không `WHERE dt` | Bytes scanned chênh lệch rõ |
 | T10 | Workgroup config | Chạy query với output location khác | Workgroup ép về `athena-results/`; cutoff 10 MB hiển thị trong cấu hình (dữ liệu nhỏ nên không tái hiện được việc hủy query — ghi rõ) |
@@ -530,7 +532,7 @@ air-quality-pipeline/
 | T15 | Dữ liệu thô qua web | `https://<cf>/raw/...` | Không tồn tại (404/403) |
 | T16 | HTTP → HTTPS | Mở `http://<cf>` | Redirect HTTPS; có security headers |
 | T17 | Mức AQI trên web | Unit test hàm phân loại (biên 50/51, 100/101, 150/151...) | Đúng mức + màu + chữ |
-| T18 | Dữ liệu cũ | Tắt schedule > 2 giờ | Web hiện banner "dữ liệu cũ" |
+| T18 | Dữ liệu cũ | Tắt schedule > 2 giờ | Web hiển thị trạng thái "Dữ liệu cũ" |
 | T19 | JSON lỗi/thiếu | Dev fixture hỏng hoặc chặn request | Web hiện trạng thái lỗi + thử lại, không vỡ trang |
 | T20 | Mobile & redeploy | Viewport 375px; `sam deploy` stack mới → `sam delete` | Không vỡ layout; dựng lại & xóa sạch |
 
@@ -538,7 +540,7 @@ air-quality-pipeline/
 
 ## 11.1. Kịch bản video demo (~5–6 phút)
 
-1. Mở **link web trên điện thoại**: AQI 5 thành phố, biểu đồ 7 ngày, giờ cao điểm.
+1. Mở **link web trên điện thoại**, chọn một trong 34 điểm và xem biểu đồ theo giờ cùng mốc ô nhiễm cao điểm.
 2. Bài toán + sơ đồ kiến trúc.
 3. Scheduler → log Lambda → file mới trên S3 → `data/dashboard.json` cập nhật → web đổi giờ "Cập nhật lúc".
 4. Athena: Q2, Q3 trên dữ liệu nhiều tháng; chỉ ra bytes scanned.
