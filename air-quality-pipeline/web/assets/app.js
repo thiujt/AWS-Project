@@ -123,7 +123,6 @@ import { createCityLocator } from './city-locator.js';
       historyInspect: 'Xem từng mốc giờ',
       historyMissing: 'Thiếu bản ghi',
       historyNull: 'Chưa có AQI',
-      aboutBrandSub: 'Giới thiệu và phương pháp',
       aboutTocLabel: 'Mục lục trang',
       mainNavLabel: 'Điều hướng chính',
       langSwitchLabel: 'Chọn ngôn ngữ',
@@ -135,7 +134,9 @@ import { createCityLocator } from './city-locator.js';
       loadingUpdated: 'Đang tải thời gian cập nhật…',
       updatedAt: (ts) => `Cập nhật lúc ${ts} (giờ Việt Nam)`,
       updatedUnknown: 'Chưa xác định thời gian cập nhật',
-      staleBanner: 'Dữ liệu chưa được cập nhật hơn 2 giờ — số liệu có thể đã cũ.',
+      staleDataExplanation: 'Dữ liệu chưa được cập nhật hơn 2 giờ — số liệu có thể đã cũ.',
+      freshnessMore: 'Xem thêm',
+      freshnessLess: 'Thu gọn',
       retryBtn: 'Thử lại',
       fetchErrorHttp: (status) => `Không thể tải dữ liệu (mã lỗi ${status}). Vui lòng thử lại.`,
       fetchErrorNetwork: 'Không thể kết nối để tải dữ liệu. Vui lòng kiểm tra mạng và thử lại.',
@@ -275,7 +276,6 @@ import { createCityLocator } from './city-locator.js';
       historyInspect: 'Explore hourly readings',
       historyMissing: 'No record',
       historyNull: 'AQI unavailable',
-      aboutBrandSub: 'About and methodology',
       aboutTocLabel: 'Page sections',
       mainNavLabel: 'Main navigation',
       langSwitchLabel: 'Language selector',
@@ -287,7 +287,9 @@ import { createCityLocator } from './city-locator.js';
       loadingUpdated: 'Loading update time…',
       updatedAt: (ts) => `Updated at ${ts} (Vietnam time)`,
       updatedUnknown: 'Update time unavailable',
-      staleBanner: 'Data has not been updated for more than 2 hours — readings may be outdated.',
+      staleDataExplanation: 'Data has not been updated for more than 2 hours — readings may be outdated.',
+      freshnessMore: 'Read more',
+      freshnessLess: 'Show less',
       retryBtn: 'Retry',
       fetchErrorHttp: (status) => `Could not load air quality data (HTTP ${status}). Please retry.`,
       fetchErrorNetwork: 'Network error while loading air quality data. Please check your connection and retry.',
@@ -599,9 +601,9 @@ import { createCityLocator } from './city-locator.js';
     });
   }
 
-  function updateHeaderAndStaleBanner() {
+  function renderDataStatus() {
     const updatedEl = document.getElementById('last-updated');
-    const staleEl = document.getElementById('stale-banner');
+    const freshness = document.getElementById('freshness-details');
     const badge = document.getElementById('data-status-badge');
     const sample = document.getElementById('fixture-status');
     const now = Date.now();
@@ -623,8 +625,9 @@ import { createCityLocator } from './city-locator.js';
     badge.textContent = t(`status${label}`);
     sample.classList.toggle('is-hidden', !state.dataMode);
     sample.textContent = t(state.dataMode === 'fixture' ? 'statusFixture' : 'statusPreview');
-    staleEl.classList.toggle('is-hidden', !hasData || !stale);
-    staleEl.querySelector('.notice-strip__text').textContent = t(knownTime ? 'staleBanner' : 'unknownFreshness');
+    freshness.hidden = !hasData || !stale;
+    if (freshness.hidden) freshness.open = false;
+    document.getElementById('freshness-message').textContent = t(knownTime ? 'staleDataExplanation' : 'unknownFreshness');
     document.getElementById('partial-banner').classList.toggle('is-hidden', !hasData || !state.overview.partial);
   }
 
@@ -654,7 +657,7 @@ import { createCityLocator } from './city-locator.js';
     if (errorEl) {
       errorEl.classList.remove('is-hidden');
     }
-    updateHeaderAndStaleBanner();
+    renderDataStatus();
   }
 
   function clearErrorState() {
@@ -1873,7 +1876,7 @@ import { createCityLocator } from './city-locator.js';
     const emptyEl = document.getElementById('empty-state');
     const focusedId = document.activeElement?.id;
 
-    updateHeaderAndStaleBanner();
+    renderDataStatus();
     renderFooterSource();
 
     if (!state.data) {
@@ -2074,7 +2077,7 @@ import { createCityLocator } from './city-locator.js';
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        updateHeaderAndStaleBanner();
+        renderDataStatus();
         if (Date.now() - state.lastFetchAt >= REFRESH_INTERVAL_MS) {
           fetchDashboard();
         }
