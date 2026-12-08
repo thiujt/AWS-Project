@@ -109,6 +109,7 @@ export function mergeDashboard({ cities, summaries, previous, generatedAt }) {
 export function dataAgeMinutes(dashboard, now) {
   const ages = (dashboard?.cities ?? [])
     .filter((c) => c.latest?.tsUtc)
-    .map((c) => Math.round((now.getTime() - Date.parse(c.latest.tsUtc)) / 60000));
+    .map((c) => Math.round((now.getTime() - Date.parse(c.latest.tsUtc)) / 60000))
+    .filter(Number.isFinite);
   return ages.length ? Math.max(...ages) : null;
 }

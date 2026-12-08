@@ -60,3 +60,18 @@ test('gives up after retries on repeated timeouts', async () => {
   await assert.rejects(fetchAirQuality(city, { pastDays: 7 }, { fetchImpl, sleep: noSleep, retries: 1 }), /timed out/);
   assert.equal(calls, 2);
 });
+
+test('retries a DNS failure and returns the recovered hourly response', async () => {
+  const hourly = { time: ['2026-12-02T10:00'], us_aqi: [84] };
+  const delays = [];
+  let calls = 0;
+  const fetchImpl = async () => {
+    if (++calls === 1) throw new TypeError('getaddrinfo ENOTFOUND');
+    return Response.json({ hourly });
+  };
+
+  const response = await fetchAirQuality(city, { pastDays: 7 }, { fetchImpl, sleep: async (ms) => delays.push(ms) });
+  assert.deepEqual(response.hourly, hourly);
+  assert.equal(calls, 2);
+  assert.deepEqual(delays, [500]);
+});
