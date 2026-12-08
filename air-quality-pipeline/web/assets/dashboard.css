@@ -222,6 +222,10 @@ body[data-page="dashboard"] {
 .map-marker strong { padding: 3px 5px; border-radius: 4px; background: var(--tone-wash, #e6edef); color: var(--tone-ink, #38535e); }
 .map-marker[aria-pressed="true"] { z-index: 2; border-color: #006f63; background: #e4f3ee; box-shadow: 0 0 0 1px #006f63; }
 .map-marker[hidden] { display: none; }
+.map-island {
+  position: absolute; transform: translate(-50%, -100%); padding-bottom: 3px;
+  color: #3f6f6a; font-size: .62rem; font-weight: 700; line-height: 1; white-space: nowrap; pointer-events: none;
+}
 .map-marker:hover, .map-marker:focus-visible { z-index: 3; }
 
 [data-page="dashboard"] .section-head { margin-bottom: 9px; }

@@ -2,7 +2,7 @@
 
 Dashboard dùng một điểm đại diện tại mỗi tỉnh, thành theo danh mục cấp tỉnh có hiệu lực từ 01/07/2025. Danh mục gồm 28 tỉnh và sáu thành phố trực thuộc Trung ương, trong đó có Huế. Tọa độ là điểm tham chiếu ở khu vực đô thị. Mỗi giá trị là kết quả mô hình CAMS tại điểm tương ứng. [Quyết định 19/2025/QĐ-TTg và mã 34 tỉnh, thành](https://xaydungchinhsach.chinhphu.vn/bang-danh-muc-va-ma-so-cua-34-tinh-thanh-moi-cac-don-vi-hanh-chinh-cap-xa-moi-11925070418263625.htm) · [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api)
 
-- **Dashboard.** Tìm theo tên tiếng Việt có dấu hoặc không dấu, tên tiếng Anh và tên điểm đại diện. Có thể mở cả 34 thẻ, chọn từ bảng PM2.5 và so sánh diễn biến AQI của hai địa phương. Bản đồ đánh dấu tất cả tọa độ và ưu tiên nhãn của địa phương đang chọn.
+- **Dashboard.** Tìm theo tên tiếng Việt có dấu hoặc không dấu, tên tiếng Anh và tên điểm đại diện. Có thể mở cả 34 thẻ, chọn từ bảng PM2.5 và so sánh diễn biến AQI của hai địa phương. Bản đồ đánh dấu tất cả tọa độ, thể hiện quần đảo Hoàng Sa và Trường Sa theo tọa độ tham chiếu, và ưu tiên nhãn của địa phương đang chọn.
 - **Ingest và Athena.** [Danh mục](../src/ingest/locations.json) giữ nguyên năm ID cũ, bổ sung 29 ID và khớp với cấu hình Glue partition projection. Lambda chạy tối đa tám địa phương cùng lúc. Script backfill chia tối đa 30 ngày và tám địa phương mỗi lượt. Cấu trúc JSON v1 và các khóa S3 cũ vẫn đọc được. [Data Contract](DATA-CONTRACT.md)
 - **Giám sát.** Chỉ số `CitiesFailed` và `DataAgeMinutes` theo dõi cả 34 điểm. Năm vị trí có cảnh báo AQI tiếp tục phát metric riêng. Dự toán mở rộng tính cả dung lượng dữ liệu và một đợt backfill 90 ngày. [Chi phí tham chiếu tại Sydney](COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện)
 

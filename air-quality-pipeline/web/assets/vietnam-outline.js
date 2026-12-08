@@ -1,4 +1,4 @@
-// Simplified mainland outline from Natural Earth 1:50m, public domain.
+// Simplified mainland outline from Natural Earth 1:50m, public domain, plus the Hoàng Sa and Trường Sa archipelagos below.
 // https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_50m_admin_0_countries.geojson
 export const VIETNAM_MAINLAND = [
   [107.973,21.508], [107.926,21.499], [107.809,21.497], [107.707,21.406], [107.637,21.368], [107.527,21.336], [107.41,21.285],
@@ -81,4 +81,26 @@ export const VIETNAM_MAINLAND = [
   [106.875,21.951], [106.925,21.92], [106.971,21.924], [107.006,21.893], [107.02,21.835], [107.062,21.794], [107.179,21.717],
   [107.272,21.711], [107.351,21.609], [107.433,21.642], [107.471,21.598], [107.641,21.614], [107.759,21.655], [107.802,21.645],
   [107.908,21.56], [107.973,21.508]
+];
+
+// Hoàng Sa and Trường Sa archipelagos (Vietnam). Representative islands and reefs, approximate WGS84 [lon, lat].
+// `label` is the point the map label is centred above.
+export const VIETNAM_ISLANDS = [
+  {
+    id: 'hoang_sa',
+    label: [112.0, 17.25],
+    points: [
+      [112.336, 16.834], [112.27, 16.98], [112.733, 16.667], [111.6, 16.533], [111.71, 16.45],
+      [111.2, 15.78], [112.52, 16.03],
+    ],
+  },
+  {
+    id: 'truong_sa',
+    label: [113.3, 11.85],
+    points: [
+      [114.33, 11.43], [114.28, 11.05], [114.42, 10.68], [114.36, 10.38], [114.36, 10.18],
+      [114.33, 9.88], [114.65, 9.93], [113.68, 8.97], [112.22, 8.85], [111.92, 8.64],
+      [113.3, 8.13], [112.92, 7.89],
+    ],
+  },
 ];

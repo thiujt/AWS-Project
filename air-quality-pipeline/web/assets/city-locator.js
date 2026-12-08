@@ -1,12 +1,12 @@
-import { VIETNAM_MAINLAND } from './vietnam-outline.js';
+import { VIETNAM_ISLANDS, VIETNAM_MAINLAND } from './vietnam-outline.js';
 import { aqiCategory } from './dashboard-data.js';
 
 const placement = {
   hanoi: { side: -1, dy: -17 },
   haiphong: { side: 1, dy: 13 },
-  hue: { side: -1, dy: -8 },
-  danang: { side: 1, dy: 7 },
-  hcm: { side: 1, dy: -9 },
+  hue: { side: -1, dy: -16 },
+  danang: { side: -1, dy: 14 },
+  hcm: { side: -1, dy: -24 },
   cantho: { side: -1, dy: 8 },
 };
 
@@ -14,6 +14,7 @@ export function createCityLocator(container, onSelect) {
   const canvas = container.querySelector('canvas');
   const layer = container.querySelector('.map-markers');
   const context = canvas.getContext('2d');
+  const islandLabels = container.querySelectorAll('[data-island]');
   const markers = new Map();
   let locations = [];
   let selectedId;
@@ -58,6 +59,26 @@ export function createCityLocator(container, onSelect) {
     context.lineWidth = 1.1;
     context.fill();
     context.stroke();
+
+    for (const group of VIETNAM_ISLANDS) {
+      for (const [lon, lat] of group.points) {
+        const [x, y] = projection(lon, lat);
+        context.beginPath();
+        context.arc(x, y, 1.7, 0, Math.PI * 2);
+        context.fillStyle = '#c6e4db';
+        context.fill();
+        context.strokeStyle = '#6c9e97';
+        context.lineWidth = 1;
+        context.stroke();
+      }
+    }
+    for (const label of islandLabels) {
+      const group = VIETNAM_ISLANDS.find(({ id }) => id === label.dataset.island);
+      if (!group) continue;
+      const [x, y] = projection(...group.label);
+      label.style.left = `${Math.max(5 + label.offsetWidth / 2, Math.min(width - 5 - label.offsetWidth / 2, x))}px`;
+      label.style.top = `${y}px`;
+    }
 
     for (const city of locations) {
       const [x, y] = projection(city.lon, city.lat);
