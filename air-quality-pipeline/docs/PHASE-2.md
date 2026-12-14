@@ -1,6 +1,6 @@
 # Phase 2 — Ingest và kiểm tra trước triển khai
 
-**PHASE 2 — READY FOR DEPLOYMENT REVIEW.** Mã ingestion, test tại máy và SAM offline đã đạt. Đã preflight AWS chỉ đọc. Việc tạo change set, triển khai và nghiệm thu AWS thật chờ phê duyệt riêng. [Rà soát cổng triển khai](PHASE-2-DEPLOYMENT-GATE.md) · [Checklist P2](PHASE-2-CHECKLIST.md)
+**Trạng thái ngày 14/12/2026.** Stack `aqi-pipeline` đã triển khai tại Sydney. Kết quả nghiệm thu AWS hiện hành nằm trong checklist. Phần bên dưới lưu đợt rà soát ứng viên ban đầu. [Bằng chứng triển khai](PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
 ## 1. Phase 1 và nền GitHub
 
