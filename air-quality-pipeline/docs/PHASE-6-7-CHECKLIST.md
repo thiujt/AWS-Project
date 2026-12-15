@@ -28,19 +28,23 @@ Hai S3 bucket bật toàn bộ Block Public Access, SSE-S3 và từ chối kết
 | T03 | PASS · AWS QA | Lúc 10:49 ngày 15/12, QA Lambda trả lỗi khi cả 34 điểm thất bại và giữ nguyên ETag dashboard. Lambda Errors chuyển `ALARM` và CloudWatch ghi action SNS thành công lúc 10:50:55. SNS ghi nhận hai notification QA được chuyển tiếp trong phút 10:50, khi cả Lambda Errors lẫn Cities Failed chuyển `ALARM`. Cấu hình nguồn QA đã khôi phục. |
 | T04 | PASS · mô phỏng | Test ingest giữ 33 điểm, đánh dấu một điểm lỗi và phát `CitiesFailed=1`. Mobile đánh dấu Hà Nội cũ trên snapshot 34 điểm có thời gian xuất bản mới. |
 | T05–T06 | PASS · unit | Phản hồi lệch hợp đồng giữ raw cũ. Lượt chạy AWS và test transform không có giờ tương lai. |
-| T07–T08 | PASS | AWS có 3.060 khóa backfill. Unit test kiểm tra khoảng ngày đầu vào không hợp lệ. |
+| T07–T08 | PASS | AWS có 3.060 khóa backfill. Lambda QA ghi ba log `backfill_rejected` cho khoảng ngày đảo ngược, ngày nằm ngoài cửa sổ backfill và khoảng 132 ngày vượt giới hạn 92 ngày. |
 | T09–T10 | PASS | Athena trên AWS xác minh partition pruning, thư mục kết quả bắt buộc, SSE-S3 và cutoff 10 MiB. |
-| T11 | IN PROGRESS | Heartbeat QA đã ở `OK` trước khi tạm dừng Scheduler QA lúc 10:49 ngày 15/12. Đang chờ đủ cửa sổ đánh giá để kiểm tra chuyển ALARM rồi phục hồi. |
+| T11 | FAIL · mốc hai giờ | Sau khi dừng lịch QA lúc 10:49:26, Heartbeat mới chuyển `ALARM` lúc 14:50:34 ngày 15/12, sau khoảng 4 giờ 1 phút. Scheduler được bật lại lúc 14:51:57. Lượt theo lịch 15:05 ghi đủ 34 điểm và 68 phân vùng. Heartbeat về `OK` lúc 15:06:34. SNS báo đã chuyển tiếp một notification trong phút của mỗi action. |
 | T12 | PASS · mô phỏng trên AWS | CloudWatch AQI Hà Nội chuyển `ALARM` rồi `OK`. Người nhận xác nhận cả hai email TEST. |
 | T13 | PASS · AWS QA | Role Lambda QA trả HTTP 403 `AccessDenied` khi đọc khóa raw có thật, xóa một khóa thử chưa tồn tại và PUT có điều kiện vào `index.html`. ETag của index giữ nguyên. Artifact QA gốc đã được khôi phục. |
 | T14–T16 | PASS | S3 trực tiếp và raw qua CloudFront trả 403. HTTP trả 301 sang HTTPS với security headers. |
 | T17 | PASS · unit | Phân loại AQI kiểm tra các mức biên EPA và ánh xạ giao diện. |
-| T18 | PASS · giao diện mô phỏng | Mobile hiện trạng thái cũ ở 121 phút. Nhấn **Xem thêm** mở diễn giải. Ở 119 phút, diễn giải ẩn. Việc tái hiện khi Scheduler dừng đi cùng T11. |
+| T18 | PASS · AWS QA và mô phỏng | Mobile trên CloudFront hiện đúng trạng thái cũ khi snapshot QA thật 10:47 đã cũ 200 phút. Nhấn **Xem thêm** mở diễn giải. Sau lượt Scheduler 15:05, trang xác nhận dữ liệu mới của đủ 34 điểm. Ca mô phỏng bổ sung xác minh diễn giải hiện ở 121 phút và ẩn ở 119 phút. |
 | T19 | PASS · trình duyệt | Thử JSON lỗi, snapshot rỗng và lỗi mạng qua phản hồi giả lập trong Chrome. Nút thử lại khôi phục trang. |
-| T20 | PARTIAL | Mobile 375 px đạt trên dashboard chính và CloudFront của stack QA dựng mới. Trang QA đọc đủ dữ liệu thật 34 điểm. Còn kiểm chứng dọn sạch QA sau các ca lỗi. |
+| T20 | PASS | Mobile 375 px đạt trên dashboard chính và CloudFront của stack QA dựng mới. Trang QA đọc đủ dữ liệu thật 34 điểm. CloudFormation báo QA `DELETE_COMPLETE` lúc 15:13 ngày 15/12. |
 
 Stack `aqi-pipeline-qa` tại Sydney đã qua Gate A/B với change set `samcli-deploy1797306040`. Template và Lambda QA dùng namespace `AQIPipelineQA`, Glue database `aqi_qa_db` và bucket riêng. Subscription SNS của QA đã được xác nhận. Trong thời gian dừng lịch QA, CloudFront của stack chính đã cập nhật snapshot 11:05 với 34/34 điểm.
 
-Mẫu CloudWatch từ 21:05 ngày 14/12 đến 10:05 ngày 15/12, giờ Việt Nam, có 14/14 lượt theo lịch. Mỗi lượt ghi 68 phân vùng, đủ 34 điểm và 0 điểm lỗi. Số chi phí tháng Budget trả lúc 10:30 ngày 15/12 là **$0,107**, trước credits theo thiết lập của Budget. Mốc đủ bảy ngày theo lịch tính từ lượt đầu là **21:05 ngày 21/12/2026**. [Dự toán và giới hạn chi phí](COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện)
+Sau khi kiểm chứng lượt 15:05 và Heartbeat `OK`, quy trình dọn QA đã kiểm đếm 26 tài nguyên CloudFormation ở `DELETE_COMPLETE`. Cả hai bucket và tám alarm QA đã được xóa. Hai phiên bản artifact QA cũng đã được gỡ khỏi bucket staging dùng chung. Scheduler của stack chính ở `ENABLED` sau cleanup.
 
-**Phase 7 · IN PROGRESS.** Còn bằng chứng từ stack QA và đối chiếu chi phí sau bảy ngày. [Master Plan §10–11](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md#10-roadmap--cổng-nghiệm-thu)
+CloudWatch có thể lấy thêm các điểm cũ ngoài hai kỳ đánh giá trước khi áp dụng `TreatMissingData`. Truy vấn Metric Math chỉ đọc trên QA trả `DataAgeMinutes=50` ở kỳ 10:00 và `FILL(age,181)=181` ở các kỳ thiếu 11:00–13:00. Kết quả này xác minh dữ liệu thiếu và cách expression xử lý khoảng trống. Kiểm thử thời gian chuyển trạng thái của alarm cần bằng chứng riêng. [Xử lý dữ liệu thiếu](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html) · [Metric Math FILL](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/using-metric-math.html)
+
+Mẫu CloudWatch từ 21:05 ngày 14/12 đến 15:05 ngày 15/12, giờ Việt Nam, có 19/19 lượt theo lịch trên stack chính. Mỗi lượt ghi 68 phân vùng, đủ 34 điểm và 0 điểm lỗi. Chi phí tháng của tài khoản do AWS Budget trả sau lượt 14:05 là **$0,107**, trước credits theo thiết lập của Budget. Mốc đủ bảy ngày theo lịch tính từ lượt đầu là **21:05 ngày 21/12/2026**. [Dự toán và giới hạn chi phí](COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện)
+
+**Phase 7 · IN PROGRESS.** Các ca QA đã chạy và stack QA đã dọn. Còn xử lý và kiểm thử lại thời gian kích hoạt của Heartbeat T11, đồng thời đối chiếu chi phí sau bảy ngày. [Master Plan §10–11](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md#10-roadmap--cổng-nghiệm-thu)
