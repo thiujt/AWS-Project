@@ -12,7 +12,7 @@ Ngày 15/12/2026, Chrome kiểm tra dashboard công khai ở desktop 1440 px và
 | SEO | 100/100 |
 | LCP / TBT / CLS | 5,9 giây / 340 ms / 0,001 |
 
-Lighthouse chạy trong môi trường mô phỏng mobile. Chỉ số AQI đầu trang là phần tử LCP. Audit ghi nhận 15 tệp font, khoảng 267 KB dữ liệu font và một tác vụ 375 ms liên quan đến Chart.js. Ảnh desktop, mobile và HTML/JSON Lighthouse nằm trong `air-quality-pipeline/tmp/phase-6-7/` của workspace chạy kiểm thử. [Lighthouse](https://developer.chrome.com/docs/lighthouse/overview/)
+Lighthouse chạy trong môi trường mô phỏng mobile. Chỉ số AQI đầu trang là phần tử LCP. Audit ghi nhận 15 tệp font, khoảng 267 KB dữ liệu font và một tác vụ 375 ms liên quan đến Chart.js. [Ảnh desktop 1440 px](phase-6-7-evidence/desktop-1440.png) · [Ảnh mobile 375 px](phase-6-7-evidence/mobile-375.png) · [Báo cáo Lighthouse HTML](phase-6-7-evidence/lighthouse-mobile.html) · [Dữ liệu Lighthouse JSON](phase-6-7-evidence/lighthouse-mobile.json)
 
 **Phase 6 · READY FOR ACCEPTANCE.** Đã có link HTTPS, kiểm thử với dữ liệu thật trên desktop/mobile, kiểm tra S3 trực tiếp và Lighthouse.
 
@@ -42,6 +42,8 @@ Hai S3 bucket bật toàn bộ Block Public Access, SSE-S3 và từ chối kết
 Stack `aqi-pipeline-qa` tại Sydney đã qua Gate A/B với change set `samcli-deploy1797306040`. Template và Lambda QA dùng namespace `AQIPipelineQA`, Glue database `aqi_qa_db` và bucket riêng. Subscription SNS của QA đã được xác nhận. Trong thời gian dừng lịch QA, CloudFront của stack chính đã cập nhật snapshot 11:05 với 34/34 điểm.
 
 Sau khi kiểm chứng lượt 15:05 và Heartbeat `OK`, quy trình dọn QA đã kiểm đếm 26 tài nguyên CloudFormation ở `DELETE_COMPLETE`. Cả hai bucket và tám alarm QA đã được xóa. Hai phiên bản artifact QA cũng đã được gỡ khỏi bucket staging dùng chung. Scheduler của stack chính ở `ENABLED` sau cleanup.
+
+Bằng chứng của cửa sổ kiểm thử QA gồm ảnh trạng thái dữ liệu cũ và mới trên mobile, log Heartbeat và kết quả xác minh cleanup. [Ảnh dữ liệu cũ](phase-6-7-evidence/qa-mobile-stale.png) · [Ảnh sau khôi phục](phase-6-7-evidence/qa-mobile-recovered.png) · [Heartbeat ALARM](phase-6-7-evidence/qa-heartbeat-outage.json) · [Lượt chạy và Heartbeat OK](phase-6-7-evidence/qa-after-recovery-evidence.json) · [Xác minh cleanup](phase-6-7-evidence/qa-cleanup-verified.json)
 
 CloudWatch có thể lấy thêm các điểm cũ ngoài hai kỳ đánh giá trước khi áp dụng `TreatMissingData`. Truy vấn Metric Math chỉ đọc trên QA trả `DataAgeMinutes=50` ở kỳ 10:00 và `FILL(age,181)=181` ở các kỳ thiếu 11:00–13:00. Kết quả này xác minh dữ liệu thiếu và cách expression xử lý khoảng trống. Kiểm thử thời gian chuyển trạng thái của alarm cần bằng chứng riêng. [Xử lý dữ liệu thiếu](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html) · [Metric Math FILL](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/using-metric-math.html)
 

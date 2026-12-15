@@ -1,0 +1,9 @@
+{
+  "stack": "DELETE_COMPLETE",
+  "resourcesDeleted": 26,
+  "qaAlarmsRemaining": 0,
+  "qaBucketsRemaining": 0,
+  "removedStagingVersions": 2,
+  "mainScheduler": "ENABLED",
+  "at": "2026-12-15T08:13:43.441Z"
+}
