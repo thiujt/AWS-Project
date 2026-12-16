@@ -18,7 +18,7 @@ Lambda does not call the `PutMetricData` API. Instead it prints one JSON line in
 
 | Metric (namespace `AQIPipeline`) | Meaning |
 |---|---|
-| `USAQI` (dimension `City`) | AQI per city, stamped with the hour of the data |
+| `USAQI` (dimension `City`) | AQI of the 5 major cities (Ho Chi Minh City, Hanoi, Da Nang, Can Tho, Hai Phong), stamped with the hour of the data |
 | `CitiesFailed` | Number of cities that failed in the run |
 | `DataAgeMinutes` | Minutes between the newest data hour and now |
 
@@ -26,7 +26,7 @@ Lambda does not call the `PutMetricData` API. Instead it prints one JSON line in
 
 #### 3. Operations dashboard
 
-Open `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**). It shows the hourly maximum AQI of the 5 cities, alarm states, Lambda invocations and errors, pipeline health (failed cities, data freshness) and recent error logs.
+Open `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**). It shows the hourly maximum AQI of the 5 major cities, alarm states, Lambda invocations and errors, pipeline health (failed cities, data freshness) and recent error logs.
 
 ![CloudWatch dashboard](/images/5-Workshop/5.6-Monitoring-and-alarms/ops-dashboard.png)
 
@@ -37,9 +37,13 @@ Open `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**). It shows t
 | `aqi-pipeline-aqi-high-<city>` (×5) | Maximum AQI is above `AqiThreshold` (default 150) for 2 hours in a row |
 | `aqi-pipeline-lambda-errors` | The Lambda function errors |
 | `aqi-pipeline-cities-failed` | At least one city failed to load |
-| `aqi-pipeline-heartbeat` | Data is older than 3 hours, **or** the pipeline stopped reporting for 2 hours |
+| `aqi-pipeline-heartbeat` | For 2 h 15 min no run has reported data newer than 3 hours, i.e. two hourly runs in a row were missed |
 
-The `heartbeat` alarm treats **missing data as a problem** (missing = breaching): if the pipeline stops, there are no metrics, and "no data" does not mean "clean air".
+The `heartbeat` alarm treats **missing data as a problem**: if the pipeline stops, there are no metrics, and "no data" does not mean "clean air".
+
+{{% notice info %}}
+**What we learned:** our first version used two 1-hour periods with `TreatMissingData: breaching`, but in a real test the alarm fired only after about **4 hours**. When data points are missing, CloudWatch looks further back than the evaluation periods and reuses older healthy points. The current version uses the metric math expression `FILL(age, 181)` to put a value above the threshold (180) into every empty 15-minute period, and needs 9 periods in a row. One missed run does not raise the alarm; two do.
+{{% /notice %}}
 
 Every alarm emails you through SNS both when it goes to **ALARM** and when it returns to **OK**.
 
@@ -59,7 +63,7 @@ Within seconds you receive the email "ALARM: aqi-pipeline-aqi-high-hanoi". At th
 
 ![Alarm email](/images/5-Workshop/5.6-Monitoring-and-alarms/alarm-email.png)
 
-**Real way (pipeline stopped):** turn off the schedule and wait about 2 hours; the `heartbeat` alarm goes to ALARM.
+**Real way (pipeline stopped):** turn off the schedule and wait. About 2 h 15 min after the last run, the `heartbeat` alarm goes to ALARM.
 
 ```bash
 sam deploy --parameter-overrides AlertEmail=<email> ScheduleState=DISABLED

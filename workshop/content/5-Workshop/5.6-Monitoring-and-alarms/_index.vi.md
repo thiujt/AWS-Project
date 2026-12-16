@@ -18,7 +18,7 @@ Lambda không gọi API `PutMetricData`. Thay vào đó nó in ra log một dòn
 
 | Metric (namespace `AQIPipeline`) | Ý nghĩa |
 |---|---|
-| `USAQI` (dimension `City`) | AQI theo từng thành phố, gắn đúng giờ của số liệu |
+| `USAQI` (dimension `City`) | AQI của 5 thành phố lớn (TP. Hồ Chí Minh, Hà Nội, Đà Nẵng, Cần Thơ, Hải Phòng), gắn đúng giờ của số liệu |
 | `CitiesFailed` | Số thành phố lỗi trong lần chạy |
 | `DataAgeMinutes` | Số phút từ giờ dữ liệu mới nhất tới hiện tại |
 
@@ -26,7 +26,7 @@ Lambda không gọi API `PutMetricData`. Thay vào đó nó in ra log một dòn
 
 #### 3. Dashboard vận hành
 
-Mở `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**) gồm: AQI cao nhất mỗi giờ của 5 thành phố, trạng thái các alarm, số lần chạy và lỗi của Lambda, sức khoẻ pipeline (thành phố lỗi, độ tươi dữ liệu) và các log lỗi gần đây.
+Mở `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**) gồm: AQI cao nhất mỗi giờ của 5 thành phố lớn, trạng thái các alarm, số lần chạy và lỗi của Lambda, sức khoẻ pipeline (thành phố lỗi, độ tươi dữ liệu) và các log lỗi gần đây.
 
 ![CloudWatch dashboard](/images/5-Workshop/5.6-Monitoring-and-alarms/ops-dashboard.png)
 
@@ -37,9 +37,13 @@ Mở `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**) gồm: AQI 
 | `aqi-pipeline-aqi-high-<thành phố>` (×5) | AQI lớn nhất vượt `AqiThreshold` (mặc định 150) trong 2 giờ liên tiếp |
 | `aqi-pipeline-lambda-errors` | Lambda bị lỗi |
 | `aqi-pipeline-cities-failed` | Có thành phố lấy dữ liệu thất bại |
-| `aqi-pipeline-heartbeat` | Dữ liệu cũ hơn 3 giờ, **hoặc** pipeline ngừng gửi metric trong 2 giờ |
+| `aqi-pipeline-heartbeat` | Trong 2 giờ 15 phút không có lần chạy nào báo dữ liệu mới hơn 3 giờ, tức là lỡ hai lượt chạy liên tiếp |
 
-Alarm `heartbeat` coi **thiếu dữ liệu là có vấn đề** (missing = breaching): nếu pipeline dừng thì không có metric, và "không có số liệu" không có nghĩa là "không khí sạch".
+Alarm `heartbeat` coi **thiếu dữ liệu là có vấn đề**: nếu pipeline dừng thì không có metric, và "không có số liệu" không có nghĩa là "không khí sạch".
+
+{{% notice info %}}
+**Bài học của nhóm:** bản đầu tiên dùng 2 kỳ 1 giờ và `TreatMissingData: breaching`, nhưng khi thử thật thì alarm chỉ bật sau khoảng **4 giờ**. Lý do là khi thiếu điểm dữ liệu, CloudWatch tìm lùi xa hơn số kỳ đánh giá và dùng lại các điểm tốt cũ. Bản hiện tại dùng metric math `FILL(age, 181)` để điền giá trị vượt ngưỡng (180) vào mỗi kỳ 15 phút bị trống, và yêu cầu 9 kỳ liên tiếp. Lỡ một lượt chạy thì chưa báo động, lỡ hai lượt thì có.
+{{% /notice %}}
 
 Mọi alarm gửi email qua SNS cả khi chuyển sang **ALARM** lẫn khi trở lại **OK**.
 
@@ -59,7 +63,7 @@ Trong vài giây bạn nhận email "ALARM: aqi-pipeline-aqi-high-hanoi". Ở l�
 
 ![Email cảnh báo](/images/5-Workshop/5.6-Monitoring-and-alarms/alarm-email.png)
 
-**Cách thật (pipeline ngừng chạy):** tắt lịch chạy rồi chờ khoảng 2 giờ, alarm `heartbeat` sẽ chuyển sang ALARM.
+**Cách thật (pipeline ngừng chạy):** tắt lịch chạy rồi chờ. Khoảng 2 giờ 15 phút sau lượt chạy cuối, alarm `heartbeat` sẽ chuyển sang ALARM.
 
 ```bash
 sam deploy --parameter-overrides AlertEmail=<email> ScheduleState=DISABLED

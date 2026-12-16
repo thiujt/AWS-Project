@@ -10,7 +10,7 @@ pre: " <b> 5. </b> "
 
 #### Overview
 
-In this workshop you build a **serverless data pipeline** that collects hourly air-quality data for 5 Vietnamese cities (Ho Chi Minh City, Hanoi, Da Nang, Can Tho, Hai Phong), stores it in an **Amazon S3 data lake**, analyses it with **Amazon Athena** and shows it on a **public dashboard served by Amazon CloudFront**. The whole system is monitored with **Amazon CloudWatch** and sends alerts through **Amazon SNS**.
+In this workshop you build a **serverless data pipeline** that collects hourly air-quality data at 34 locations, one for each province or city of Vietnam, stores it in an **Amazon S3 data lake**, analyses it with **Amazon Athena** and shows it on a **public dashboard served by Amazon CloudFront**. The whole system is monitored with **Amazon CloudWatch** and sends alerts through **Amazon SNS**.
 
 There are no servers (no EC2): every component is a managed, pay-per-use service, and the whole infrastructure is described with **AWS SAM** (Infrastructure as Code), so it can be recreated or removed with a few commands.
 

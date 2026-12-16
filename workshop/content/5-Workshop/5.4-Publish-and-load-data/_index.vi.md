@@ -22,7 +22,7 @@ Script chỉ upload các file được phép (`index.html`, `about.html`, thư m
 node scripts/backfill.mjs
 ```
 
-Script gọi Lambda ở chế độ `backfill` theo từng đợt 30 ngày, mặc định lấy khoảng **90 ngày** gần nhất (kết thúc ở hôm kia, vì hôm qua và hôm nay do lịch chạy mỗi giờ phụ trách). Chạy lại nhiều lần vẫn an toàn: mỗi ngày được ghi đè trọn vẹn, không bị trùng dữ liệu.
+Script gọi Lambda ở chế độ `backfill` theo từng đợt 30 ngày và từng nhóm tối đa 8 điểm, mặc định lấy khoảng **90 ngày** gần nhất (kết thúc ở hôm kia, vì hôm qua và hôm nay do lịch chạy mỗi giờ phụ trách). Chạy lại nhiều lần vẫn an toàn: mỗi ngày được ghi đè trọn vẹn, không bị trùng dữ liệu. Với 34 điểm và 90 ngày, script gọi Lambda 15 lượt và tạo 3.060 phân vùng.
 
 ![Kết quả backfill](/images/5-Workshop/5.4-Publish-and-load-data/backfill.png)
 
@@ -37,7 +37,7 @@ aws lambda invoke --function-name aqi-pipeline-ingest \
 cat out.json
 ```
 
-Kết quả đúng có dạng `"citiesOk": 5, "citiesFailed": []`.
+Kết quả đúng có dạng `"citiesOk": 34, "citiesFailed": []`, kèm `"filesWritten": 68` (hôm qua và hôm nay của 34 điểm).
 
 #### 4. Kiểm tra dữ liệu trên S3
 
@@ -49,7 +49,7 @@ Cả hai bucket đều **chặn truy cập công khai**. Thử mở trực tiế
 
 #### 5. Mở dashboard
 
-Mở `WebsiteUrl` (dạng `https://dxxxxxxxxxxxx.cloudfront.net`). Dashboard hiển thị AQI hiện tại của thành phố được chọn, thẻ 5 thành phố, xu hướng 7 ngày, giờ ô nhiễm cao điểm và bảng xếp hạng, có chuyển đổi tiếng Việt/tiếng Anh.
+Mở `WebsiteUrl` (dạng `https://dxxxxxxxxxxxx.cloudfront.net`). Dashboard hiển thị AQI hiện tại của điểm được chọn, bản đồ và bảng so sánh 34 tỉnh, thành, xu hướng theo giờ (24 giờ, 3 ngày hoặc toàn bộ 7 ngày) và giờ ô nhiễm cao điểm, có chuyển đổi tiếng Việt/tiếng Anh.
 
 ![Dashboard trên CloudFront](/images/5-Workshop/5.4-Publish-and-load-data/dashboard.png)
 

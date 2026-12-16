@@ -8,7 +8,7 @@ pre : " <b> 5.7. </b> "
 
 #### Cost estimate
 
-Estimated with the **AWS Pricing Calculator** for 30 days of one stack in Sydney, before credits, free tier and tax: **about $6.21/month**.
+Estimated with the **AWS Pricing Calculator** for 30 days of one stack in Sydney, before credits, free tier and tax: **about $6.21/month**. The table below is the original estimate for 5 locations.
 
 | Service | Main assumption | USD/month |
 |---|---|---:|
@@ -24,6 +24,8 @@ Estimated with the **AWS Pricing Calculator** for 30 days of one stack in Sydney
 ![AWS Pricing Calculator](/images/5-Workshop/5.7-Cost-and-security/pricing-calculator.png)
 
 **Takeaway:** about 96% of the cost is CloudWatch, mostly the **dashboard ($3/month)** and the custom metrics. Data processing (Lambda, S3, Athena) costs less than $0.10/month. To cut cost, you could drop the CloudWatch dashboard and keep only the key alarms.
+
+**After extending to 34 locations**, we estimate **about $7.19** for 30 days including one 90-day backfill. The increase comes from CloudFront (larger data file, +$0.60), S3 PUT requests (+$0.26), CloudWatch logs (+$0.07) and Lambda run time (+$0.06). The number of custom metrics and alarms stays the same because only the 5 major cities have their own `USAQI` metric.
 
 **Actual cost** (fill in after running): a screenshot of **Billing → Bills** or **Cost Explorer** filtered to the workshop period.
 
@@ -47,6 +49,6 @@ Estimated with the **AWS Pricing Calculator** for 30 days of one stack in Sydney
 | Operational Excellence | All infrastructure as code (SAM), an operations dashboard and alarms; scripts automate deploy, data loading and cleanup. |
 | Security | As above: least-privilege IAM, private buckets, encryption, TLS, CSP. |
 | Reliability | API calls have a timeout and a retry; one failed city does not break the run; whole days are rewritten so missing data heals itself; the `heartbeat` alarm detects a stopped pipeline. |
-| Performance Efficiency | Arm64 Lambda; the 5 cities are fetched in parallel; the static site is cached at the edge; Athena reads only the partitions it needs. |
+| Performance Efficiency | Arm64 Lambda; the 34 locations are fetched in parallel batches of 8; the static site is cached at the edge; Athena reads only the partitions it needs. |
 | Cost Optimization | Pay-per-use serverless with no 24/7 server; Athena scan limit; lifecycle rules for logs and query results. |
 | Sustainability | No idle resources; Arm64 uses less energy than x86. |

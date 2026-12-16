@@ -676,6 +676,23 @@ import { createCityLocator } from './city-locator.js';
     return found || state.data.cities[0];
   }
 
+  // ?location= wins; otherwise the first city with a current reading.
+  function cityIdFromUrl(cities) {
+    const linkedId = new URLSearchParams(window.location.search).get('location');
+    const linked = cities.find((city) => city.city === linkedId);
+    const firstAvailable = cities.find((city) => city.latest?.usAqi != null && !city.stale);
+    return (linked ?? firstAvailable ?? cities[0])?.city ?? null;
+  }
+
+  // Section links add history entries, so Back/Forward can change ?location=.
+  function restoreCityFromUrl() {
+    if (!state.data) return;
+    const cityId = cityIdFromUrl(state.data.cities);
+    if (!cityId || cityId === state.selectedCityId) return;
+    state.selectedCityId = cityId;
+    renderDashboard();
+  }
+
   function selectCity(cityId) {
     if (!state.data || state.selectedCityId === cityId) return;
     state.selectedCityId = cityId;
@@ -687,9 +704,9 @@ import { createCityLocator } from './city-locator.js';
 
   function openCityDetail(cityId) {
     selectCity(cityId);
-    const headline = document.getElementById('lead-headline');
-    headline.focus({ preventScroll: true });
-    headline.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    document.getElementById('lead-headline').focus({ preventScroll: true });
+    // The headline moves with the hero parallax, so scroll to the band, which does not move.
+    document.querySelector('.hero-band').scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
   function mapAqiToScalePercent(aqi) {
@@ -1946,10 +1963,7 @@ import { createCityLocator } from './city-locator.js';
       const mode = response.headers.get('X-AQI-Data-Mode');
       state.dataMode = mode === 'fixture' || mode === 'preview' ? mode : null;
       state.lastFetchAt = Date.now();
-      const firstAvailable = validated.cities.find((city) => city.latest?.usAqi != null && !city.stale);
-      const linkedId = new URLSearchParams(window.location.search).get('location');
-      const linked = validated.cities.find((city) => city.city === linkedId);
-      state.selectedCityId ??= (linked ?? firstAvailable ?? validated.cities[0]).city;
+      state.selectedCityId ??= cityIdFromUrl(validated.cities);
 
       clearErrorState();
       renderDashboard();
@@ -2011,6 +2025,7 @@ import { createCityLocator } from './city-locator.js';
     }
 
     state.updateLocator = createCityLocator(document.getElementById('locator-area'), selectCity);
+    window.addEventListener('popstate', restoreCityFromUrl);
     setupBarsObserver();
     compactTrendViewport.addEventListener('change', () => {
       if (state.trendChart) renderTrendChart();

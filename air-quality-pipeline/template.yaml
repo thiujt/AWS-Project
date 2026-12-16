@@ -452,19 +452,33 @@ Resources:
       AlarmActions: [!Ref AlertTopic]
       OKActions: [!Ref AlertTopic]
 
+  # CloudWatch looks further back than EvaluationPeriods when data points are missing, so
+  # TreatMissingData alone kept reusing old healthy points and fired only after ~4 hours.
+  # FILL turns every empty 15-minute period into a breaching value (181 > 180) instead.
+  # 9 x 15 min = 2 h 15 min: longer than the 2 h gap left by one missed hourly run (no false
+  # alarm), and reached soon after the second missed run.
   HeartbeatAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
       AlarmName: !Sub '${AWS::StackName}-heartbeat'
       AlarmDescription: >
-        No fresh data. Fires when the pipeline stopped reporting for 2 hours (missing = breaching)
-        or the newest data point is older than 3 hours. Missing data never means clean air.
-      Namespace: AQIPipeline
-      MetricName: DataAgeMinutes
-      Statistic: Maximum
-      Period: 3600
-      EvaluationPeriods: 2
-      DatapointsToAlarm: 2
+        No fresh data. Fires when no run has reported data newer than 3 hours for 2 h 15 min,
+        i.e. after two missed hourly runs. Missing data never means clean air.
+      Metrics:
+        - Id: age
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AQIPipeline
+              MetricName: DataAgeMinutes
+            Period: 900
+            Stat: Maximum
+        - Id: filled
+          Expression: FILL(age, 181)
+          Label: Data age (min), missing = 181
+          ReturnData: true
+      EvaluationPeriods: 9
+      DatapointsToAlarm: 9
       Threshold: 180
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: breaching

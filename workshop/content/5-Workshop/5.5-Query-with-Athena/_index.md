@@ -44,10 +44,21 @@ WHERE rn = 1
 ORDER BY us_aqi DESC;
 ```
 
+{{% notice note %}}
+With 34 locations, `q4`, `q5` and `q6` read about 24 MB for 90 days, so they exceed the 10 MB limit and Athena cancels them. Run each query for groups of up to 8 locations by adding a `city` condition before `dt`:
+{{% /notice %}}
+
+```sql
+WHERE city IN ('hcm', 'hanoi', 'danang', 'cantho', 'haiphong', 'hue', 'cao_bang', 'tuyen_quang')
+  AND dt >= date_format(current_date - INTERVAL '90' DAY, '%Y-%m-%d')
+```
+
+Each result row belongs to a single location, so the results of the groups can simply be combined. All 34 `city` ids are listed in `src/ingest/locations.json`.
+
 ![Q1 result](/images/5-Workshop/5.5-Query-with-Athena/q1.png)
 
 ![Q5 result](/images/5-Workshop/5.5-Query-with-Athena/q5.png)
 
 {{% notice tip %}}
-Always filter on `dt` (and on `city` when you can). With partition projection, Athena reads only the folders it needs, so a query usually scans less than 1 MB. Check the **Data scanned** line under the results.
+Always filter on `dt` (and on `city` when you can). With partition projection, Athena reads only the folders it needs, so far less data is scanned: in our run, a query for Hanoi on a single day scanned about 8 KB, while all loaded days for Hanoi scanned about 716 KB. Check the **Data scanned** line under the results.
 {{% /notice %}}

@@ -22,7 +22,7 @@ The script uploads only allow-listed files (`index.html`, `about.html` and the `
 node scripts/backfill.mjs
 ```
 
-The script invokes Lambda in `backfill` mode in 30-day chunks and by default loads about the **last 90 days** (ending the day before yesterday, because the hourly job owns yesterday and today). It is safe to re-run: each day is overwritten as a whole, so there are no duplicates.
+The script invokes Lambda in `backfill` mode in 30-day chunks and groups of up to 8 locations, and by default loads about the **last 90 days** (ending the day before yesterday, because the hourly job owns yesterday and today). It is safe to re-run: each day is overwritten as a whole, so there are no duplicates. For 34 locations and 90 days the script makes 15 Lambda invocations and creates 3,060 partitions.
 
 ![backfill output](/images/5-Workshop/5.4-Publish-and-load-data/backfill.png)
 
@@ -37,7 +37,7 @@ aws lambda invoke --function-name aqi-pipeline-ingest \
 cat out.json
 ```
 
-A good result contains `"citiesOk": 5, "citiesFailed": []`.
+A good result contains `"citiesOk": 34, "citiesFailed": []`, along with `"filesWritten": 68` (yesterday and today for 34 locations).
 
 #### 4. Check the data in S3
 
@@ -49,7 +49,7 @@ Both buckets **block public access**. Opening an object's S3 URL directly return
 
 #### 5. Open the dashboard
 
-Open `WebsiteUrl` (looks like `https://dxxxxxxxxxxxx.cloudfront.net`). The dashboard shows the selected city's current AQI, cards for the 5 cities, the 7-day trend, peak pollution hours and the ranking table, with a Vietnamese/English switch.
+Open `WebsiteUrl` (looks like `https://dxxxxxxxxxxxx.cloudfront.net`). The dashboard shows the selected location's current AQI, a map and a comparison table of the 34 locations, the hourly trend (24 hours, 3 days or the full 7 days) and peak pollution hours, with a Vietnamese/English switch.
 
 ![Dashboard on CloudFront](/images/5-Workshop/5.4-Publish-and-load-data/dashboard.png)
 

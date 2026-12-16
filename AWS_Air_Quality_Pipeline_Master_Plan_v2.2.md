@@ -359,7 +359,7 @@ ORDER BY local_hour;
 |---|---|---|
 | `aqi-high-<city>` × 5 | `USAQI` Maximum > 150, 2/2 period 1h, missing = notBreaching | Nghiệp vụ (ô nhiễm) |
 | `pipeline-errors` | Lambda `Errors` ≥ 1 **hoặc** `CitiesFailed` ≥ 1 trong 1h (2 alarm hoặc metric math) | Vận hành |
-| `pipeline-heartbeat` | `DataAgeMinutes` Maximum > 180 trong 1 period 1h, **missing = breaching** | Pipeline ngừng / dữ liệu không mới |
+| `pipeline-heartbeat` | `FILL(DataAgeMinutes, 181)` > 180 trong 9/9 period 15 phút (khoảng 2 giờ 15 phút, tức lỡ hai lượt chạy) | Pipeline ngừng / dữ liệu không mới |
 
 **7–8 alarms** (≤ 10 miễn phí). Gửi tới SNS topic `aqi-alerts` cho cả ALARM và OK.
 
@@ -525,7 +525,7 @@ air-quality-pipeline/
 | T08 | Backfill input sai | end < start, tương lai, quá dài | Từ chối, log rõ lý do |
 | T09 | Partition pruning | Query có/không `WHERE dt` | Bytes scanned chênh lệch rõ |
 | T10 | Workgroup config | Chạy query với output location khác | Workgroup ép về `athena-results/`; cutoff 10 MB hiển thị trong cấu hình (dữ liệu nhỏ nên không tái hiện được việc hủy query — ghi rõ) |
-| T11 | Pipeline ngừng | Disable schedule 2 giờ | Heartbeat ALARM → email; enable → OK |
+| T11 | Pipeline ngừng | Disable schedule cho tới khi lỡ hai lượt chạy | Heartbeat ALARM → email khoảng 2 giờ 15 phút sau lượt chạy cuối (cộng vài phút đánh giá của CloudWatch); enable → OK |
 | T12 | AQI cao | Dữ liệu thật (Hà Nội mùa đông) hoặc `set-alarm-state` | Email cảnh báo ô nhiễm |
 | T13 | IAM least privilege | Lambda thử đọc/xóa object, ghi `index.html` | AccessDenied |
 | T14 | Truy cập S3 trực tiếp | URL S3 của cả 2 bucket | 403 |

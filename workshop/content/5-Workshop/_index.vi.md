@@ -10,7 +10,7 @@ pre: " <b> 5. </b> "
 
 #### Tổng quan
 
-Workshop này xây dựng một **pipeline dữ liệu serverless** thu thập chất lượng không khí theo giờ của 5 thành phố Việt Nam (TP. Hồ Chí Minh, Hà Nội, Đà Nẵng, Cần Thơ, Hải Phòng), lưu vào **data lake trên Amazon S3**, phân tích bằng **Amazon Athena** và hiển thị trên một **dashboard công khai qua Amazon CloudFront**. Toàn bộ hệ thống được giám sát bằng **Amazon CloudWatch** và gửi cảnh báo qua **Amazon SNS**.
+Workshop này xây dựng một **pipeline dữ liệu serverless** thu thập chất lượng không khí theo giờ tại 34 điểm đại diện cho 34 tỉnh, thành của Việt Nam, lưu vào **data lake trên Amazon S3**, phân tích bằng **Amazon Athena** và hiển thị trên một **dashboard công khai qua Amazon CloudFront**. Toàn bộ hệ thống được giám sát bằng **Amazon CloudWatch** và gửi cảnh báo qua **Amazon SNS**.
 
 Hệ thống không dùng máy chủ (không EC2): mọi thành phần đều là dịch vụ managed, chi phí theo mức sử dụng, và toàn bộ hạ tầng được mô tả bằng **AWS SAM** (Infrastructure as Code) nên có thể tạo lại hoặc xoá sạch bằng vài lệnh.
 

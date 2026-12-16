@@ -13,7 +13,7 @@
 | Repository | [thiujt/AWS-Project](https://github.com/thiujt/AWS-Project) |
 | Kế hoạch | [Master Plan v2.2](../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md) |
 | Môi trường | AWS project **Try Catch Finally**, Sydney `ap-southeast-2`, profile `fcaj-workshop`. Kiểm thử mã nguồn tại máy dùng Node.js 22. |
-| Cập nhật | 15/12/2026, giờ Việt Nam |
+| Cập nhật | 16/12/2026, giờ Việt Nam |
 | Nhánh chuẩn bị triển khai | `main` đã có mã ingest (PR #3) và danh mục 34 điểm (PR #5). Người giữ lượt chốt SHA trước Gate A. [Checklist P2](docs/PHASE-2-CHECKLIST.md) |
 | Mốc rà soát 34 điểm | `99f5fea` trên `main` đạt 49/49 test tại máy. [Phạm vi](docs/VIETNAM-COVERAGE.md) |
 | Cách làm việc | **Luân phiên**: ai giữ lượt thì làm và deploy trên máy của mình; mỗi lúc chỉ **một người** thao tác với stack chung `aqi-pipeline`. **Làm xong phần kỹ thuật trước**, sau đó mới làm draw.io và các báo cáo theo yêu cầu FCAJ. |
@@ -28,7 +28,7 @@
 | Phase 2 — Ingest | **READY FOR ACCEPTANCE** | Stack `aqi-pipeline` tại Sydney đạt `CREATE_COMPLETE` ngày 14/12/2026. Hai lượt Scheduler 21:05 và 22:05 giờ Việt Nam ghi đủ dữ liệu 34 điểm. T01 và T02 đạt. [Bằng chứng triển khai](docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026) |
 | Phase 3–5 — Backfill, phân tích, giám sát | **READY FOR ACCEPTANCE** | Backfill 90 ngày đủ 3.060 phân vùng và Athena Q1–Q7 đã chạy. Người nhận xác nhận đã nhận cả email `ALARM` và `OK` từ phép thử CloudWatch → SNS ngày 15/12. [Bằng chứng triển khai](docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026) |
 | Phase 6 — Web | **READY FOR ACCEPTANCE** | CloudFront trả dữ liệu thật của 34 điểm. Mobile 375 px, desktop 1440 px, kiểm tra truy cập và Lighthouse đã có bằng chứng. [Nghiệm thu kỹ thuật](docs/PHASE-6-7-CHECKLIST.md#phase-6--dashboard-cloudfront) |
-| Phase 7 — Bảo mật và kiểm thử | **IN PROGRESS** | Production đạt 19/19 lượt theo lịch trong cửa sổ đã đo. QA đã chạy các ca lỗi và dọn xong. T11 phát Heartbeat sau khoảng 4 giờ 1 phút. Còn xử lý mốc hai giờ và đối chiếu chi phí sau bảy ngày. [Ma trận kiểm thử](docs/PHASE-6-7-CHECKLIST.md#phase-7--bảo-mật-kiểm-thử-và-chi-phí) |
+| Phase 7 — Bảo mật và kiểm thử | **IN PROGRESS** | Production đạt 19/19 lượt theo lịch trong cửa sổ đã đo. QA đã chạy các ca lỗi và dọn xong. T11 phát Heartbeat sau khoảng 4 giờ 1 phút. Bản sửa Heartbeat đã có trong template (16/12), chờ deploy và thử lại. Còn đối chiếu chi phí sau bảy ngày. [Ma trận kiểm thử](docs/PHASE-6-7-CHECKLIST.md#phase-7--bảo-mật-kiểm-thử-và-chi-phí) |
 | Phase 8 — Workshop và nộp | **PENDING** | Hoàn thiện hồ sơ sau khi chốt Phase 6 và 7. [Workshop](../workshop/) |
 
 Phase 1 dùng kiểm thử tại máy và API Open-Meteo công khai. Preflight P2 ngày 04/12 xác nhận phiên AWS, project và Budget, đồng thời không tìm thấy stack ứng dụng hoặc staging ở Sydney tại thời điểm kiểm tra. Kiểm tra lại trước khi trình Gate A. [Kết quả preflight](docs/PHASE-2-DEPLOYMENT-GATE.md#2-aws-preflight-chỉ-đọc)

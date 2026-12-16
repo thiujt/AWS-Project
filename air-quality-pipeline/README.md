@@ -79,7 +79,7 @@ Athena console → workgroup **aqi-pipeline-wg** → database **aqi_db** → pas
 
 | Scenario | How |
 |---|---|
-| Pipeline stopped (heartbeat alarm) | `sam deploy --profile fcaj-workshop --region ap-southeast-2 --parameter-overrides ScheduleState=DISABLED ...`, wait ~2 h |
+| Pipeline stopped (heartbeat alarm) | `sam deploy --profile fcaj-workshop --region ap-southeast-2 --parameter-overrides ScheduleState=DISABLED ...`, ALARM ~2 h 15 min after the last run |
 | API down (errors alarm) | Set Lambda env `API_BASE_URL=https://invalid.example.invalid` and invoke |
 | Pollution alarm without real high AQI | `aws cloudwatch set-alarm-state --profile fcaj-workshop --region ap-southeast-2 --alarm-name aqi-pipeline-aqi-high-hanoi --state-value ALARM --state-reason "test"` (state simulation only) |
 

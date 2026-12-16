@@ -49,4 +49,26 @@ CloudWatch có thể lấy thêm các điểm cũ ngoài hai kỳ đánh giá tr
 
 Mẫu CloudWatch từ 21:05 ngày 14/12 đến 15:05 ngày 15/12, giờ Việt Nam, có 19/19 lượt theo lịch trên stack chính. Mỗi lượt ghi 68 phân vùng, đủ 34 điểm và 0 điểm lỗi. Chi phí tháng của tài khoản do AWS Budget trả sau lượt 14:05 là **$0,107**, trước credits theo thiết lập của Budget. Mốc đủ bảy ngày theo lịch tính từ lượt đầu là **21:05 ngày 21/12/2026**. [Dự toán và giới hạn chi phí](COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện)
 
-**Phase 7 · IN PROGRESS.** Các ca QA đã chạy và stack QA đã dọn. Còn xử lý và kiểm thử lại thời gian kích hoạt của Heartbeat T11, đồng thời đối chiếu chi phí sau bảy ngày. [Master Plan §10–11](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md#10-roadmap--cổng-nghiệm-thu)
+### Bản sửa Heartbeat T11 (16/12/2026, chưa deploy)
+
+Bằng chứng QA khớp với tài liệu AWS: khi thiếu điểm dữ liệu, CloudWatch lấy thêm điểm cũ ngoài hai kỳ đánh giá và chỉ áp dụng `TreatMissingData` khi không còn đủ điểm thật. `HeartbeatAlarm` trong [template](../template.yaml) đã đổi sang metric math `FILL(age, 181)`, kỳ 15 phút, 9/9 kỳ, ngưỡng giữ nguyên `> 180`.
+
+| Tình huống | Kỳ vọng |
+|---|---|
+| Chạy bình thường, hoặc lỡ đúng một lượt | Giữ `OK` (khoảng trống tối đa khoảng 2 giờ, ngắn hơn 2 giờ 15 phút) |
+| Lỡ hai lượt liên tiếp | `ALARM` khoảng 2 giờ 15 phút sau lượt chạy cuối, cộng độ trễ đánh giá của CloudWatch |
+| Có lượt chạy mới thành công | Về `OK` ở lần đánh giá kế tiếp |
+
+Bản sửa đạt `sam validate --lint`. T11 giữ kết quả **FAIL** cho tới khi change set được duyệt, deploy và thử lại trên AWS.
+
+**Cách thử lại, không dừng lịch của stack chính** (tránh làm gián đoạn lượt đo bảy ngày tới 21:05 ngày 21/12): tạo một alarm tạm cùng cấu hình trên namespace thử riêng, gửi đúng một điểm `DataAgeMinutes=5` bằng `put-metric-data`, chờ alarm về `OK` rồi đo thời gian tới `ALARM`. Gửi thêm một điểm để kiểm tra `OK`, sau đó xoá alarm tạm. Phép thử này chứng minh thời gian kích hoạt của alarm. Đường gửi email CloudWatch → SNS đã đạt ở T12.
+
+### Sửa giao diện kèm theo (16/12/2026, chưa deploy)
+
+- Back/Forward của trình duyệt khôi phục đúng tỉnh trong `?location=`.
+- Mở tỉnh từ bảng so sánh cuộn về đầu khối tổng quan, tiêu đề không bị thanh điều hướng che.
+- `deploy-web.mjs` đặt thời gian lưu cache của CSS và JS bằng HTML (60 giây), để người xem cũ không gặp HTML mới chạy cùng JS cũ.
+
+Kiểm tra tại máy: 51/51 test đạt, thao tác chọn tỉnh, Back và Forward đạt trong Chrome 1280 px, không có lỗi JavaScript.
+
+**Phase 7 · IN PROGRESS.** Các ca QA đã chạy và stack QA đã dọn. Còn deploy bản sửa và kiểm thử lại thời gian kích hoạt của Heartbeat T11, đồng thời đối chiếu chi phí sau bảy ngày. [Master Plan §10–11](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md#10-roadmap--cổng-nghiệm-thu)

@@ -44,10 +44,21 @@ WHERE rn = 1
 ORDER BY us_aqi DESC;
 ```
 
+{{% notice note %}}
+Với 34 điểm, `q4`, `q5` và `q6` đọc khoảng 24 MB cho 90 ngày nên vượt giới hạn 10 MB và bị Athena huỷ. Hãy chạy mỗi câu theo từng nhóm tối đa 8 điểm, bằng cách thêm điều kiện `city` vào trước `dt`:
+{{% /notice %}}
+
+```sql
+WHERE city IN ('hcm', 'hanoi', 'danang', 'cantho', 'haiphong', 'hue', 'cao_bang', 'tuyen_quang')
+  AND dt >= date_format(current_date - INTERVAL '90' DAY, '%Y-%m-%d')
+```
+
+Mỗi dòng kết quả chỉ thuộc một điểm, nên có thể ghép kết quả của các nhóm lại với nhau. Danh sách đủ 34 mã `city` nằm trong `src/ingest/locations.json`.
+
 ![Kết quả Q1](/images/5-Workshop/5.5-Query-with-Athena/q1.png)
 
 ![Kết quả Q5](/images/5-Workshop/5.5-Query-with-Athena/q5.png)
 
 {{% notice tip %}}
-Luôn lọc theo `dt` (và `city` nếu có thể). Nhờ partition projection, Athena chỉ đọc các thư mục cần thiết, nên mỗi truy vấn thường quét chưa tới 1 MB. Xem dòng **Data scanned** dưới kết quả.
+Luôn lọc theo `dt` (và `city` nếu có thể). Nhờ partition projection, Athena chỉ đọc các thư mục cần thiết, nên lượng quét giảm rõ rệt: trong lần chạy của nhóm, một truy vấn chỉ lấy Hà Nội trong một ngày quét khoảng 8 KB, còn lấy mọi ngày của Hà Nội quét khoảng 716 KB. Xem dòng **Data scanned** dưới kết quả.
 {{% /notice %}}

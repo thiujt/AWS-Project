@@ -54,7 +54,9 @@ for (const file of filesToUpload()) {
     console.warn(`skip (unknown type): ${key}`);
     continue;
   }
-  const cacheControl = ext === '.html' ? 'public, max-age=60' : 'public, max-age=86400';
+  // HTML, CSS and JS must be refreshed together: file names carry no version, and an invalidation
+  // does not clear browser caches. Fonts and icons rarely change.
+  const cacheControl = ['.html', '.css', '.js'].includes(ext) ? 'public, max-age=60' : 'public, max-age=86400';
   aws(
     ['s3', 'cp', file, `s3://${bucket}/${key}`, '--content-type', contentType, '--cache-control', cacheControl, '--only-show-errors'],
     { ...awsOptions, json: false },

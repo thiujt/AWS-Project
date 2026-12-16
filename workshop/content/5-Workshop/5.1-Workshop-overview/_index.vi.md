@@ -10,9 +10,9 @@ pre : " <b> 5.1. </b> "
 
 Người dân ở các thành phố lớn của Việt Nam thường muốn biết "không khí hôm nay có ổn không" trước khi ra đường, nhưng dữ liệu thường nằm rải rác ở nhiều ứng dụng và khó xem lại lịch sử. Workshop này xây dựng một hệ thống nhỏ, chi phí thấp, tự động:
 
-+ Mỗi giờ lấy số liệu chất lượng không khí (US AQI, PM2.5, PM10, CO, NO₂, SO₂, O₃) của 5 thành phố.
++ Mỗi giờ lấy số liệu chất lượng không khí (US AQI, PM2.5, PM10, CO, NO₂, SO₂, O₃) tại 34 điểm đại diện cho 34 tỉnh, thành.
 + Lưu lại toàn bộ lịch sử để phân tích bằng SQL.
-+ Hiển thị dashboard công khai: AQI hiện tại, xu hướng 7 ngày, giờ ô nhiễm cao điểm và xếp hạng thành phố.
++ Hiển thị dashboard công khai: AQI hiện tại, xu hướng theo giờ, giờ ô nhiễm cao điểm trong 7 ngày và bảng so sánh các tỉnh, thành.
 + Gửi email khi AQI vượt ngưỡng hoặc khi pipeline ngừng hoạt động.
 
 **Nguồn dữ liệu:** [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api), không cần API key. Đây là **dữ liệu mô hình khí quyển CAMS**, không phải số đo trực tiếp từ trạm quan trắc mặt đất, nên chỉ dùng để tham khảo, không thay thế tư vấn y tế.
@@ -28,7 +28,7 @@ Sơ đồ do nhóm tự vẽ bằng draw.io với AWS Architecture Icons. File g
 Luồng dữ liệu:
 
 1. **Amazon EventBridge Scheduler** gọi Lambda vào **phút 05 mỗi giờ** (múi giờ `Asia/Ho_Chi_Minh`).
-2. **AWS Lambda** (Node.js 22, Arm64) gọi Open-Meteo cho 5 thành phố song song, kiểm tra dữ liệu, rồi:
+2. **AWS Lambda** (Node.js 22, Arm64) gọi Open-Meteo cho 34 điểm theo từng nhóm 8 điểm song song, kiểm tra dữ liệu, rồi:
    + ghi dữ liệu thô dạng **JSON Lines** vào **S3 data bucket** theo khoá `raw/air_quality/city=<thành phố>/dt=<ngày>/data.jsonl`;
    + ghi một file tổng hợp `data/dashboard.json` vào **S3 web bucket**;
    + ghi log và metric (EMF) vào **CloudWatch**.
@@ -53,4 +53,4 @@ Luồng dữ liệu:
 
 #### Vì sao không dùng EC2?
 
-Khối lượng công việc rất nhỏ (một lần chạy vài giây mỗi giờ) nên một máy chủ chạy 24/7 sẽ lãng phí và phải tự vá lỗi, sao lưu. Với Lambda và S3, hệ thống chỉ tính tiền khi chạy, tự mở rộng và không có máy chủ để quản lý. Website là trang tĩnh nên S3 + CloudFront đủ dùng, không cần web server.
+Khối lượng công việc rất nhỏ (một lần chạy ngắn mỗi giờ) nên một máy chủ chạy 24/7 sẽ lãng phí và phải tự vá lỗi, sao lưu. Với Lambda và S3, hệ thống chỉ tính tiền khi chạy, tự mở rộng và không có máy chủ để quản lý. Website là trang tĩnh nên S3 + CloudFront đủ dùng, không cần web server.
