@@ -1,5 +1,7 @@
 # Tiến độ dự án và bàn giao nhóm
 
+**Tinh chỉnh giao diện Sky · Đang review.** Nhánh `ui/sky-ux-polish` dựa trên `main` tại `99f5fea` và bổ sung đổi nhanh địa phương, cửa sổ thời gian của biểu đồ và bố cục mobile. [Ảnh trước/sau và kết quả kiểm thử](docs/UI-SKY-REVIEW.md)
+
 **Mở rộng dashboard · 08/12/2026.** Mã nguồn đã hỗ trợ 34 điểm đại diện và có bản mẫu CAMS kiểm thử tại máy. Baseline Phase 0/1 và các mốc AWS bên dưới ghi lại phạm vi đã nghiệm thu. [Phạm vi và kiểm thử mở rộng](docs/VIETNAM-COVERAGE.md)
 
 ## A. Project Overview

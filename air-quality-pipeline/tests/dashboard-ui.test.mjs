@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CITIES } from '../src/ingest/cities.mjs';
 import {
-  aqiCategory, buildHistory, CITY_LOCATIONS, filterLocations, HOUR_MS, localHourLabel, normalizeDashboard,
-  parseLocalHour, summarizeOverview,
+  aqiCategory, buildHistory, CITY_LOCATIONS, filterLocations, HOUR_MS, limitHistoryHours, localHourLabel,
+  normalizeDashboard, parseLocalHour, rankLocations, summarizeOverview,
 } from '../web/assets/dashboard-data.js';
 
 const fixture = JSON.parse(readFileSync(new URL('../web/dev-fixtures/dashboard.json', import.meta.url), 'utf8'));
@@ -88,4 +88,34 @@ test('history retains elapsed hours, inserting a break for missing hours and pre
   assert.deepEqual(traces[0].points.map(({ y }) => y), [42, null, null, 51]);
   assert.equal(traces[0].values.has(start + HOUR_MS), false);
   assert.equal(traces[0].values.get(start + 3 * HOUR_MS), null);
+});
+
+test('ranking keeps stale or unavailable metrics visible without assigning a rank', () => {
+  const [hcm, hanoi, danang, cantho] = normalizeDashboard(fixture).cities;
+  const cities = [
+    { ...hcm, latest: { usAqi: 99 }, avgPm25: 10 },
+    { ...hanoi, latest: { usAqi: 62 }, avgPm25: 22 },
+    { ...danang, stale: true, latest: { usAqi: 200 }, avgPm25: 40 },
+    { ...cantho, latest: null, avgPm25: null },
+  ];
+  const rank = (mode) => rankLocations(cities, mode, 'en').map(({ city, rank }) => [city.city, rank]);
+  assert.deepEqual(rank('aqi'), [['hcm', 1], ['hanoi', 2], ['cantho', null], ['danang', null]]);
+  assert.deepEqual(rank('pm25'), [['hanoi', 1], ['hcm', 2], ['cantho', null], ['danang', null]]);
+  assert.deepEqual(rank('name'), [['cantho', null], ['danang', null], ['hanoi', null], ['hcm', null]]);
+});
+
+test('history window shares a cutoff across cities and preserves missing and null readings', () => {
+  const latest = parseLocalHour('2026-12-07T12:00');
+  const point = (hoursAgo, usAqi) => ({ time: latest - hoursAgo * HOUR_MS, usAqi });
+  const cities = [
+    { city: 'hcm', series: [point(24, 70), point(23, 60), point(1, null), point(0, 52)] },
+    { city: 'hanoi', series: [point(48, 90), point(24, 91)] },
+  ];
+  const day = limitHistoryHours(cities, 24);
+  assert.deepEqual(day.map(({ series }) => series.length), [3, 0]);
+  const [primary] = buildHistory(day).traces;
+  assert.equal(primary.values.has(latest - 22 * HOUR_MS), false);
+  assert.equal(primary.values.get(latest - HOUR_MS), null);
+  assert.deepEqual(limitHistoryHours(cities, 72).map(({ series }) => series.length), [4, 2]);
+  assert.equal(limitHistoryHours(cities, null), cities);
 });

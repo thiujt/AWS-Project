@@ -14,6 +14,18 @@ export function filterLocations(locations, query) {
   });
 }
 
+export function rankLocations(cities, order, language) {
+  const collator = new Intl.Collator(language);
+  const name = (city) => language === 'en' ? city.nameEn : city.name;
+  const value = (city) => {
+    if (city.stale || order === 'name') return null;
+    return order === 'pm25' ? city.avgPm25 : (city.latest?.usAqi ?? null);
+  };
+  const entries = cities.map((city) => ({ city, value: value(city) }));
+  entries.sort((a, b) => (b.value ?? -1) - (a.value ?? -1) || collator.compare(name(a.city), name(b.city)));
+  return entries.map(({ city, value }, index) => ({ city, rank: value === null ? null : index + 1 }));
+}
+
 export const HOUR_MS = 3600000;
 const VN_OFFSET = 7 * HOUR_MS;
 const reading = (value) => (Number.isFinite(value) && value >= 0 ? value : null);
@@ -115,4 +127,11 @@ export function buildHistory(cities) {
     return { city, values, points };
   });
   return { traces, times: [...times].sort((a, b) => a - b) };
+}
+
+export function limitHistoryHours(cities, hours) {
+  if (hours === null) return cities;
+  const latest = Math.max(...cities.map((city) => city.series.at(-1)?.time ?? -Infinity));
+  const earliest = latest - (hours - 1) * HOUR_MS;
+  return cities.map((city) => ({ ...city, series: city.series.filter(({ time }) => time >= earliest) }));
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071426">
+  <meta name="theme-color" content="#F8FAFB">
   <meta name="description" content="Giới thiệu dự án workshop AWS Theo dõi chất lượng không khí Việt Nam, kiến trúc hệ thống, giới hạn dữ liệu và thang chỉ số US AQI.">
   <title>Giới thiệu &amp; Phương pháp — Chất lượng không khí Việt Nam</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -16,32 +16,20 @@
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="index.html">
-        <svg class="brand__logo" viewBox="0 0 32 32" aria-hidden="true">
-          <defs>
-            <linearGradient id="brand-sky" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#38BDF8"/>
-              <stop offset="1" stop-color="#6366F1"/>
-            </linearGradient>
-          </defs>
-          <rect width="32" height="32" rx="9" fill="url(#brand-sky)"/>
-          <circle cx="23" cy="9.5" r="3.2" fill="#FBBF24"/>
-          <path d="M6.5 14.5h11.5a2.6 2.6 0 1 0-2.6-2.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M6.5 19.5h15.5a2.6 2.6 0 1 1-2.6 2.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
-        </svg>
-        <span class="brand__text">
-          <span class="brand__name" data-i18n="siteMark">Không khí Việt Nam</span>
-          <span class="brand__sub" data-i18n="aboutBrandSub">Giới thiệu và phương pháp</span>
-        </span>
+        <img class="brand__logo" src="assets/favicon.svg" width="40" height="40" alt="">
+        <span class="brand__name" data-i18n="siteMark">Không khí Việt Nam</span>
       </a>
 
       <nav class="header-nav" aria-label="Điều hướng chính" data-i18n-aria-label="mainNavLabel">
         <a class="nav-link" href="index.html" data-i18n="dashboardNav">Bảng tin</a>
+        <a class="nav-link" href="index.html#locations-heading" data-i18n="cityNav">Tỉnh, thành</a>
+        <a class="nav-link" href="index.html#history" data-i18n="historyNav">Xu hướng</a>
         <a class="nav-link" href="about.html" aria-current="page" data-i18n="methodNav">Phương pháp</a>
-        <div class="lang-switch" role="group" aria-label="Chọn ngôn ngữ" data-i18n-aria-label="langSwitchLabel">
-          <button type="button" class="lang-btn" id="lang-vi" data-lang="vi" aria-pressed="true">VI</button>
-          <button type="button" class="lang-btn" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
-        </div>
       </nav>
+      <div class="lang-switch" role="group" aria-label="Chọn ngôn ngữ" data-i18n-aria-label="langSwitchLabel">
+        <button type="button" class="lang-btn" id="lang-vi" data-lang="vi" aria-pressed="true" lang="vi" aria-label="Tiếng Việt">VI</button>
+        <button type="button" class="lang-btn" id="lang-en" data-lang="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+      </div>
     </div>
   </header>
 
