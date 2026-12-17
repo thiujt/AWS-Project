@@ -8,13 +8,13 @@ pre : " <b> 5.6. </b> "
 
 #### 1. Logs
 
-Open **CloudWatch → Log groups → `/aws/lambda/aqi-pipeline-ingest`** (14-day retention). Lambda writes structured JSON logs: one `city_ingested` event per city (records, files written, duration) or `city_failed` (with the error), and one `run_completed` summary at the end of each run.
+Open **CloudWatch → Log groups → `/aws/lambda/aqi-pipeline-ingest`**. To check a scheduled run, find `run_completed` and read the successful location count, failure count, and files written. The 12:05 run on 17 December, Vietnam time, wrote 68 files across all 34 locations. To investigate a missing location, filter `city_failed` by its location ID. Logs are retained for 14 days.
 
-<!-- ![CloudWatch Logs](/images/5-Workshop/5.6-Monitoring-and-alarms/logs.png) -->
+![One hourly run_completed log excerpt](/images/5-Workshop/5.6-Monitoring-and-alarms/logs.png)
 
 #### 2. Metrics (Embedded Metric Format)
 
-Lambda does not call the `PutMetricData` API. Instead it prints one JSON line in **Embedded Metric Format**, and CloudWatch turns it into metrics automatically. This is cheaper, faster and needs no extra IAM permission.
+Lambda writes one JSON line in **Embedded Metric Format (EMF)**. CloudWatch extracts the metrics from that line. This uses the Lambda role's existing log permissions.
 
 | Metric (namespace `AQIPipeline`) | Meaning |
 |---|---|
@@ -22,13 +22,13 @@ Lambda does not call the `PutMetricData` API. Instead it prints one JSON line in
 | `CitiesFailed` | Number of cities that failed in the run |
 | `DataAgeMinutes` | Minutes between the newest data hour and now |
 
-<!-- ![Metrics in CloudWatch](/images/5-Workshop/5.6-Monitoring-and-alarms/metrics.png) -->
+![City dimension values for the CloudWatch USAQI metric](/images/5-Workshop/5.6-Monitoring-and-alarms/metrics.png)
 
 #### 3. Operations dashboard
 
 Open `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**). It shows the hourly maximum AQI of the 5 major cities, alarm states, Lambda invocations and errors, pipeline health (failed cities, data freshness) and recent error logs.
 
-<!-- ![CloudWatch dashboard](/images/5-Workshop/5.6-Monitoring-and-alarms/ops-dashboard.png) -->
+![CloudWatch dashboard widgets from AWS CLI](/images/5-Workshop/5.6-Monitoring-and-alarms/ops-dashboard.png)
 
 #### 4. Alarms
 
@@ -47,7 +47,7 @@ The original AWS QA test reached `ALARM` after about **4 hours 1 minute**. The r
 
 Every alarm emails you through SNS both when it goes to **ALARM** and when it returns to **OK**.
 
-<!-- ![Alarm list](/images/5-Workshop/5.6-Monitoring-and-alarms/alarms.png) -->
+![Eight CloudWatch alarm states from AWS CLI](/images/5-Workshop/5.6-Monitoring-and-alarms/alarms.png)
 
 #### 5. Test an alert
 

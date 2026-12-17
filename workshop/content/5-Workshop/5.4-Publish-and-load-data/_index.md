@@ -12,9 +12,9 @@ pre : " <b> 5.4. </b> "
 node scripts/deploy-web.mjs
 ```
 
-The script uploads only allow-listed files (`index.html`, `about.html` and the `assets/` folder) to the web bucket with the right `Content-Type` and `Cache-Control`, then creates a **CloudFront invalidation** so viewers get the new version. `data/dashboard.json` is written by Lambda, so the script never touches it.
+The script uploads `index.html`, `about.html` and the `assets/` folder to the web bucket, then asks CloudFront to refresh its cache. Lambda updates `data/dashboard.json` on schedule. CloudFront history shows that the cache invalidation on 14 December 2026 completed.
 
-<!-- ![deploy-web output](/images/5-Workshop/5.4-Publish-and-load-data/deploy-web.png) -->
+![Completed cache invalidation in CloudFront history](/images/5-Workshop/5.4-Publish-and-load-data/deploy-web.png)
 
 #### 2. Load historical data (backfill)
 
@@ -43,7 +43,7 @@ A good result contains `"citiesOk": 34, "citiesFailed": []`, along with `"filesW
 
 Open **S3 → data bucket → `raw/air_quality/`**. Each `city=.../dt=YYYY-MM-DD/` partition contains one `data.jsonl` file, with one line for each hour. A complete historical day has 24 lines. During AWS verification, the team counted **3,060 keys** for all 34 locations from 14 September to 12 December 2026. [S3 inventory results](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-<!-- ![Raw data in S3](/images/5-Workshop/5.4-Publish-and-load-data/s3-raw.png) -->
+![Six sample daily S3 keys for Hanoi](/images/5-Workshop/5.4-Publish-and-load-data/s3-raw.png)
 
 Both buckets **block public access**. Opening an object's S3 URL directly returns `AccessDenied`; viewers can only reach the site through CloudFront.
 
@@ -59,4 +59,4 @@ On 15 December 2026, the team checked the dashboard at 1,440 px and 375 px. Both
 
 Open **EventBridge → Scheduler → Schedules → `aqi-pipeline-hourly`**: expression `cron(5 * * * ? *)`, time zone `Asia/Ho_Chi_Minh`, state **Enabled**. After a few hours, the "Updated at" line on the dashboard changes every hour on its own.
 
-<!-- ![EventBridge Scheduler schedule](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png) -->
+![Schedule state and expression from AWS CLI](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png)

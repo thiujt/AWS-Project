@@ -14,7 +14,7 @@ Athena runs SQL directly on the JSON Lines files in S3, with no database to load
 2. Select the workgroup **`aqi-pipeline-wg`**. It writes query results to `athena-results/` in the data bucket (deleted after 7 days) and caps the scan at **10 MiB (10,485,760 bytes)** per query.
 3. Select the database **`aqi_db`** and the table **`air_quality_hourly`**.
 
-<!-- ![Athena workgroup and table](/images/5-Workshop/5.5-Query-with-Athena/workgroup.png) -->
+![Athena workgroup configuration from AWS CLI](/images/5-Workshop/5.5-Query-with-Athena/workgroup.png)
 
 #### 2. Run the sample queries
 
@@ -57,9 +57,11 @@ Each result row belongs to one location. Combine the batches and sort by the ori
 
 In AWS verification, **Q1–Q7 all succeeded**. Q1 returned 34 rows, Q5 returned 34 rows after combining the batches, and Q7 returned zero rows with an invalid hourly count. For each of Q4–Q6, the five batches scanned 24,287,983 bytes in total. The largest batch scanned 5,738,674 bytes and stayed within the per-query cap. [Q1–Q7 results and workgroup checks](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-<!-- ![Q1 result](/images/5-Workshop/5.5-Query-with-Athena/q1.png) -->
+The figures below use Athena's stored results. Q1 scanned 767,859 bytes. The Q5 figure shows the final two-location batch, with five batches covering all 34 locations. The SQL includes the start date and can include the current day when enough hours are present, so the example can show 91 in `days_total`.
 
-<!-- ![Q5 result](/images/5-Workshop/5.5-Query-with-Athena/q5.png) -->
+![Q1 result excerpt and bytes scanned](/images/5-Workshop/5.5-Query-with-Athena/q1.png)
+
+![Q5 result excerpt from one two-location batch](/images/5-Workshop/5.5-Query-with-Athena/q5.png)
 
 {{% notice tip %}}
 Always filter on `dt` (and on `city` when you can). With partition projection, Athena reads only the folders it needs, so far less data is scanned: in our run, a query for Hanoi on a single day scanned about 8 KB, while all loaded days for Hanoi scanned about 716 KB. Check the **Data scanned** line under the results.

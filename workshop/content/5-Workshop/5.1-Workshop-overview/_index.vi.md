@@ -8,12 +8,7 @@ pre : " <b> 5.1. </b> "
 
 #### Bài toán
 
-Người dân ở các thành phố lớn của Việt Nam thường muốn biết "không khí hôm nay có ổn không" trước khi ra đường, nhưng dữ liệu thường nằm rải rác ở nhiều ứng dụng và khó xem lại lịch sử. Workshop này xây dựng một hệ thống nhỏ, chi phí thấp, tự động:
-
-+ Mỗi giờ lấy số liệu chất lượng không khí (US AQI, PM2.5, PM10, CO, NO₂, SO₂, O₃) tại 34 điểm đại diện cho 34 tỉnh, thành.
-+ Lưu lại toàn bộ lịch sử để phân tích bằng SQL.
-+ Hiển thị dashboard công khai: AQI hiện tại, xu hướng theo giờ, giờ ô nhiễm cao điểm trong 7 ngày và bảng so sánh các tỉnh, thành.
-+ Gửi email khi AQI vượt ngưỡng hoặc khi pipeline ngừng hoạt động.
+Ngoài chỉ số AQI hiện tại, nhóm muốn trả lời hai câu hỏi từ dữ liệu đã lưu. Giờ nào trong ngày PM2.5 thường cao nhất? Trong 90 ngày đã nạp, mỗi điểm có bao nhiêu ngày vượt mức tham chiếu PM2.5 trung bình 24 giờ? Dashboard hiển thị xu hướng gần đây, còn Athena dùng lịch sử theo ngày để trả lời các câu hỏi dài hơn.
 
 **Nguồn dữ liệu:** [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api), không cần API key. Đây là **dữ liệu mô hình khí quyển CAMS**, không phải số đo trực tiếp từ trạm quan trắc mặt đất, nên chỉ dùng để tham khảo, không thay thế tư vấn y tế.
 
@@ -49,4 +44,4 @@ Luồng dữ liệu:
 
 #### Vì sao không dùng EC2?
 
-Khối lượng công việc rất nhỏ (một lần chạy ngắn mỗi giờ) nên một máy chủ chạy 24/7 sẽ lãng phí và phải tự vá lỗi, sao lưu. Với Lambda và S3, hệ thống chỉ tính tiền khi chạy, tự mở rộng và không có máy chủ để quản lý. Website là trang tĩnh nên S3 + CloudFront đủ dùng, không cần web server.
+Ingest chỉ chạy một lượt mỗi giờ. Vì vậy nhóm dùng Lambda cho phần xử lý, S3 để lưu lịch sử và CloudFront để phục vụ các tệp web. Khi thêm điểm theo dõi, nhóm cập nhật danh mục địa điểm và dùng lại cùng lịch chạy.

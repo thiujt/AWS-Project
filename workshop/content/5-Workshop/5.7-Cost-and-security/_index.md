@@ -21,7 +21,7 @@ Estimated with the **AWS Pricing Calculator** for 30 days of one stack in Sydney
 | SNS | 100 emails | 0.00 |
 | **Total** | | **≈ 6.21** |
 
-<!-- ![AWS Pricing Calculator](/images/5-Workshop/5.7-Cost-and-security/pricing-calculator.png) -->
+![Phase 0 Pricing Calculator export excerpt](/images/5-Workshop/5.7-Cost-and-security/pricing-calculator.png)
 
 **Takeaway:** about 96% of the cost is CloudWatch, mostly the **dashboard ($3/month)** and the custom metrics. Data processing (Lambda, S3, Athena) costs less than $0.10/month. To cut cost, you could drop the CloudWatch dashboard and keep only the key alarms.
 

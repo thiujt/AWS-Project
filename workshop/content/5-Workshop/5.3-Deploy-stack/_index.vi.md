@@ -32,7 +32,9 @@ sam validate --lint --profile fcaj-workshop --region ap-southeast-2
 sam build --profile fcaj-workshop --region ap-southeast-2
 ```
 
-<!-- ![sam validate và sam build](/images/5-Workshop/5.3-Deploy-stack/sam-build.png) -->
+Khi lưu đầu ra trên Windows, nhóm gặp lỗi mã hóa ở đường dẫn có dấu. Bật `PYTHONUTF8=1` trong phiên terminal rồi chạy lại. Cả lint lẫn build đều thành công sau bước này.
+
+![Trích kết quả SAM lint và build tại máy](/images/5-Workshop/5.3-Deploy-stack/sam-build.png)
 
 #### 3. Kiểm tra change set và triển khai
 
@@ -52,16 +54,16 @@ Lần đầu mất khoảng **5–15 phút**, phần lớn là chờ CloudFront 
 
 Sau Gate B, mở **CloudFormation → Change sets**, chọn đúng change set đã duyệt và chọn **Execute change set**. Khi stack hoàn tất, mở **Outputs** và ghi lại `WebsiteUrl`, `IngestFunctionName` và `OpsDashboardUrl`.
 
-<!-- ![Outputs của stack](/images/5-Workshop/5.3-Deploy-stack/outputs.png) -->
+![Các đầu ra của stack từ AWS CLI](/images/5-Workshop/5.3-Deploy-stack/outputs.png)
 
 #### 4. Kiểm tra trên Console
 
 Mở **CloudFormation → Stacks → `aqi-pipeline`**: trạng thái phải là `CREATE_COMPLETE`, tab **Resources** liệt kê toàn bộ tài nguyên.
 
-<!-- ![Stack trên CloudFormation](/images/5-Workshop/5.3-Deploy-stack/cloudformation.png) -->
+![Trạng thái và tài nguyên của stack từ AWS CLI](/images/5-Workshop/5.3-Deploy-stack/cloudformation.png)
 
 #### 5. Xác nhận email SNS
 
-AWS gửi email **"AWS Notification - Subscription Confirmation"** tới địa chỉ `AlertEmail`. Mở email và bấm **Confirm subscription**. Nếu bỏ qua bước này, alarm vẫn chạy nhưng bạn sẽ không nhận được email.
+Mở email **AWS Notification - Subscription Confirmation** gửi đến `AlertEmail` và chọn **Confirm subscription**. Khi đọc lại topic trên AWS, nhóm thấy một đăng ký email đã xác nhận và không còn đăng ký chờ.
 
-<!-- ![Xác nhận đăng ký SNS](/images/5-Workshop/5.3-Deploy-stack/sns-confirm.png) -->
+![Số đăng ký email đã xác nhận từ AWS CLI](/images/5-Workshop/5.3-Deploy-stack/sns-confirm.png)

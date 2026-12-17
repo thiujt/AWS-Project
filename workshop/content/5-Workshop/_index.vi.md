@@ -8,22 +8,11 @@ pre: " <b> 5. </b> "
 
 # Pipeline dữ liệu chất lượng không khí Việt Nam trên AWS Serverless
 
-#### Tổng quan
+Trên dashboard, người xem chọn một tỉnh hoặc thành phố để xem US AQI hiện tại và diễn biến theo giờ. Nhóm lấy dữ liệu Open-Meteo cho 34 điểm đại diện, lưu lịch sử trên S3 để truy vấn bằng Athena và đưa bản tổng hợp lên CloudFront. [Mở dashboard](https://d24mmvmp0on6hb.cloudfront.net/)
 
-Workshop này xây dựng một **pipeline dữ liệu serverless** thu thập chất lượng không khí theo giờ tại 34 điểm đại diện cho 34 tỉnh, thành của Việt Nam, lưu vào **data lake trên Amazon S3**, phân tích bằng **Amazon Athena** và hiển thị trên một **dashboard công khai qua Amazon CloudFront**. Toàn bộ hệ thống được giám sát bằng **Amazon CloudWatch** và gửi cảnh báo qua **Amazon SNS**.
+Nhóm triển khai stack tại Sydney (`ap-southeast-2`) ngày 14/12/2026. Trong đợt kiểm tra, Lambda thu đủ 34 điểm theo lịch, backfill 90 ngày tạo 3.060 phân vùng và bảy truy vấn Athena chạy thành công. Workshop ghi lại các lệnh đã dùng, cách kiểm tra từng bước và những lỗi nhóm gặp khi theo dõi hệ thống. [Hồ sơ triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-Hạ tầng được khai báo bằng **AWS SAM** để nhóm có thể dựng lại cùng cấu hình tại Sydney (`ap-southeast-2`). Qua [dashboard của dự án](https://d24mmvmp0on6hb.cloudfront.net/), bạn có thể chọn một điểm trên bản đồ và đối chiếu AQI mới nhất với diễn biến theo giờ.
-
-Trong lần triển khai của nhóm ngày 14/12/2026, Lambda ghi dữ liệu cho đủ 34 điểm theo lịch, đợt backfill 90 ngày tạo đủ 3.060 phân vùng và bảy truy vấn Athena chạy thành công. Các mục bên dưới ghi lại cách thực hiện và kết quả đã xác minh. [Hồ sơ triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
-
-Sau workshop, bạn sẽ biết cách:
-
-+ Lập lịch một hàm **AWS Lambda** bằng **Amazon EventBridge Scheduler**.
-+ Thiết kế **data lake** phân vùng theo thành phố và ngày, truy vấn bằng **Athena** với **partition projection** của **AWS Glue Data Catalog**.
-+ Phục vụ website tĩnh từ **S3 private** qua **CloudFront Origin Access Control (OAC)**.
-+ Ghi metric bằng **CloudWatch Embedded Metric Format (EMF)**, tạo **alarm** và nhận email qua **SNS**.
-+ Áp dụng **least privilege**, mã hoá và chặn truy cập công khai cho S3.
-+ Ước tính và kiểm soát chi phí, sau đó **dọn dẹp** toàn bộ tài nguyên.
+Các hình kết quả AWS CLI dùng trường đã lọc để che số tài khoản và thông tin người nhận. Hai ảnh dashboard được chụp trực tiếp. [Dữ liệu đối chiếu ngày 17/12](/images/5-Workshop/checks-2026-12-17.json)
 
 #### Nội dung
 

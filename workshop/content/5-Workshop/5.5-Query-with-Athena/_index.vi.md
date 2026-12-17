@@ -14,7 +14,7 @@ Athena truy vấn trực tiếp các file JSON Lines trên S3 bằng SQL, không
 2. Chọn workgroup **`aqi-pipeline-wg`**. Workgroup bắt buộc lưu kết quả vào `athena-results/` của data bucket (tự xoá sau 7 ngày) và giới hạn lượng quét mỗi truy vấn ở **10 MiB (10.485.760 byte)**.
 3. Chọn database **`aqi_db`**, bảng **`air_quality_hourly`**.
 
-<!-- ![Athena workgroup và bảng](/images/5-Workshop/5.5-Query-with-Athena/workgroup.png) -->
+![Cấu hình workgroup Athena từ AWS CLI](/images/5-Workshop/5.5-Query-with-Athena/workgroup.png)
 
 #### 2. Chạy các truy vấn mẫu
 
@@ -57,9 +57,11 @@ Mỗi dòng kết quả thuộc một điểm, nên có thể nối kết quả 
 
 Trong lượt nghiệm thu, **Q1–Q7 đều chạy thành công**. Q1 trả 34 dòng, Q5 trả 34 dòng sau khi ghép nhóm và Q7 trả 0 dòng lỗi về số giờ. Với mỗi câu Q4–Q6, năm nhóm quét tổng cộng 24.287.983 byte, nhóm lớn nhất quét 5.738.674 byte và nằm trong giới hạn mỗi truy vấn. [Kết quả Q1–Q7 và kiểm tra workgroup](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-<!-- ![Kết quả Q1](/images/5-Workshop/5.5-Query-with-Athena/q1.png) -->
+Hai hình dưới lấy từ kết quả Athena đã lưu. Q1 quét 767.859 byte. Hình Q5 hiển thị nhóm hai điểm cuối, còn bảng đủ 34 điểm được ghép từ năm nhóm. SQL lấy cả ngày bắt đầu và ngày hiện tại nếu ngày đó đủ số giờ, nên `days_total` trong ví dụ có thể là 91.
 
-<!-- ![Kết quả Q5](/images/5-Workshop/5.5-Query-with-Athena/q5.png) -->
+![Trích kết quả Q1 kèm số byte Athena đã quét](/images/5-Workshop/5.5-Query-with-Athena/q1.png)
+
+![Trích kết quả Q5 của nhóm hai điểm](/images/5-Workshop/5.5-Query-with-Athena/q5.png)
 
 {{% notice tip %}}
 Luôn lọc theo `dt` (và `city` nếu có thể). Nhờ partition projection, Athena chỉ đọc các thư mục cần thiết, nên lượng quét giảm rõ rệt: trong lần chạy của nhóm, một truy vấn chỉ lấy Hà Nội trong một ngày quét khoảng 8 KB, còn lấy mọi ngày của Hà Nội quét khoảng 716 KB. Xem dòng **Data scanned** dưới kết quả.

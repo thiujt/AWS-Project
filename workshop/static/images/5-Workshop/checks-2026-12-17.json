@@ -1,0 +1,312 @@
+{
+  "capturedAt": "2026-12-17T05:05:48.291Z",
+  "region": "ap-southeast-2",
+  "stack": "aqi-pipeline",
+  "evidence": {
+    "identity": {
+      "account": "************",
+      "profile": "fcaj-workshop",
+      "result": "Project identity verified"
+    },
+    "budget": {
+      "name": "fcaj-workshop-monthly",
+      "timeUnit": "MONTHLY",
+      "limit": {
+        "Amount": "10.0",
+        "Unit": "USD"
+      },
+      "alerts": [
+        {
+          "type": "ACTUAL",
+          "thresholdType": "ABSOLUTE_VALUE",
+          "operator": "GREATER_THAN",
+          "threshold": 5
+        },
+        {
+          "type": "ACTUAL",
+          "thresholdType": "ABSOLUTE_VALUE",
+          "operator": "GREATER_THAN",
+          "threshold": 10
+        }
+      ]
+    },
+    "outputs": {
+      "WebsiteUrl": "https://d24mmvmp0on6hb.cloudfront.net",
+      "IngestFunctionName": "aqi-pipeline-ingest",
+      "AthenaWorkGroupName": "aqi-pipeline-wg",
+      "OpsDashboardUrl": "https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards/dashboard/aqi-pipeline-ops"
+    },
+    "stack": {
+      "name": "aqi-pipeline",
+      "status": "CREATE_COMPLETE",
+      "createdAt": "2026-12-14T13:48:03.753000+00:00",
+      "total": 26,
+      "resources": {
+        "AWS::Glue::Table": 1,
+        "AWS::SNS::Topic": 1,
+        "AWS::CloudWatch::Alarm": 8,
+        "AWS::Athena::WorkGroup": 1,
+        "AWS::S3::Bucket": 2,
+        "AWS::S3::BucketPolicy": 2,
+        "AWS::Glue::Database": 1,
+        "AWS::Lambda::Function": 1,
+        "AWS::Lambda::EventInvokeConfig": 1,
+        "AWS::Scheduler::Schedule": 1,
+        "AWS::IAM::Role": 2,
+        "AWS::Logs::LogGroup": 1,
+        "AWS::CloudWatch::Dashboard": 1,
+        "AWS::CloudFront::ResponseHeadersPolicy": 1,
+        "AWS::CloudFront::Distribution": 1,
+        "AWS::CloudFront::OriginAccessControl": 1
+      }
+    },
+    "sns": {
+      "protocol": "email",
+      "confirmed": 1,
+      "pending": 0
+    },
+    "s3": {
+      "prefix": "raw/air_quality/city=hanoi/",
+      "sample": [
+        {
+          "key": "raw/air_quality/city=hanoi/dt=2026-09-14/data.jsonl",
+          "bytes": 7766
+        },
+        {
+          "key": "raw/air_quality/city=hanoi/dt=2026-09-15/data.jsonl",
+          "bytes": 7763
+        },
+        {
+          "key": "raw/air_quality/city=hanoi/dt=2026-09-16/data.jsonl",
+          "bytes": 7779
+        },
+        {
+          "key": "raw/air_quality/city=hanoi/dt=2026-09-17/data.jsonl",
+          "bytes": 7804
+        },
+        {
+          "key": "raw/air_quality/city=hanoi/dt=2026-09-18/data.jsonl",
+          "bytes": 7792
+        },
+        {
+          "key": "raw/air_quality/city=hanoi/dt=2026-09-19/data.jsonl",
+          "bytes": 7825
+        }
+      ]
+    },
+    "scheduler": {
+      "name": "aqi-pipeline-hourly",
+      "state": "ENABLED",
+      "cron": "cron(5 * * * ? *)",
+      "timezone": "Asia/Ho_Chi_Minh"
+    },
+    "workgroup": {
+      "name": "aqi-pipeline-wg",
+      "state": "ENABLED",
+      "database": "aqi_db",
+      "enforced": true,
+      "cutoffBytes": 10485760,
+      "resultsPrefix": "/athena-results/",
+      "encryption": "SSE_S3"
+    },
+    "q1": {
+      "file": "q1_latest_by_city.sql",
+      "state": "SUCCEEDED",
+      "completedAt": "2026-12-14T21:00:06.452000+07:00",
+      "bytesScanned": 767859,
+      "successfulExecutionsFound": 1,
+      "sampleRows": [
+        [
+          "city",
+          "ts_local",
+          "us_aqi",
+          "pm2_5",
+          "pm10"
+        ],
+        [
+          "phu_tho",
+          "2026-12-14T20:00",
+          "91.0",
+          "24.7",
+          "25.1"
+        ],
+        [
+          "hung_yen",
+          "2026-12-14T20:00",
+          "84.0",
+          "35.2",
+          "36.6"
+        ],
+        [
+          "lao_cai",
+          "2026-12-14T20:00",
+          "75.0",
+          "10.1",
+          "10.2"
+        ],
+        [
+          "ninh_binh",
+          "2026-12-14T20:00",
+          "75.0",
+          "21.6",
+          "23.7"
+        ]
+      ]
+    },
+    "q5": {
+      "file": "q5_who_days.sql",
+      "state": "SUCCEEDED",
+      "completedAt": "2026-12-14T21:01:18.039000+07:00",
+      "bytesScanned": 1452229,
+      "successfulExecutionsFound": 5,
+      "sampleRows": [
+        [
+          "city",
+          "days_over_who",
+          "days_total",
+          "pct_days_over_who"
+        ],
+        [
+          "vinh_long",
+          "77",
+          "91",
+          "84.6"
+        ],
+        [
+          "tuyen_quang",
+          "75",
+          "91",
+          "82.4"
+        ]
+      ]
+    },
+    "metrics": {
+      "namespace": "AQIPipeline",
+      "metricName": "USAQI",
+      "cities": [
+        "cantho",
+        "danang",
+        "haiphong",
+        "hanoi",
+        "hcm"
+      ]
+    },
+    "operationsDashboard": {
+      "name": "aqi-pipeline-ops",
+      "widgets": [
+        {
+          "type": "metric",
+          "title": "US AQI by city (hourly max)"
+        },
+        {
+          "type": "alarm",
+          "title": "Alarms"
+        },
+        {
+          "type": "metric",
+          "title": "Ingest Lambda"
+        },
+        {
+          "type": "metric",
+          "title": "Pipeline health"
+        },
+        {
+          "type": "log",
+          "title": "Recent errors"
+        }
+      ]
+    },
+    "alarms": [
+      {
+        "name": "aqi-pipeline-aqi-high-cantho",
+        "state": "OK",
+        "actionsEnabled": true
+      },
+      {
+        "name": "aqi-pipeline-aqi-high-danang",
+        "state": "OK",
+        "actionsEnabled": true
+      },
+      {
+        "name": "aqi-pipeline-aqi-high-haiphong",
+        "state": "OK",
+        "actionsEnabled": true
+      },
+      {
+        "name": "aqi-pipeline-aqi-high-hanoi",
+        "state": "OK",
+        "actionsEnabled": true
+      },
+      {
+        "name": "aqi-pipeline-aqi-high-hcm",
+        "state": "OK",
+        "actionsEnabled": true
+      },
+      {
+        "name": "aqi-pipeline-cities-failed",
+        "state": "OK",
+        "actionsEnabled": true
+      },
+      {
+        "name": "aqi-pipeline-heartbeat",
+        "state": "OK",
+        "actionsEnabled": true
+      },
+      {
+        "name": "aqi-pipeline-lambda-errors",
+        "state": "OK",
+        "actionsEnabled": true
+      }
+    ],
+    "logs": {
+      "logGroup": "/aws/lambda/aqi-pipeline-ingest",
+      "timestamp": "2026-12-17T05:05:52.645Z",
+      "event": "run_completed",
+      "mode": "hourly",
+      "citiesOk": 34,
+      "citiesFailed": 0,
+      "filesWritten": 68
+    },
+    "cloudfrontPublish": {
+      "host": "d24mmvmp0on6hb.cloudfront.net",
+      "createdAt": "2026-12-14T13:56:53.772000+00:00",
+      "status": "Completed"
+    }
+  },
+  "unavailable": [
+    {
+      "key": "changeset",
+      "reason": "ChangeSetNotFound"
+    }
+  ],
+  "localChecks": {
+    "npmTest": [
+      "1..51",
+      "# tests 51",
+      "# pass 51",
+      "# fail 0",
+      "# skipped 0"
+    ],
+    "samValidateAndBuild": [
+      "template.yaml is a valid SAM Template",
+      "Build Succeeded"
+    ],
+    "dashboard": {
+      "mode": "preview",
+      "generatedAt": "2026-12-17T05:09:20Z",
+      "locations": 34,
+      "stale": 0
+    }
+  },
+  "pricingCalculatorPhase0": {
+    "source": "AWS Billing and Cost Management Pricing Calculator API",
+    "verifiedDate": "2026-12-04",
+    "region": "ap-southeast-2",
+    "estimateType": "WORKLOAD",
+    "modeledDays": 30,
+    "name": "FCAJ-AQI-Pipeline-Sydney-Phase-0",
+    "status": "VALID",
+    "rateType": "BEFORE_DISCOUNTS",
+    "monthlyCostUsd": 6.2053401
+  }
+}

@@ -12,9 +12,9 @@ pre : " <b> 5.4. </b> "
 node scripts/deploy-web.mjs
 ```
 
-Script chỉ upload các file được phép (`index.html`, `about.html`, thư mục `assets/`) vào web bucket với đúng `Content-Type` và `Cache-Control`, rồi tạo **CloudFront invalidation** để người xem nhận bản mới. Dữ liệu `data/dashboard.json` do Lambda ghi nên script không đụng tới.
+Script đưa `index.html`, `about.html` và thư mục `assets/` lên web bucket rồi yêu cầu CloudFront làm mới bộ nhớ đệm. Lambda cập nhật `data/dashboard.json` theo lịch. Lịch sử CloudFront ghi nhận lần làm mới cache ngày 14/12/2026 đã hoàn tất.
 
-<!-- ![Kết quả deploy-web](/images/5-Workshop/5.4-Publish-and-load-data/deploy-web.png) -->
+![Lần làm mới cache đã hoàn tất trong lịch sử CloudFront](/images/5-Workshop/5.4-Publish-and-load-data/deploy-web.png)
 
 #### 2. Nạp dữ liệu lịch sử (backfill)
 
@@ -43,7 +43,7 @@ Kết quả đúng có dạng `"citiesOk": 34, "citiesFailed": []`, kèm `"files
 
 Mở **S3 → data bucket → `raw/air_quality/`**. Mỗi `city=.../dt=YYYY-MM-DD/` chứa một tệp `data.jsonl`, mỗi dòng ứng với một giờ. Một ngày lịch sử đầy đủ có 24 dòng. Trong lần kiểm tra trên AWS, nhóm đếm được **3.060 khóa** cho 34 điểm từ 14/09 đến 12/12/2026. [Kết quả kiểm kê S3](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-<!-- ![Dữ liệu thô trên S3](/images/5-Workshop/5.4-Publish-and-load-data/s3-raw.png) -->
+![Mẫu sáu khóa S3 theo ngày của Hà Nội](/images/5-Workshop/5.4-Publish-and-load-data/s3-raw.png)
 
 Cả hai bucket đều **chặn truy cập công khai**. Thử mở trực tiếp URL S3 của một object sẽ nhận lỗi `AccessDenied`; người xem chỉ truy cập được qua CloudFront.
 
@@ -59,4 +59,4 @@ Ngày 15/12/2026, nhóm kiểm tra dashboard ở 1.440 px và 375 px. Cả hai c
 
 Mở **EventBridge → Scheduler → Schedules → `aqi-pipeline-hourly`**: biểu thức `cron(5 * * * ? *)`, múi giờ `Asia/Ho_Chi_Minh`, trạng thái **Enabled**. Sau vài giờ, dòng "Cập nhật lúc" trên dashboard sẽ tự đổi theo từng giờ.
 
-<!-- ![Lịch EventBridge Scheduler](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png) -->
+![Trạng thái và biểu thức lịch từ AWS CLI](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png)

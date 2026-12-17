@@ -8,12 +8,7 @@ pre : " <b> 5.1. </b> "
 
 #### The problem
 
-People in Vietnam's big cities often want to know "is the air OK today?" before going out, but the data is spread across many apps and the history is hard to look back on. This workshop builds a small, low-cost, automated system that:
-
-+ Every hour fetches air-quality values (US AQI, PM2.5, PM10, CO, NO₂, SO₂, O₃) at 34 locations, one for each province or city.
-+ Keeps the full history for SQL analysis.
-+ Shows a public dashboard: current AQI, hourly trend, peak pollution hours over 7 days and a comparison table of all locations.
-+ Sends an email when AQI goes above a threshold or when the pipeline stops working.
+Alongside the latest AQI, we wanted to answer two questions from the stored data. At what time of day is PM2.5 usually highest? Over the 90 days we backfilled, how often did each location exceed the 24-hour PM2.5 reference level? The dashboard shows recent trends, and Athena queries the daily history for questions that need a longer period.
 
 **Data source:** the [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api), no API key required. This is **CAMS atmospheric model data**, not ground-station readings, so it is for reference only and is not medical advice.
 
@@ -49,4 +44,4 @@ Data flow:
 
 #### Why not EC2?
 
-The workload is tiny (one short run every hour), so a server running 24/7 would be wasteful and would need patching and backups. With Lambda and S3 you only pay while the code runs, it scales on its own, and there is no server to manage. The website is static, so S3 + CloudFront is enough and no web server is needed.
+Ingest runs once an hour. We use Lambda to process the data, S3 to keep the history, and CloudFront to serve the site files. To add a monitoring location, we update the location catalog and reuse the same schedule.

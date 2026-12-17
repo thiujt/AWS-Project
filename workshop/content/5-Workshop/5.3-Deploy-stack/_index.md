@@ -32,7 +32,9 @@ sam validate --lint --profile fcaj-workshop --region ap-southeast-2
 sam build --profile fcaj-workshop --region ap-southeast-2
 ```
 
-<!-- ![sam validate and sam build](/images/5-Workshop/5.3-Deploy-stack/sam-build.png) -->
+When saving the output on Windows, we hit an encoding error on a path with Vietnamese characters. Setting `PYTHONUTF8=1` for the terminal session let both validation and build finish successfully.
+
+![Local SAM validation and build output excerpt](/images/5-Workshop/5.3-Deploy-stack/sam-build.png)
 
 #### 3. Review the change set and deploy
 
@@ -52,16 +54,16 @@ The first deployment takes about **5–15 minutes**, mostly waiting for the Clou
 
 After Gate B, open **CloudFormation → Change sets**, select the approved change set and choose **Execute change set**. When the stack completes, open **Outputs** and note `WebsiteUrl`, `IngestFunctionName` and `OpsDashboardUrl`.
 
-<!-- ![Stack outputs](/images/5-Workshop/5.3-Deploy-stack/outputs.png) -->
+![Selected stack outputs from AWS CLI](/images/5-Workshop/5.3-Deploy-stack/outputs.png)
 
 #### 4. Check in the console
 
 Open **CloudFormation → Stacks → `aqi-pipeline`**: the status must be `CREATE_COMPLETE`, and the **Resources** tab lists every resource.
 
-<!-- ![Stack in CloudFormation](/images/5-Workshop/5.3-Deploy-stack/cloudformation.png) -->
+![Stack status and resources from AWS CLI](/images/5-Workshop/5.3-Deploy-stack/cloudformation.png)
 
 #### 5. Confirm the SNS email
 
-AWS sends an **"AWS Notification - Subscription Confirmation"** email to `AlertEmail`. Open it and click **Confirm subscription**. If you skip this, the alarms still work but you will not receive any email.
+Open the **AWS Notification - Subscription Confirmation** email sent to `AlertEmail` and choose **Confirm subscription**. Reading the topic afterwards showed one confirmed email subscription and zero pending.
 
-<!-- ![SNS subscription confirmed](/images/5-Workshop/5.3-Deploy-stack/sns-confirm.png) -->
+![Confirmed email subscription counts from AWS CLI](/images/5-Workshop/5.3-Deploy-stack/sns-confirm.png)

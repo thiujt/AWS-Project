@@ -8,13 +8,13 @@ pre : " <b> 5.6. </b> "
 
 #### 1. Logs
 
-Mở **CloudWatch → Log groups → `/aws/lambda/aqi-pipeline-ingest`** (giữ log 14 ngày). Lambda ghi log dạng JSON có cấu trúc: mỗi thành phố một sự kiện `city_ingested` (số bản ghi, số file đã ghi, thời gian xử lý) hoặc `city_failed` (lý do lỗi), và cuối mỗi lần chạy một sự kiện `run_completed` tổng kết.
+Mở **CloudWatch → Log groups → `/aws/lambda/aqi-pipeline-ingest`**. Để kiểm tra một lượt theo lịch, tìm `run_completed` và đọc số điểm thành công, số điểm lỗi, số tệp đã ghi. Lượt 12:05 ngày 17/12 ghi đủ 34 điểm và 68 tệp. Khi cần xem một điểm lỗi, lọc thêm sự kiện `city_failed` theo mã địa điểm. Log được giữ 14 ngày.
 
-<!-- ![CloudWatch Logs](/images/5-Workshop/5.6-Monitoring-and-alarms/logs.png) -->
+![Trích log run_completed của một lượt theo giờ](/images/5-Workshop/5.6-Monitoring-and-alarms/logs.png)
 
 #### 2. Metrics (Embedded Metric Format)
 
-Lambda không gọi API `PutMetricData`. Thay vào đó nó in ra log một dòng JSON theo **Embedded Metric Format**, và CloudWatch tự tách thành metric. Cách này rẻ hơn, nhanh hơn và không cần thêm quyền IAM.
+Lambda ghi một dòng JSON theo **Embedded Metric Format (EMF)**. CloudWatch đọc dòng đó để tạo metric. Role Lambda dùng quyền ghi log hiện có cho bước này.
 
 | Metric (namespace `AQIPipeline`) | Ý nghĩa |
 |---|---|
@@ -22,13 +22,13 @@ Lambda không gọi API `PutMetricData`. Thay vào đó nó in ra log một dòn
 | `CitiesFailed` | Số thành phố lỗi trong lần chạy |
 | `DataAgeMinutes` | Số phút từ giờ dữ liệu mới nhất tới hiện tại |
 
-<!-- ![Metrics trong CloudWatch](/images/5-Workshop/5.6-Monitoring-and-alarms/metrics.png) -->
+![Các giá trị City của metric USAQI trên CloudWatch](/images/5-Workshop/5.6-Monitoring-and-alarms/metrics.png)
 
 #### 3. Dashboard vận hành
 
 Mở `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**) gồm: AQI cao nhất mỗi giờ của 5 thành phố lớn, trạng thái các alarm, số lần chạy và lỗi của Lambda, sức khoẻ pipeline (thành phố lỗi, độ tươi dữ liệu) và các log lỗi gần đây.
 
-<!-- ![CloudWatch dashboard](/images/5-Workshop/5.6-Monitoring-and-alarms/ops-dashboard.png) -->
+![Danh sách widget của dashboard CloudWatch từ AWS CLI](/images/5-Workshop/5.6-Monitoring-and-alarms/ops-dashboard.png)
 
 #### 4. Alarms
 
@@ -47,7 +47,7 @@ Lần thử bản đầu trên AWS QA báo `ALARM` sau khoảng **4 giờ 1 phú
 
 Mọi alarm gửi email qua SNS cả khi chuyển sang **ALARM** lẫn khi trở lại **OK**.
 
-<!-- ![Danh sách alarm](/images/5-Workshop/5.6-Monitoring-and-alarms/alarms.png) -->
+![Trạng thái tám alarm từ AWS CLI](/images/5-Workshop/5.6-Monitoring-and-alarms/alarms.png)
 
 #### 5. Thử cảnh báo
 

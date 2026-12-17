@@ -21,7 +21,7 @@ pre : " <b> 5.7. </b> "
 | SNS | 100 email | 0,00 |
 | **Tổng** | | **≈ 6,21** |
 
-<!-- ![AWS Pricing Calculator](/images/5-Workshop/5.7-Cost-and-security/pricing-calculator.png) -->
+![Kết quả xuất Pricing Calculator của Phase 0](/images/5-Workshop/5.7-Cost-and-security/pricing-calculator.png)
 
 **Nhận xét:** khoảng 96% chi phí đến từ CloudWatch, chủ yếu là **dashboard ($3/tháng)** và custom metric. Phần xử lý dữ liệu (Lambda, S3, Athena) chưa tới $0,10/tháng. Nếu cần giảm chi phí, có thể bỏ CloudWatch dashboard và chỉ giữ các alarm quan trọng.
 
