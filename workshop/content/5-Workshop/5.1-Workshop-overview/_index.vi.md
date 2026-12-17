@@ -19,18 +19,14 @@ Người dân ở các thành phố lớn của Việt Nam thường muốn bi�
 
 #### Kiến trúc
 
-![Sơ đồ kiến trúc](/images/5-Workshop/5.1-Workshop-overview/architecture.png)
-
-{{% notice info %}}
-Sơ đồ do nhóm tự vẽ bằng draw.io với AWS Architecture Icons. File gốc `.drawio` và bản xuất `.xml` nằm trong repo dự án.
-{{% /notice %}}
+<!-- ![Sơ đồ kiến trúc](/images/5-Workshop/5.1-Workshop-overview/architecture.png) -->
 
 Luồng dữ liệu:
 
 1. **Amazon EventBridge Scheduler** gọi Lambda vào **phút 05 mỗi giờ** (múi giờ `Asia/Ho_Chi_Minh`).
 2. **AWS Lambda** (Node.js 22, Arm64) gọi Open-Meteo cho 34 điểm theo từng nhóm 8 điểm song song, kiểm tra dữ liệu, rồi:
    + ghi dữ liệu thô dạng **JSON Lines** vào **S3 data bucket** theo khoá `raw/air_quality/city=<thành phố>/dt=<ngày>/data.jsonl`;
-   + ghi một file tổng hợp `data/dashboard.json` vào **S3 web bucket**;
+   + ghi `data/dashboard.json` vào **S3 web bucket** sau một lượt có dữ liệu hợp lệ. Nếu cả 34 điểm đều lỗi, bản đã xuất bản được giữ lại;
    + ghi log và metric (EMF) vào **CloudWatch**.
 3. **Amazon CloudFront** phục vụ website (HTML, CSS, JS và `dashboard.json`) từ web bucket private qua **OAC**, chỉ qua HTTPS.
 4. **Amazon Athena** truy vấn data bucket bằng SQL, dùng bảng `air_quality_hourly` trong **AWS Glue Data Catalog** với partition projection (không cần crawler).

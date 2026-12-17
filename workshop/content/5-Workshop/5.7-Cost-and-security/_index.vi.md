@@ -21,15 +21,15 @@ pre : " <b> 5.7. </b> "
 | SNS | 100 email | 0,00 |
 | **Tổng** | | **≈ 6,21** |
 
-![AWS Pricing Calculator](/images/5-Workshop/5.7-Cost-and-security/pricing-calculator.png)
+<!-- ![AWS Pricing Calculator](/images/5-Workshop/5.7-Cost-and-security/pricing-calculator.png) -->
 
 **Nhận xét:** khoảng 96% chi phí đến từ CloudWatch, chủ yếu là **dashboard ($3/tháng)** và custom metric. Phần xử lý dữ liệu (Lambda, S3, Athena) chưa tới $0,10/tháng. Nếu cần giảm chi phí, có thể bỏ CloudWatch dashboard và chỉ giữ các alarm quan trọng.
 
 **Khi mở rộng lên 34 điểm**, nhóm ước tính **khoảng $7,19** cho 30 ngày có một lần backfill 90 ngày. Phần tăng thêm đến từ CloudFront (file dữ liệu lớn hơn, +$0,60), S3 PUT (+$0,26), log CloudWatch (+$0,07) và thời gian chạy Lambda (+$0,06). Số custom metric và alarm giữ nguyên vì chỉ 5 thành phố lớn có metric `USAQI` riêng.
 
-**Chi phí thực tế** (điền sau khi chạy): ảnh **Billing → Bills** hoặc **Cost Explorer** lọc theo khoảng thời gian chạy workshop.
+Chi phí thực tế của tuần đầu sẽ được bổ sung sau đợt đo bảy ngày chạy liên tục. Khi đối chiếu, dùng **Billing → Bills** hoặc **Cost Explorer** cho đúng khoảng thời gian và ghi rõ số liệu trước hay sau credits. [Giả định dự toán 34 điểm](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện)
 
-![Chi phí thực tế](/images/5-Workshop/5.7-Cost-and-security/billing.png)
+<!-- ![Chi phí thực tế](/images/5-Workshop/5.7-Cost-and-security/billing.png) -->
 
 #### Bảo mật
 
@@ -40,7 +40,7 @@ pre : " <b> 5.7. </b> "
 | S3 private | Bật **Block Public Access**, mã hoá **SSE-S3**, `BucketOwnerEnforced`, và bucket policy **từ chối mọi request không dùng TLS**. |
 | Website qua CloudFront | Chỉ CloudFront (qua **OAC**, ký mọi request) mới đọc được web bucket. Chỉ phục vụ HTTPS. |
 | Security headers | CloudFront gắn **Content-Security-Policy** chặt (`default-src 'self'`), HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`. Website không tải script, font hay dữ liệu từ bên ngoài. |
-| Giới hạn chi phí | AWS Budget có cảnh báo, Athena workgroup giới hạn 10 MB mỗi truy vấn, log giữ 14 ngày, kết quả Athena tự xoá sau 7 ngày. |
+| Giới hạn chi phí | AWS Budget có cảnh báo, Athena workgroup giới hạn 10 MiB mỗi truy vấn, log giữ 14 ngày, kết quả Athena tự xoá sau 7 ngày. |
 
 #### Đối chiếu AWS Well-Architected
 
@@ -51,4 +51,4 @@ pre : " <b> 5.7. </b> "
 | Reliability | Gọi API có timeout và thử lại; một thành phố lỗi không làm hỏng cả lần chạy; ghi lại cả ngày nên tự sửa dữ liệu thiếu; alarm `heartbeat` phát hiện pipeline ngừng. |
 | Performance Efficiency | Lambda Arm64; 34 điểm gọi song song theo nhóm 8; website tĩnh có cache tại edge; Athena chỉ đọc đúng phân vùng. |
 | Cost Optimization | Serverless trả theo mức dùng, không có máy chủ chạy 24/7; giới hạn quét Athena; vòng đời cho log và kết quả truy vấn. |
-| Sustainability | Không có tài nguyên chạy không tải; Arm64 tiết kiệm năng lượng hơn x86. |
+| Sustainability | Lambda chạy theo lịch, website phục vụ từ bộ nhớ đệm CloudFront và Athena chỉ đọc các phân vùng cần thiết. |

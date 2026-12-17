@@ -14,7 +14,7 @@ node scripts/deploy-web.mjs
 
 The script uploads only allow-listed files (`index.html`, `about.html` and the `assets/` folder) to the web bucket with the right `Content-Type` and `Cache-Control`, then creates a **CloudFront invalidation** so viewers get the new version. `data/dashboard.json` is written by Lambda, so the script never touches it.
 
-![deploy-web output](/images/5-Workshop/5.4-Publish-and-load-data/deploy-web.png)
+<!-- ![deploy-web output](/images/5-Workshop/5.4-Publish-and-load-data/deploy-web.png) -->
 
 #### 2. Load historical data (backfill)
 
@@ -24,7 +24,7 @@ node scripts/backfill.mjs
 
 The script invokes Lambda in `backfill` mode in 30-day chunks and groups of up to 8 locations, and by default loads about the **last 90 days** (ending the day before yesterday, because the hourly job owns yesterday and today). It is safe to re-run: each day is overwritten as a whole, so there are no duplicates. For 34 locations and 90 days the script makes 15 Lambda invocations and creates 3,060 partitions.
 
-![backfill output](/images/5-Workshop/5.4-Publish-and-load-data/backfill.png)
+<!-- ![backfill output](/images/5-Workshop/5.4-Publish-and-load-data/backfill.png) -->
 
 #### 3. Run one hourly job now
 
@@ -41,9 +41,9 @@ A good result contains `"citiesOk": 34, "citiesFailed": []`, along with `"filesW
 
 #### 4. Check the data in S3
 
-Open **S3 → data bucket → `raw/air_quality/`**: each city has a `city=...` folder, and inside are `dt=YYYY-MM-DD/` folders holding `data.jsonl` (24 lines, one per hour).
+Open **S3 → data bucket → `raw/air_quality/`**. Each `city=.../dt=YYYY-MM-DD/` partition contains one `data.jsonl` file, with one line for each hour. A complete historical day has 24 lines. During AWS verification, the team counted **3,060 keys** for all 34 locations from 14 September to 12 December 2026. [S3 inventory results](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-![Raw data in S3](/images/5-Workshop/5.4-Publish-and-load-data/s3-raw.png)
+<!-- ![Raw data in S3](/images/5-Workshop/5.4-Publish-and-load-data/s3-raw.png) -->
 
 Both buckets **block public access**. Opening an object's S3 URL directly returns `AccessDenied`; viewers can only reach the site through CloudFront.
 
@@ -51,10 +51,12 @@ Both buckets **block public access**. Opening an object's S3 URL directly return
 
 Open `WebsiteUrl` (looks like `https://dxxxxxxxxxxxx.cloudfront.net`). The dashboard shows the selected location's current AQI, a map and a comparison table of the 34 locations, the hourly trend (24 hours, 3 days or the full 7 days) and peak pollution hours, with a Vietnamese/English switch.
 
-![Dashboard on CloudFront](/images/5-Workshop/5.4-Publish-and-load-data/dashboard.png)
+On 15 December 2026, the team checked the dashboard at 1,440 px and 375 px. Both layouts showed all 34 locations and let us select a location to view its trend. Direct access to either S3 bucket returned `403`. [Live CloudFront dashboard](https://d24mmvmp0on6hb.cloudfront.net/) · [Desktop and mobile checks](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/PHASE-6-7-CHECKLIST.md#phase-6--dashboard-cloudfront)
+
+![CloudFront dashboard for 34 locations captured on 15 December 2026](/images/5-Workshop/5.4-Publish-and-load-data/dashboard.png)
 
 #### 6. Check the hourly schedule
 
 Open **EventBridge → Scheduler → Schedules → `aqi-pipeline-hourly`**: expression `cron(5 * * * ? *)`, time zone `Asia/Ho_Chi_Minh`, state **Enabled**. After a few hours, the "Updated at" line on the dashboard changes every hour on its own.
 
-![EventBridge Scheduler schedule](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png)
+<!-- ![EventBridge Scheduler schedule](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png) -->

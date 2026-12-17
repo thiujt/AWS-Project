@@ -6,12 +6,12 @@ chapter : false
 pre : " <b> 5.8. </b> "
 ---
 
-Congratulations on finishing the workshop! You built a complete serverless data pipeline: automatic hourly ingest, an S3 data lake, Athena analysis, a public dashboard on CloudFront, and alerts through CloudWatch + SNS.
+Follow this procedure after capturing the demo evidence and getting the team's approval to remove the stack. Evidence from cleaning up the production stack will be added after that work takes place.
 
 #### Delete every resource
 
 ```bash
-node scripts/cleanup.mjs
+node scripts/cleanup.mjs --stack aqi-pipeline --profile fcaj-workshop --region ap-southeast-2
 ```
 
 The script asks you to **type the stack name** to confirm, then runs 4 steps:
@@ -21,7 +21,7 @@ The script asks you to **type the stack name** to confirm, then runs 4 steps:
 3. Deletes the `aqi-pipeline` stack and waits until it is gone. CloudFront takes about **5–15 minutes**.
 4. Checks that the stack has been deleted.
 
-![cleanup output](/images/5-Workshop/5.8-Cleanup/cleanup.png)
+<!-- ![cleanup output](/images/5-Workshop/5.8-Cleanup/cleanup.png) -->
 
 #### Double-check in the console
 
@@ -29,10 +29,10 @@ The script asks you to **type the stack name** to confirm, then runs 4 steps:
 + **S3:** the stack's two buckets are gone.
 + **CloudFront:** the workshop distribution is gone.
 + **CloudWatch:** no `aqi-pipeline-*` alarms and no `aqi-pipeline-ops` dashboard.
-+ **SAM artifacts:** if you no longer use SAM, delete the `aws-sam-cli-managed-default` stack (and its artifacts bucket) that `sam deploy` created.
++ **SAM artifacts:** check whether `aws-sam-cli-managed-default` and its artifacts bucket are shared before proposing a separate cleanup.
 
-![Stack deleted](/images/5-Workshop/5.8-Cleanup/stack-deleted.png)
+<!-- ![Stack deleted](/images/5-Workshop/5.8-Cleanup/stack-deleted.png) -->
 
 #### After 24–48 hours
 
-Open **Billing → Bills** to make sure no more charges appear. If you no longer need it, delete the AWS Budget `fcaj-workshop-monthly`.
+Review **Billing → Bills** after 24–48 hours and save the result. Retain the `fcaj-workshop-monthly` Budget and the account Spend Limit defined for the project. [Cleanup checklist](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#4-rollback-và-cleanup-khi-có-phê-duyệt)

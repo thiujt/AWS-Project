@@ -12,7 +12,9 @@ pre: " <b> 5. </b> "
 
 Workshop này xây dựng một **pipeline dữ liệu serverless** thu thập chất lượng không khí theo giờ tại 34 điểm đại diện cho 34 tỉnh, thành của Việt Nam, lưu vào **data lake trên Amazon S3**, phân tích bằng **Amazon Athena** và hiển thị trên một **dashboard công khai qua Amazon CloudFront**. Toàn bộ hệ thống được giám sát bằng **Amazon CloudWatch** và gửi cảnh báo qua **Amazon SNS**.
 
-Hệ thống không dùng máy chủ (không EC2): mọi thành phần đều là dịch vụ managed, chi phí theo mức sử dụng, và toàn bộ hạ tầng được mô tả bằng **AWS SAM** (Infrastructure as Code) nên có thể tạo lại hoặc xoá sạch bằng vài lệnh.
+Hạ tầng được khai báo bằng **AWS SAM** để nhóm có thể dựng lại cùng cấu hình tại Sydney (`ap-southeast-2`). Qua [dashboard của dự án](https://d24mmvmp0on6hb.cloudfront.net/), bạn có thể chọn một điểm trên bản đồ và đối chiếu AQI mới nhất với diễn biến theo giờ.
+
+Trong lần triển khai của nhóm ngày 14/12/2026, Lambda ghi dữ liệu cho đủ 34 điểm theo lịch, đợt backfill 90 ngày tạo đủ 3.060 phân vùng và bảy truy vấn Athena chạy thành công. Các mục bên dưới ghi lại cách thực hiện và kết quả đã xác minh. [Hồ sơ triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
 Sau workshop, bạn sẽ biết cách:
 

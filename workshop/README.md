@@ -2,7 +2,7 @@
 
 Thư mục này chứa **mục 5 – Workshop** của báo cáo thực tập FCAJ, viết sẵn theo đúng cấu trúc template Hugo (`hugo-theme-learn`), **song ngữ**: `_index.vi.md` (tiếng Việt) và `_index.md` (tiếng Anh).
 
-Nội dung bám theo dự án thật: lệnh, tên tài nguyên, tham số và chi phí lấy từ `air-quality-pipeline/` (SAM template, scripts, `docs/COST.md`). Trang 5.3–5.8 đồng thời là **hướng dẫn deploy từng bước**: người deploy làm theo và chụp ảnh ở đúng các chỗ đã đánh dấu.
+Nội dung bám theo dự án thật. Bản nháp ngày 17/12/2026 đã bổ sung triển khai 34 điểm tại Sydney, backfill 90 ngày, kết quả Athena, kiểm thử desktop/mobile và kết quả CloudWatch → SNS. Mục Heartbeat ghi rõ kết quả của alarm thử tại Sydney và cấu hình production ở lần kiểm tra. [Nghiệm thu triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026) · [Kiểm thử Phase 6–7](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/PHASE-6-7-CHECKLIST.md)
 
 ```
 workshop/
@@ -23,7 +23,8 @@ workshop/
 
 1. Trong site Hugo cá nhân (tạo từ template FCAJ), **xoá** thư mục mẫu `content/5-Workshop/` (bài VPC endpoint) và `static/images/5-Workshop/`.
 2. Chép `workshop/content/5-Workshop/` và `workshop/static/images/5-Workshop/` vào đúng vị trí tương ứng.
-3. Chạy `hugo server` để xem trước. Ảnh nào chưa có sẽ hiện thành ảnh hỏng cho tới khi bạn đặt file vào.
+3. Chạy `hugo server` bằng phiên bản Hugo của template FCAJ (`0.134.3`) để xem trước cả hai ngôn ngữ.
+4. Khi có ảnh đã che thông tin cần thiết, chép vào đường dẫn trong bảng rồi bỏ `<!--` và `-->` ở dòng ảnh tương ứng trong cả hai bản ngôn ngữ. Những dòng ảnh còn chờ được đặt trong chú thích Markdown để bản xem trước hiển thị các ảnh đã có.
 
 ## Lưu ý quan trọng
 
@@ -34,7 +35,7 @@ workshop/
 
 ## Danh sách ảnh cần chụp (27 ảnh)
 
-Đặt file đúng tên và thư mục dưới `static/images/5-Workshop/`. Đánh dấu khi xong.
+Đặt file đúng tên và thư mục dưới `static/images/5-Workshop/`. Hiện có **2/27 ảnh** trong thư mục này. Số liệu Billing tuần đầu, sơ đồ nộp và ảnh cleanup sẽ bổ sung theo tiến độ nghiệm thu.
 
 | | File | Chụp gì | Khi nào |
 |---|---|---|---|
@@ -42,7 +43,7 @@ workshop/
 | ☐ | `5.2-Prerequisite/sts-identity.png` | Kết quả `aws sts get-caller-identity` (che Account ID) | Trước khi deploy |
 | ☐ | `5.2-Prerequisite/budget.png` | AWS Budget `fcaj-workshop-monthly` với 2 cảnh báo $5/$10 | Trước khi deploy |
 | ☐ | `5.2-Prerequisite/npm-test.png` | Terminal chạy `npm test`, tất cả pass | Bất kỳ lúc nào |
-| ☑ | `5.2-Prerequisite/local-dashboard.png` | Dashboard chạy trên máy (`dev-server --live`) | **Đã có sẵn** |
+| ☑ | `5.2-Prerequisite/local-dashboard.png` | Dashboard bản thử nghiệm năm điểm chạy trên máy, chụp ngày 04/12 | **Đã có sẵn** |
 | ☐ | `5.3-Deploy-stack/sam-build.png` | `sam validate --lint` và `sam build` thành công | Lúc deploy |
 | ☐ | `5.3-Deploy-stack/changeset.png` | Danh sách tài nguyên trong change set trước khi gõ `y` | Lúc deploy |
 | ☐ | `5.3-Deploy-stack/outputs.png` | Outputs của stack sau khi deploy | Lúc deploy |
@@ -51,7 +52,7 @@ workshop/
 | ☐ | `5.4-Publish-and-load-data/deploy-web.png` | Kết quả `node scripts/deploy-web.mjs` | Sau deploy |
 | ☐ | `5.4-Publish-and-load-data/backfill.png` | Kết quả `node scripts/backfill.mjs` | Sau deploy |
 | ☐ | `5.4-Publish-and-load-data/s3-raw.png` | S3 data bucket: các thư mục `city=.../dt=...` | Sau backfill |
-| ☐ | `5.4-Publish-and-load-data/dashboard.png` | Dashboard mở qua `WebsiteUrl` (thấy rõ địa chỉ CloudFront) | Sau backfill |
+| ☑ | `5.4-Publish-and-load-data/dashboard.png` | Dashboard CloudFront 34 điểm chụp ngày 15/12. Đường dẫn công khai nằm trong mục 5.4 | Sau backfill |
 | ☐ | `5.4-Publish-and-load-data/scheduler.png` | EventBridge Scheduler `aqi-pipeline-hourly` đang Enabled | Sau deploy |
 | ☐ | `5.5-Query-with-Athena/workgroup.png` | Athena chọn workgroup `aqi-pipeline-wg`, database `aqi_db` | Sau backfill |
 | ☐ | `5.5-Query-with-Athena/q1.png` | Kết quả Q1 (thấy dòng Data scanned) | Sau backfill |

@@ -19,18 +19,14 @@ People in Vietnam's big cities often want to know "is the air OK today?" before 
 
 #### Architecture
 
-![Architecture diagram](/images/5-Workshop/5.1-Workshop-overview/architecture.png)
-
-{{% notice info %}}
-The team drew this diagram in draw.io with the AWS Architecture Icons. The `.drawio` source and the `.xml` export are in the project repository.
-{{% /notice %}}
+<!-- ![Architecture diagram](/images/5-Workshop/5.1-Workshop-overview/architecture.png) -->
 
 Data flow:
 
 1. **Amazon EventBridge Scheduler** invokes the Lambda function at **minute 05 of every hour** (time zone `Asia/Ho_Chi_Minh`).
 2. **AWS Lambda** (Node.js 22, Arm64) calls Open-Meteo for the 34 locations in parallel batches of 8, validates the data, then:
    + writes raw **JSON Lines** to the **S3 data bucket** under `raw/air_quality/city=<city>/dt=<date>/data.jsonl`;
-   + writes one summary file, `data/dashboard.json`, to the **S3 web bucket**;
+   + writes `data/dashboard.json` to the **S3 web bucket** after a run with valid data. If all 34 locations fail, the published snapshot stays in place;
    + writes logs and metrics (EMF) to **CloudWatch**.
 3. **Amazon CloudFront** serves the website (HTML, CSS, JS and `dashboard.json`) from the private web bucket through **OAC**, over HTTPS only.
 4. **Amazon Athena** queries the data bucket with SQL, using the `air_quality_hourly` table in the **AWS Glue Data Catalog** with partition projection (no crawler needed).

@@ -28,38 +28,40 @@ Mở `samconfig.toml`, thay `you@example.com` bằng email nhận cảnh báo. F
 #### 2. Kiểm tra và build
 
 ```bash
-sam validate --lint
-sam build
+sam validate --lint --profile fcaj-workshop --region ap-southeast-2
+sam build --profile fcaj-workshop --region ap-southeast-2
 ```
 
-![sam validate và sam build](/images/5-Workshop/5.3-Deploy-stack/sam-build.png)
+<!-- ![sam validate và sam build](/images/5-Workshop/5.3-Deploy-stack/sam-build.png) -->
 
-#### 3. Triển khai
+#### 3. Kiểm tra change set và triển khai
+
+**Gate A** là phê duyệt chuẩn bị artifact và tạo change set. Sau khi được duyệt, chạy:
 
 ```bash
-sam deploy
+sam deploy --no-execute-changeset --profile fcaj-workshop --region ap-southeast-2
 ```
 
-SAM hiển thị danh sách tài nguyên sẽ tạo (change set). Kiểm tra rồi nhập `y` để xác nhận.
+Đối chiếu stack, Region, tham số và các thao tác thêm, thay thế hoặc xóa. **Gate B** là phê duyệt thực thi đúng change set đã xem. Ở lần triển khai ngày 14/12/2026, change set thêm 26 tài nguyên, với 0 thao tác xóa và 0 thao tác thay thế. Chủ dự án duyệt riêng cả hai bước. [Quy trình và kết quả triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md)
 
-![Change set](/images/5-Workshop/5.3-Deploy-stack/changeset.png)
+<!-- ![Change set](/images/5-Workshop/5.3-Deploy-stack/changeset.png) -->
 
 {{% notice note %}}
 Lần đầu mất khoảng **5–15 phút**, phần lớn là chờ CloudFront distribution được tạo.
 {{% /notice %}}
 
-Khi xong, SAM in ra các **Outputs** của stack. Ghi lại `WebsiteUrl`, `IngestFunctionName` và `OpsDashboardUrl`.
+Sau Gate B, mở **CloudFormation → Change sets**, chọn đúng change set đã duyệt và chọn **Execute change set**. Khi stack hoàn tất, mở **Outputs** và ghi lại `WebsiteUrl`, `IngestFunctionName` và `OpsDashboardUrl`.
 
-![Outputs của stack](/images/5-Workshop/5.3-Deploy-stack/outputs.png)
+<!-- ![Outputs của stack](/images/5-Workshop/5.3-Deploy-stack/outputs.png) -->
 
 #### 4. Kiểm tra trên Console
 
 Mở **CloudFormation → Stacks → `aqi-pipeline`**: trạng thái phải là `CREATE_COMPLETE`, tab **Resources** liệt kê toàn bộ tài nguyên.
 
-![Stack trên CloudFormation](/images/5-Workshop/5.3-Deploy-stack/cloudformation.png)
+<!-- ![Stack trên CloudFormation](/images/5-Workshop/5.3-Deploy-stack/cloudformation.png) -->
 
 #### 5. Xác nhận email SNS
 
 AWS gửi email **"AWS Notification - Subscription Confirmation"** tới địa chỉ `AlertEmail`. Mở email và bấm **Confirm subscription**. Nếu bỏ qua bước này, alarm vẫn chạy nhưng bạn sẽ không nhận được email.
 
-![Xác nhận đăng ký SNS](/images/5-Workshop/5.3-Deploy-stack/sns-confirm.png)
+<!-- ![Xác nhận đăng ký SNS](/images/5-Workshop/5.3-Deploy-stack/sns-confirm.png) -->

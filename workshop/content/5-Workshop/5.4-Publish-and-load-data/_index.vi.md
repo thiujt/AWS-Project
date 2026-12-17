@@ -14,7 +14,7 @@ node scripts/deploy-web.mjs
 
 Script chỉ upload các file được phép (`index.html`, `about.html`, thư mục `assets/`) vào web bucket với đúng `Content-Type` và `Cache-Control`, rồi tạo **CloudFront invalidation** để người xem nhận bản mới. Dữ liệu `data/dashboard.json` do Lambda ghi nên script không đụng tới.
 
-![Kết quả deploy-web](/images/5-Workshop/5.4-Publish-and-load-data/deploy-web.png)
+<!-- ![Kết quả deploy-web](/images/5-Workshop/5.4-Publish-and-load-data/deploy-web.png) -->
 
 #### 2. Nạp dữ liệu lịch sử (backfill)
 
@@ -24,7 +24,7 @@ node scripts/backfill.mjs
 
 Script gọi Lambda ở chế độ `backfill` theo từng đợt 30 ngày và từng nhóm tối đa 8 điểm, mặc định lấy khoảng **90 ngày** gần nhất (kết thúc ở hôm kia, vì hôm qua và hôm nay do lịch chạy mỗi giờ phụ trách). Chạy lại nhiều lần vẫn an toàn: mỗi ngày được ghi đè trọn vẹn, không bị trùng dữ liệu. Với 34 điểm và 90 ngày, script gọi Lambda 15 lượt và tạo 3.060 phân vùng.
 
-![Kết quả backfill](/images/5-Workshop/5.4-Publish-and-load-data/backfill.png)
+<!-- ![Kết quả backfill](/images/5-Workshop/5.4-Publish-and-load-data/backfill.png) -->
 
 #### 3. Chạy ngay một lần theo giờ
 
@@ -41,9 +41,9 @@ Kết quả đúng có dạng `"citiesOk": 34, "citiesFailed": []`, kèm `"files
 
 #### 4. Kiểm tra dữ liệu trên S3
 
-Mở **S3 → data bucket → `raw/air_quality/`**: mỗi thành phố có một thư mục `city=...`, bên trong là các thư mục `dt=YYYY-MM-DD/` chứa `data.jsonl` (24 dòng, mỗi dòng một giờ).
+Mở **S3 → data bucket → `raw/air_quality/`**. Mỗi `city=.../dt=YYYY-MM-DD/` chứa một tệp `data.jsonl`, mỗi dòng ứng với một giờ. Một ngày lịch sử đầy đủ có 24 dòng. Trong lần kiểm tra trên AWS, nhóm đếm được **3.060 khóa** cho 34 điểm từ 14/09 đến 12/12/2026. [Kết quả kiểm kê S3](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-![Dữ liệu thô trên S3](/images/5-Workshop/5.4-Publish-and-load-data/s3-raw.png)
+<!-- ![Dữ liệu thô trên S3](/images/5-Workshop/5.4-Publish-and-load-data/s3-raw.png) -->
 
 Cả hai bucket đều **chặn truy cập công khai**. Thử mở trực tiếp URL S3 của một object sẽ nhận lỗi `AccessDenied`; người xem chỉ truy cập được qua CloudFront.
 
@@ -51,10 +51,12 @@ Cả hai bucket đều **chặn truy cập công khai**. Thử mở trực tiế
 
 Mở `WebsiteUrl` (dạng `https://dxxxxxxxxxxxx.cloudfront.net`). Dashboard hiển thị AQI hiện tại của điểm được chọn, bản đồ và bảng so sánh 34 tỉnh, thành, xu hướng theo giờ (24 giờ, 3 ngày hoặc toàn bộ 7 ngày) và giờ ô nhiễm cao điểm, có chuyển đổi tiếng Việt/tiếng Anh.
 
-![Dashboard trên CloudFront](/images/5-Workshop/5.4-Publish-and-load-data/dashboard.png)
+Ngày 15/12/2026, nhóm kiểm tra dashboard ở 1.440 px và 375 px. Cả hai có đủ 34 điểm và chọn được địa phương để xem xu hướng. Truy cập trực tiếp vào hai S3 bucket trả `403`. [Dashboard chạy trên CloudFront](https://d24mmvmp0on6hb.cloudfront.net/) · [Kết quả kiểm tra desktop và mobile](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/PHASE-6-7-CHECKLIST.md#phase-6--dashboard-cloudfront)
+
+![Dashboard CloudFront 34 điểm chụp ngày 15/12/2026](/images/5-Workshop/5.4-Publish-and-load-data/dashboard.png)
 
 #### 6. Kiểm tra lịch chạy mỗi giờ
 
 Mở **EventBridge → Scheduler → Schedules → `aqi-pipeline-hourly`**: biểu thức `cron(5 * * * ? *)`, múi giờ `Asia/Ho_Chi_Minh`, trạng thái **Enabled**. Sau vài giờ, dòng "Cập nhật lúc" trên dashboard sẽ tự đổi theo từng giờ.
 
-![Lịch EventBridge Scheduler](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png)
+<!-- ![Lịch EventBridge Scheduler](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png) -->

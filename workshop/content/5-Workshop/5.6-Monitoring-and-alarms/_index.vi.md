@@ -10,7 +10,7 @@ pre : " <b> 5.6. </b> "
 
 Mở **CloudWatch → Log groups → `/aws/lambda/aqi-pipeline-ingest`** (giữ log 14 ngày). Lambda ghi log dạng JSON có cấu trúc: mỗi thành phố một sự kiện `city_ingested` (số bản ghi, số file đã ghi, thời gian xử lý) hoặc `city_failed` (lý do lỗi), và cuối mỗi lần chạy một sự kiện `run_completed` tổng kết.
 
-![CloudWatch Logs](/images/5-Workshop/5.6-Monitoring-and-alarms/logs.png)
+<!-- ![CloudWatch Logs](/images/5-Workshop/5.6-Monitoring-and-alarms/logs.png) -->
 
 #### 2. Metrics (Embedded Metric Format)
 
@@ -22,13 +22,13 @@ Lambda không gọi API `PutMetricData`. Thay vào đó nó in ra log một dòn
 | `CitiesFailed` | Số thành phố lỗi trong lần chạy |
 | `DataAgeMinutes` | Số phút từ giờ dữ liệu mới nhất tới hiện tại |
 
-![Metrics trong CloudWatch](/images/5-Workshop/5.6-Monitoring-and-alarms/metrics.png)
+<!-- ![Metrics trong CloudWatch](/images/5-Workshop/5.6-Monitoring-and-alarms/metrics.png) -->
 
 #### 3. Dashboard vận hành
 
 Mở `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**) gồm: AQI cao nhất mỗi giờ của 5 thành phố lớn, trạng thái các alarm, số lần chạy và lỗi của Lambda, sức khoẻ pipeline (thành phố lỗi, độ tươi dữ liệu) và các log lỗi gần đây.
 
-![CloudWatch dashboard](/images/5-Workshop/5.6-Monitoring-and-alarms/ops-dashboard.png)
+<!-- ![CloudWatch dashboard](/images/5-Workshop/5.6-Monitoring-and-alarms/ops-dashboard.png) -->
 
 #### 4. Alarms
 
@@ -37,36 +37,30 @@ Mở `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**) gồm: AQI 
 | `aqi-pipeline-aqi-high-<thành phố>` (×5) | AQI lớn nhất vượt `AqiThreshold` (mặc định 150) trong 2 giờ liên tiếp |
 | `aqi-pipeline-lambda-errors` | Lambda bị lỗi |
 | `aqi-pipeline-cities-failed` | Có thành phố lấy dữ liệu thất bại |
-| `aqi-pipeline-heartbeat` | Trong 2 giờ 15 phút không có lần chạy nào báo dữ liệu mới hơn 3 giờ, tức là lỡ hai lượt chạy liên tiếp |
+| `aqi-pipeline-heartbeat` | Bản đang chạy được kiểm tra ngày 17/12 dùng hai kỳ một giờ với `DataAgeMinutes > 180`, coi kỳ thiếu dữ liệu là vượt ngưỡng |
 
 Alarm `heartbeat` coi **thiếu dữ liệu là có vấn đề**: nếu pipeline dừng thì không có metric, và "không có số liệu" không có nghĩa là "không khí sạch".
 
 {{% notice info %}}
-**Bài học của nhóm:** bản đầu tiên dùng 2 kỳ 1 giờ và `TreatMissingData: breaching`, nhưng khi thử thật thì alarm chỉ bật sau khoảng **4 giờ**. Lý do là khi thiếu điểm dữ liệu, CloudWatch tìm lùi xa hơn số kỳ đánh giá và dùng lại các điểm tốt cũ. Bản hiện tại dùng metric math `FILL(age, 181)` để điền giá trị vượt ngưỡng (180) vào mỗi kỳ 15 phút bị trống, và yêu cầu 9 kỳ liên tiếp. Lỡ một lượt chạy thì chưa báo động, lỡ hai lượt thì có.
+Lần thử bản đầu trên AWS QA báo `ALARM` sau khoảng **4 giờ 1 phút**. Bản sửa dùng `FILL(age, 181)` cho mỗi kỳ 15 phút bị trống và yêu cầu 9/9 kỳ vượt ngưỡng 180. Ngày 17/12/2026, alarm QA tại Sydney chuyển sang `ALARM` sau **2 giờ 15 phút 17 giây**, về `OK` khoảng **26 giây** sau điểm phục hồi rồi được xóa. Tại thời điểm kiểm tra, production vẫn dùng cấu hình cũ. [Bằng chứng kiểm thử lại T11](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/phase-6-7-evidence/qa-t11-retest-2026-12-17.json)
 {{% /notice %}}
 
 Mọi alarm gửi email qua SNS cả khi chuyển sang **ALARM** lẫn khi trở lại **OK**.
 
-![Danh sách alarm](/images/5-Workshop/5.6-Monitoring-and-alarms/alarms.png)
+<!-- ![Danh sách alarm](/images/5-Workshop/5.6-Monitoring-and-alarms/alarms.png) -->
 
 #### 5. Thử cảnh báo
 
-**Cách nhanh (chỉ mô phỏng trạng thái):** ép một alarm sang ALARM để kiểm tra email.
+Để thử đường gửi email, dùng alarm của stack đã được duyệt cho phép thử và gán tên alarm đó vào `TEST_ALARM_NAME`.
 
 ```bash
-aws cloudwatch set-alarm-state --alarm-name aqi-pipeline-aqi-high-hanoi \
+aws cloudwatch set-alarm-state --alarm-name "$TEST_ALARM_NAME" \
   --state-value ALARM --state-reason "Workshop test" \
   --profile fcaj-workshop --region ap-southeast-2
 ```
 
-Trong vài giây bạn nhận email "ALARM: aqi-pipeline-aqi-high-hanoi". Ở lần đánh giá kế tiếp, alarm tự trở lại trạng thái đúng theo dữ liệu thật.
+Sau khi CloudWatch đánh giá lại, đối chiếu **Alarm history** với email nhận được. Ngày 15/12, nhóm mô phỏng alarm AQI Hà Nội và xác nhận nhận đủ cả email `ALARM` và `OK` (T12). [Kết quả thử CloudWatch → SNS](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-![Email cảnh báo](/images/5-Workshop/5.6-Monitoring-and-alarms/alarm-email.png)
+<!-- ![Email cảnh báo](/images/5-Workshop/5.6-Monitoring-and-alarms/alarm-email.png) -->
 
-**Cách thật (pipeline ngừng chạy):** tắt lịch chạy rồi chờ. Khoảng 2 giờ 15 phút sau lượt chạy cuối, alarm `heartbeat` sẽ chuyển sang ALARM.
-
-```bash
-sam deploy --parameter-overrides AlertEmail=<email> ScheduleState=DISABLED
-```
-
-Sau khi kiểm tra xong, triển khai lại với `ScheduleState=ENABLED` để bật lại lịch chạy.
+Để đo riêng thời gian Heartbeat (T11), nhóm dùng alarm QA và metric riêng, tắt action gửi SNS. Sau điểm khỏe đầu tiên, nhóm để metric trống tới khi alarm chuyển sang `ALARM`, gửi điểm mới để xác minh `OK`, rồi xóa alarm tạm. Scheduler của stack chính tiếp tục chạy trong suốt phép thử.
