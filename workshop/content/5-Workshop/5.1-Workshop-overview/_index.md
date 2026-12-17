@@ -16,6 +16,8 @@ Alongside the latest AQI, we wanted to answer two questions from the stored data
 
 <!-- ![Architecture diagram](/images/5-Workshop/5.1-Workshop-overview/architecture.png) -->
 
+This reference covers the 34 locations and the data flow deployed in Sydney. Use the editable copy to review the diagram before the team signs off on the submission. [Download the draw.io reference](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.drawio)
+
 Data flow:
 
 1. **Amazon EventBridge Scheduler** invokes the Lambda function at **minute 05 of every hour** (time zone `Asia/Ho_Chi_Minh`).

@@ -46,7 +46,9 @@ sam deploy --no-execute-changeset --profile fcaj-workshop --region ap-southeast-
 
 Đối chiếu stack, Region, tham số và các thao tác thêm, thay thế hoặc xóa. **Gate B** là phê duyệt thực thi đúng change set đã xem. Ở lần triển khai ngày 14/12/2026, change set thêm 26 tài nguyên, với 0 thao tác xóa và 0 thao tác thay thế. Chủ dự án duyệt riêng cả hai bước. [Quy trình và kết quả triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md)
 
-<!-- ![Change set](/images/5-Workshop/5.3-Deploy-stack/changeset.png) -->
+Hình dưới dùng hồ sơ Gate A của lần triển khai, đối chiếu với số tài nguyên đọc được sau đó. CloudFormation trả `ChangeSetNotFound` khi tra lại change set đã thực thi.
+
+![Hồ sơ change set và đối chiếu CloudFormation](/images/5-Workshop/5.3-Deploy-stack/changeset.png)
 
 {{% notice note %}}
 Lần đầu mất khoảng **5–15 phút**, phần lớn là chờ CloudFront distribution được tạo.

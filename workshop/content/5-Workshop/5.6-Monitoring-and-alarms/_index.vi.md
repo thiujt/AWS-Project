@@ -61,6 +61,8 @@ aws cloudwatch set-alarm-state --alarm-name "$TEST_ALARM_NAME" \
 
 Sau khi CloudWatch đánh giá lại, đối chiếu **Alarm history** với email nhận được. Ngày 15/12, nhóm mô phỏng alarm AQI Hà Nội và xác nhận nhận đủ cả email `ALARM` và `OK` (T12). [Kết quả thử CloudWatch → SNS](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-<!-- ![Email cảnh báo](/images/5-Workshop/5.6-Monitoring-and-alarms/alarm-email.png) -->
+Hình dưới trích lịch sử hai lần đổi trạng thái và xác nhận của người nhận. Kết quả công khai đã bỏ địa chỉ email.
+
+![Lịch sử thử cảnh báo và xác nhận nhận hai email](/images/5-Workshop/5.6-Monitoring-and-alarms/alarm-email.png)
 
 Để đo riêng thời gian Heartbeat (T11), nhóm dùng alarm QA và metric riêng, tắt action gửi SNS. Sau điểm khỏe đầu tiên, nhóm để metric trống tới khi alarm chuyển sang `ALARM`, gửi điểm mới để xác minh `OK`, rồi xóa alarm tạm. Scheduler của stack chính tiếp tục chạy trong suốt phép thử.

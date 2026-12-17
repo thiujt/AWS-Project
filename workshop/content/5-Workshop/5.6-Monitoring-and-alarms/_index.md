@@ -61,6 +61,8 @@ aws cloudwatch set-alarm-state --alarm-name "$TEST_ALARM_NAME" \
 
 After CloudWatch reevaluates the alarm, compare **Alarm history** with the emails received. On 15 December, the team simulated a state change on the Hanoi AQI alarm and confirmed receipt of both the `ALARM` and `OK` emails (T12). [CloudWatch → SNS test results](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-<!-- ![Alarm email](/images/5-Workshop/5.6-Monitoring-and-alarms/alarm-email.png) -->
+The figure uses the recorded state changes and the recipient's confirmation. The public evidence omits the email address.
+
+![Alarm test history and recipient confirmation for both emails](/images/5-Workshop/5.6-Monitoring-and-alarms/alarm-email.png)
 
 To measure Heartbeat timing (T11), the team used a QA alarm and a separate metric with SNS actions disabled. After sending the first healthy metric point, the team waited for `ALARM`, sent a new point to verify `OK`, and deleted the temporary alarm. The production Scheduler ran throughout the test.

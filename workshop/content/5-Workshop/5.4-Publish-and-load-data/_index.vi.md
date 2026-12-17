@@ -24,7 +24,9 @@ node scripts/backfill.mjs
 
 Script gọi Lambda ở chế độ `backfill` theo từng đợt 30 ngày và từng nhóm tối đa 8 điểm, mặc định lấy khoảng **90 ngày** gần nhất (kết thúc ở hôm kia, vì hôm qua và hôm nay do lịch chạy mỗi giờ phụ trách). Chạy lại nhiều lần vẫn an toàn: mỗi ngày được ghi đè trọn vẹn, không bị trùng dữ liệu. Với 34 điểm và 90 ngày, script gọi Lambda 15 lượt và tạo 3.060 phân vùng.
 
-<!-- ![Kết quả backfill](/images/5-Workshop/5.4-Publish-and-load-data/backfill.png) -->
+Hình dưới trích kết quả kiểm kê của lần nạp gốc, kèm mẫu khóa còn đọc được trong S3. Nhóm kiểm đủ từng cặp mã điểm và ngày, từ 14/09 đến 12/12/2026.
+
+![Bằng chứng backfill từ kiểm kê S3](/images/5-Workshop/5.4-Publish-and-load-data/backfill.png)
 
 #### 3. Chạy ngay một lần theo giờ
 

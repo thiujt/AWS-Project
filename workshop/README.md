@@ -35,9 +35,9 @@ workshop/
 
 ## Danh sách 27 minh chứng
 
-Đã có hình cho **20/27 mục**, gồm hai ảnh chụp dashboard và 18 hình trình bày đầu ra đã xác minh. Các hình lấy từ dữ liệu AWS ghi nguồn ngay trong ảnh. Nhóm chỉ đọc lại cấu hình, lịch sử truy vấn và log, đồng thời bỏ các trường chứa thông tin tài khoản hoặc người nhận. [Dữ liệu nguồn đã lọc](static/images/5-Workshop/checks-2026-12-17.json)
+Đã có minh chứng cho **23/27 mục**. Có hai ảnh chụp dashboard, 18 hình trích đầu ra và ba hình đối chiếu từ hồ sơ lần chạy gốc. Bảng dùng `◐` cho ba mục đối chiếu để nhóm có thể duyệt cách dùng khi nộp. Các hình đã bỏ thông tin tài khoản và người nhận. [Dữ liệu CLI đã lọc](static/images/5-Workshop/checks-2026-12-17.json) · [Dữ liệu ba mục đối chiếu](static/images/5-Workshop/verification-alternatives-2026-12-17.json)
 
-Không truy xuất lại được change set đã thực thi. Nhật ký của lần triển khai vẫn ghi 26 tài nguyên được thêm. Các hình lịch sử của change set, lệnh backfill và email cần lấy từ người đã lưu chúng. Sơ đồ nộp, Billing tuần đầu và hai ảnh cleanup sẽ bổ sung theo tiến độ nghiệm thu. [Hồ sơ triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
+Ba mục đối chiếu dựa trên hồ sơ Gate A và số tài nguyên CloudFormation, kiểm kê đầy đủ cặp điểm–ngày trong S3, cùng lịch sử CloudWatch/SNS và xác nhận nhận email. Còn bốn mục cần minh chứng cuối kỳ gồm sơ đồ nộp, Billing tuần đầu và hai ảnh cleanup. Đã có bản sơ đồ 34 điểm để nhóm rà trực tiếp. [Hồ sơ triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026) · [Bản draw.io tham chiếu](static/images/5-Workshop/5.1-Workshop-overview/architecture-reference.drawio)
 
 | | File | Chụp gì | Khi nào |
 |---|---|---|---|
@@ -47,12 +47,12 @@ Không truy xuất lại được change set đã thực thi. Nhật ký của l
 | ☑ | `5.2-Prerequisite/npm-test.png` | Trích đầu ra `npm test`, 51/51 đạt | Chạy lại ngày 17/12 |
 | ☑ | `5.2-Prerequisite/local-dashboard.png` | Ảnh chụp dashboard local 34 điểm chạy `--live` | Chụp ngày 17/12 |
 | ☑ | `5.3-Deploy-stack/sam-build.png` | Trích đầu ra `sam validate --lint` và `sam build` thành công | Chạy lại ngày 17/12 |
-| ☐ | `5.3-Deploy-stack/changeset.png` | Danh sách tài nguyên trong change set trước khi gõ `y` | Lúc deploy |
+| ◐ | `5.3-Deploy-stack/changeset.png` | Hồ sơ Gate A ghi 26 thêm, 0 xóa, 0 thay thế. Đối chiếu với 26 tài nguyên trên stack | Hồ sơ ngày 14/12 và bản đọc ngày 17/12 |
 | ☑ | `5.3-Deploy-stack/outputs.png` | Các đầu ra được chọn của stack từ AWS CLI | Đọc lại ngày 17/12 |
 | ☑ | `5.3-Deploy-stack/cloudformation.png` | Stack `CREATE_COMPLETE` và số tài nguyên theo loại từ AWS CLI | Đọc lại ngày 17/12 |
 | ☑ | `5.3-Deploy-stack/sns-confirm.png` | Số đăng ký SNS qua email đã xác nhận từ AWS CLI | Đọc lại ngày 17/12 |
 | ☑ | `5.4-Publish-and-load-data/deploy-web.png` | Lịch sử CloudFront ghi lần làm mới cache đã hoàn tất | Lịch sử ngày 14/12 |
-| ☐ | `5.4-Publish-and-load-data/backfill.png` | Kết quả `node scripts/backfill.mjs` | Sau deploy |
+| ◐ | `5.4-Publish-and-load-data/backfill.png` | Kiểm kê gốc khớp 3.060 khóa S3, kèm mẫu khóa đọc lại | Hồ sơ ngày 14/12 và bản đọc ngày 17/12 |
 | ☑ | `5.4-Publish-and-load-data/s3-raw.png` | Sáu khóa S3 lịch sử của Hà Nội từ AWS CLI | Đọc lại ngày 17/12 |
 | ☑ | `5.4-Publish-and-load-data/dashboard.png` | Dashboard CloudFront 34 điểm chụp ngày 15/12. Đường dẫn công khai nằm trong mục 5.4 | Sau backfill |
 | ☑ | `5.4-Publish-and-load-data/scheduler.png` | Trạng thái `ENABLED` và lịch chạy từ AWS CLI | Đọc lại ngày 17/12 |
@@ -63,8 +63,14 @@ Không truy xuất lại được change set đã thực thi. Nhật ký của l
 | ☑ | `5.6-Monitoring-and-alarms/metrics.png` | Các giá trị `City` của metric `USAQI` từ AWS CLI | Đọc lại ngày 17/12 |
 | ☑ | `5.6-Monitoring-and-alarms/ops-dashboard.png` | Danh sách widget của dashboard từ AWS CLI | Đọc lại ngày 17/12 |
 | ☑ | `5.6-Monitoring-and-alarms/alarms.png` | Trạng thái của 8 alarm từ AWS CLI | Đọc lại ngày 17/12 |
-| ☐ | `5.6-Monitoring-and-alarms/alarm-email.png` | Email "ALARM: ..." nhận được (che email) | Khi thử cảnh báo |
+| ◐ | `5.6-Monitoring-and-alarms/alarm-email.png` | Lịch sử `ALARM`/`OK`, hai action SNS và xác nhận từ người nhận | Hồ sơ T12, ngày 15/12 |
 | ☑ | `5.7-Cost-and-security/pricing-calculator.png` | Trích file xuất Pricing Calculator của kịch bản năm điểm | Hồ sơ Phase 0 |
 | ☐ | `5.7-Cost-and-security/billing.png` | Billing / Cost Explorer trong thời gian chạy | Trước cleanup |
 | ☐ | `5.8-Cleanup/cleanup.png` | Kết quả `node scripts/cleanup.mjs` | Cuối cùng |
 | ☐ | `5.8-Cleanup/stack-deleted.png` | CloudFormation không còn stack `aqi-pipeline` | Cuối cùng |
+
+## Chuẩn bị nghiệm thu Phase 7
+
+- So với template đã triển khai, bản `e1a178d` chỉ sửa `HeartbeatAlarm` trong SAM. Mã Lambda giữ nguyên theo kết quả đối chiếu. Bản sửa dùng kỳ 15 phút, 9/9 kỳ và `FILL(age, 181)`. Bộ test cục bộ đạt 51/51, SAM lint đạt. Bản SAM của `e1a178d` trùng bản đã thử T11 trên AWS QA. [Bản sửa](https://github.com/thiujt/AWS-Project/commit/3ebe193912300cde8d42f543f8903fdb9b1d710a) · [Bằng chứng T11](https://github.com/thiujt/AWS-Project/blob/e1a178d2d755f798606dec188cbf218f45bab993/air-quality-pipeline/docs/phase-6-7-evidence/qa-t11-retest-2026-12-17.json)
+- Gate A cần phiên AWS được xác thực để tạo change set cho stack tại Sydney. Khi review, kiểm tra phạm vi Heartbeat, trạng thái Scheduler đang bật và các thao tác xóa hoặc thay thế. Gate B duyệt thực thi đúng change set sau khi review. Sau đó đối chiếu rule `9/9` và đợi lượt chạy tự động tiếp theo để kiểm tra đủ 34 điểm. [Hai cổng triển khai](https://github.com/thiujt/AWS-Project/blob/e1a178d2d755f798606dec188cbf218f45bab993/air-quality-pipeline/docs/PHASE-2-DEPLOYMENT-GATE.md#5-hai-cổng-phê-duyệt)
+- Kiểm tra công khai ngày 17/12 trả HTTP 200 và đủ đúng 34 mã trong danh mục. Kết quả xác minh snapshot tại thời điểm kiểm tra. Billing tuần đầu lấy sau **21:05 ngày 21/12/2026**, giờ Việt Nam, nếu lịch chạy đủ bảy ngày. [Kết quả kiểm tra công khai](static/images/5-Workshop/verification-alternatives-2026-12-17.json) · [Mốc Billing trên Task Board](https://github.com/thiujt/AWS-Project/blob/e1a178d2d755f798606dec188cbf218f45bab993/air-quality-pipeline/docs/TASK-BOARD.md)

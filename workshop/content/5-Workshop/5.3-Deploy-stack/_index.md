@@ -46,7 +46,9 @@ sam deploy --no-execute-changeset --profile fcaj-workshop --region ap-southeast-
 
 Check the stack, Region, parameters and the resources to add, replace or delete. **Gate B** approves execution of the specific change set reviewed. In the team's deployment on 14 December 2026, the change set added 26 resources, with zero deletions and zero replacements. The project owner approved each step separately. [Deployment procedure and results](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md)
 
-<!-- ![Change set](/images/5-Workshop/5.3-Deploy-stack/changeset.png) -->
+The figure pairs the archived Gate A record with a later stack resource count. CloudFormation returned `ChangeSetNotFound` when we looked up the executed change set.
+
+![Archived change set and CloudFormation cross-check](/images/5-Workshop/5.3-Deploy-stack/changeset.png)
 
 {{% notice note %}}
 The first deployment takes about **5–15 minutes**, mostly waiting for the CloudFront distribution.

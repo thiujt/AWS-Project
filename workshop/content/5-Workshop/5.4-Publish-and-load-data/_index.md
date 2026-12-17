@@ -24,7 +24,9 @@ node scripts/backfill.mjs
 
 The script invokes Lambda in `backfill` mode in 30-day chunks and groups of up to 8 locations, and by default loads about the **last 90 days** (ending the day before yesterday, because the hourly job owns yesterday and today). It is safe to re-run: each day is overwritten as a whole, so there are no duplicates. For 34 locations and 90 days the script makes 15 Lambda invocations and creates 3,060 partitions.
 
-<!-- ![backfill output](/images/5-Workshop/5.4-Publish-and-load-data/backfill.png) -->
+The figure combines the original S3 inventory check with a saved sample of keys. The team checked the full set of location and date pairs from 14 September through 12 December 2026.
+
+![S3 inventory evidence for the historical backfill](/images/5-Workshop/5.4-Publish-and-load-data/backfill.png)
 
 #### 3. Run one hourly job now
 

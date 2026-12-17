@@ -16,6 +16,8 @@ Ngoài chỉ số AQI hiện tại, nhóm muốn trả lời hai câu hỏi từ
 
 <!-- ![Sơ đồ kiến trúc](/images/5-Workshop/5.1-Workshop-overview/architecture.png) -->
 
+Sơ đồ tham chiếu dùng phạm vi 34 điểm và luồng đang triển khai ở Sydney. Có thể mở file draw.io để rà lại trước khi nhóm chốt sơ đồ nộp. [Tải bản draw.io tham chiếu](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.drawio)
+
 Luồng dữ liệu:
 
 1. **Amazon EventBridge Scheduler** gọi Lambda vào **phút 05 mỗi giờ** (múi giờ `Asia/Ho_Chi_Minh`).
