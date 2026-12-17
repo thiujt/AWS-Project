@@ -29,6 +29,8 @@ pre : " <b> 5.7. </b> "
 
 Chi phí thực tế của tuần đầu sẽ được bổ sung sau đợt đo bảy ngày chạy liên tục. Khi đối chiếu, dùng **Billing → Bills** hoặc **Cost Explorer** cho đúng khoảng thời gian và ghi rõ số liệu trước hay sau credits. [Giả định dự toán 34 điểm](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện)
 
+Lúc **00:21 ngày 18/12/2026**, giờ Việt Nam, AWS Budgets ghi nhận **0,13 USD lũy kế tháng của tài khoản**, trước credits và thuế, trên Budget **10 USD**. Đây là mốc giữa kỳ. Dữ liệu Billing đủ bảy ngày sẽ đối chiếu sau **21:05 ngày 21/12** nếu lịch chạy liên tục. [Bản ghi AWS đã lọc](/images/5-Workshop/interim-budget-2026-12-18.json)
+
 <!-- ![Chi phí thực tế](/images/5-Workshop/5.7-Cost-and-security/billing.png) -->
 
 #### Bảo mật

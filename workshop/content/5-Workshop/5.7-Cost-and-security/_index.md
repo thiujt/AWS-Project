@@ -29,6 +29,8 @@ Estimated with the **AWS Pricing Calculator** for 30 days of one stack in Sydney
 
 The first week's actual cost will be added after seven consecutive days of operation. Use **Billing → Bills** or **Cost Explorer** for the matching period and note whether the figure includes credits. [Cost assumptions for 34 locations](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện)
 
+At **00:21 on 18 December 2026**, Vietnam time, AWS Budgets showed **USD 0.13 in month-to-date account spend**, before credits and tax, against the **USD 10** budget. This is an interim reading. The seven-day billing check is due after **21:05 on 21 December** if scheduled runs continue. [Filtered AWS evidence](/images/5-Workshop/interim-budget-2026-12-18.json)
+
 <!-- ![Actual cost](/images/5-Workshop/5.7-Cost-and-security/billing.png) -->
 
 #### Security

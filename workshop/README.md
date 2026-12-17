@@ -2,6 +2,8 @@
 
 Thư mục này chứa **mục 5 – Workshop** của báo cáo thực tập FCAJ, viết sẵn theo đúng cấu trúc template Hugo (`hugo-theme-learn`), **song ngữ**: `_index.vi.md` (tiếng Việt) và `_index.md` (tiếng Anh).
 
+[Bản duyệt nhanh](QUICK-REVIEW.md) có link dashboard, sơ đồ và kết quả đã xác minh để nhóm mở xem khi sát hạn.
+
 Nhóm triển khai 34 điểm tại Sydney, nạp dữ liệu lịch sử 90 ngày và dùng Athena để kiểm tra dữ liệu. Hai bản Workshop ghi lại những gì nhóm thấy khi chạy, từ số phân vùng trong S3 đến thời gian Heartbeat báo lỗi và phục hồi. [Nghiệm thu triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026) · [Kiểm thử Phase 6–7](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/PHASE-6-7-CHECKLIST.md)
 
 ```
