@@ -37,12 +37,12 @@ Open `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**). It shows t
 | `aqi-pipeline-aqi-high-<city>` (×5) | Maximum AQI is above `AqiThreshold` (default 150) for 2 hours in a row |
 | `aqi-pipeline-lambda-errors` | The Lambda function errors |
 | `aqi-pipeline-cities-failed` | At least one city failed to load |
-| `aqi-pipeline-heartbeat` | The production configuration checked on 17 December used two one-hour periods with `DataAgeMinutes > 180` and treated missing data as breaching |
+| `aqi-pipeline-heartbeat` | `DataAgeMinutes > 180` in all nine 15-minute periods, with `FILL(age, 181)` supplying 181 for empty periods |
 
 The `heartbeat` alarm treats **missing data as a problem**: if the pipeline stops, there are no metrics, and "no data" does not mean "clean air".
 
 {{% notice info %}}
-The original AWS QA test reached `ALARM` after about **4 hours 1 minute**. The revised expression uses `FILL(age, 181)` for each empty 15-minute period and requires all nine periods to exceed 180. On 17 December 2026, the temporary alarm in Sydney reached `ALARM` after **2 hours 15 minutes 17 seconds**, returned to `OK` about **26 seconds** after the recovery point, and was deleted. Production still used the original configuration at the time of that check. [T11 retest evidence](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/phase-6-7-evidence/qa-t11-retest-2026-12-17.json)
+The original AWS QA test reached `ALARM` after about **4 hours 1 minute**. In the 17 December 2026 retest, the revised alarm in Sydney reached `ALARM` after **2 hours 15 minutes 17 seconds**, returned to `OK` about **26 seconds** after the recovery point, and was deleted. CloudFormation completed the production update at **23:13 on 17 December**, Vietnam time. Reading the production alarm confirmed the nine-of-nine rule and an `OK` state. [T11 QA evidence](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/phase-6-7-evidence/qa-t11-retest-2026-12-17.json) · [Production verification](/images/5-Workshop/heartbeat-production-2026-12-17.json)
 {{% /notice %}}
 
 Every alarm emails you through SNS both when it goes to **ALARM** and when it returns to **OK**.

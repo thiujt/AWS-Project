@@ -37,12 +37,12 @@ Mở `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**) gồm: AQI 
 | `aqi-pipeline-aqi-high-<thành phố>` (×5) | AQI lớn nhất vượt `AqiThreshold` (mặc định 150) trong 2 giờ liên tiếp |
 | `aqi-pipeline-lambda-errors` | Lambda bị lỗi |
 | `aqi-pipeline-cities-failed` | Có thành phố lấy dữ liệu thất bại |
-| `aqi-pipeline-heartbeat` | Bản đang chạy được kiểm tra ngày 17/12 dùng hai kỳ một giờ với `DataAgeMinutes > 180`, coi kỳ thiếu dữ liệu là vượt ngưỡng |
+| `aqi-pipeline-heartbeat` | `DataAgeMinutes > 180` ở 9/9 kỳ 15 phút. Biểu thức `FILL(age, 181)` điền 181 vào kỳ thiếu dữ liệu |
 
 Alarm `heartbeat` coi **thiếu dữ liệu là có vấn đề**: nếu pipeline dừng thì không có metric, và "không có số liệu" không có nghĩa là "không khí sạch".
 
 {{% notice info %}}
-Lần thử bản đầu trên AWS QA báo `ALARM` sau khoảng **4 giờ 1 phút**. Bản sửa dùng `FILL(age, 181)` cho mỗi kỳ 15 phút bị trống và yêu cầu 9/9 kỳ vượt ngưỡng 180. Ngày 17/12/2026, alarm QA tại Sydney chuyển sang `ALARM` sau **2 giờ 15 phút 17 giây**, về `OK` khoảng **26 giây** sau điểm phục hồi rồi được xóa. Tại thời điểm kiểm tra, production vẫn dùng cấu hình cũ. [Bằng chứng kiểm thử lại T11](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/phase-6-7-evidence/qa-t11-retest-2026-12-17.json)
+Lần thử bản đầu trên AWS QA báo `ALARM` sau khoảng **4 giờ 1 phút**. Trong lần thử bản sửa ngày 17/12/2026, alarm QA tại Sydney chuyển sang `ALARM` sau **2 giờ 15 phút 17 giây**, về `OK` khoảng **26 giây** sau điểm phục hồi rồi được xóa. Lúc **23:13 ngày 17/12**, giờ Việt Nam, CloudFormation hoàn tất cập nhật production. Đọc lại alarm trên AWS cho thấy rule 9/9 đã áp dụng và trạng thái `OK`. [Bằng chứng T11 trên QA](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/phase-6-7-evidence/qa-t11-retest-2026-12-17.json) · [Kết quả xác minh production](/images/5-Workshop/heartbeat-production-2026-12-17.json)
 {{% /notice %}}
 
 Mọi alarm gửi email qua SNS cả khi chuyển sang **ALARM** lẫn khi trở lại **OK**.

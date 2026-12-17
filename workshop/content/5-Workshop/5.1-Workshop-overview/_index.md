@@ -16,7 +16,9 @@ Alongside the latest AQI, we wanted to answer two questions from the stored data
 
 <!-- ![Architecture diagram](/images/5-Workshop/5.1-Workshop-overview/architecture.png) -->
 
-This reference covers the 34 locations and the data flow deployed in Sydney. Use the editable copy to review the diagram before the team signs off on the submission. [Download the draw.io reference](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.drawio)
+This reference covers the 34 locations and the data flow deployed in Sydney. The team can edit the source before signing off on the submission. [Draw.io source](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.drawio) · [XML copy](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.xml)
+
+![Reference architecture for the 34-location air quality pipeline in Sydney](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.png)
 
 Data flow:
 
