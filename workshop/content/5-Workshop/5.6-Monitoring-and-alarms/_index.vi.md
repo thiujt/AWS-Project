@@ -42,7 +42,7 @@ Mở `OpsDashboardUrl` (CloudWatch dashboard **`aqi-pipeline-ops`**) gồm: AQI 
 Alarm `heartbeat` coi **thiếu dữ liệu là có vấn đề**: nếu pipeline dừng thì không có metric, và "không có số liệu" không có nghĩa là "không khí sạch".
 
 {{% notice info %}}
-Lần thử bản đầu trên AWS QA báo `ALARM` sau khoảng **4 giờ 1 phút**. Trong lần thử bản sửa ngày 17/12/2026, alarm QA tại Sydney chuyển sang `ALARM` sau **2 giờ 15 phút 17 giây**, về `OK` khoảng **26 giây** sau điểm phục hồi rồi được xóa. Lúc **23:13 ngày 17/12**, giờ Việt Nam, CloudFormation hoàn tất cập nhật production. Đọc lại alarm trên AWS cho thấy rule 9/9 đã áp dụng và trạng thái `OK`. [Bằng chứng T11 trên QA](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/phase-6-7-evidence/qa-t11-retest-2026-12-17.json) · [Kết quả xác minh production](/images/5-Workshop/heartbeat-production-2026-12-17.json)
+Lần thử bản đầu trên AWS QA báo `ALARM` sau khoảng **4 giờ 1 phút**. Trong lần thử bản sửa ngày 17/12/2026, alarm QA tại Sydney chuyển sang `ALARM` sau **2 giờ 15 phút 17 giây**, về `OK` khoảng **26 giây** sau điểm phục hồi rồi được xóa. CloudFormation hoàn tất cập nhật production lúc **23:13 ngày 17/12**, giờ Việt Nam. Sau lượt **00:05 ngày 18/12**, Heartbeat ở `OK` với rule 9/9, log ghi đủ 34 điểm và CloudFront trả snapshot mới. [Bằng chứng T11 trên QA](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/phase-6-7-evidence/qa-t11-retest-2026-12-17.json) · [Kết quả xác minh production](/images/5-Workshop/heartbeat-production-2026-12-17.json)
 {{% /notice %}}
 
 Mọi alarm gửi email qua SNS cả khi chuyển sang **ALARM** lẫn khi trở lại **OK**.
