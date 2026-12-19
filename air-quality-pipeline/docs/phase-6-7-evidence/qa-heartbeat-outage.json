@@ -1,0 +1,9 @@
+{
+  "pause": "2026-12-15T03:49:26.269Z",
+  "dashboardGeneratedAt": "2026-12-15T03:47:43Z",
+  "ageMinutes": 243,
+  "alarmAt": "2026-12-15T14:50:34.857000+07:00",
+  "reason": "Threshold Crossed: no datapoints were received for 2 periods and 2 missing datapoints were treated as [Breaching].",
+  "snsAction": true,
+  "cityCount": 34
+}

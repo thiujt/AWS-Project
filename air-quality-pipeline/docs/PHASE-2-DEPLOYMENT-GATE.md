@@ -2,6 +2,8 @@
 
 **Deployment pending.** Rà soát ngày 04/12/2026. Commit ứng viên `4534ab14fb389cd089486e0d8c81fb4e9a4ea123` trên `phase-2/ingest`, PR #3 từ `main` tại `8e1198e`. Phần cập nhật sau kiểm thử chỉ gồm tài liệu. [Commit ứng viên](https://github.com/thiujt/AWS-Project/commit/4534ab14fb389cd089486e0d8c81fb4e9a4ea123) · [PR #3](https://github.com/thiujt/AWS-Project/pull/3) · [Checklist P2](PHASE-2-CHECKLIST.md)
 
+Các phép đo và số liệu bên dưới ghi nhận ứng viên ban đầu gồm năm điểm. Để trình Gate A cho `main` hiện hành, lấy phạm vi 34 điểm và dự toán tương ứng trong [Checklist Phase 2](PHASE-2-CHECKLIST.md). Quy trình duyệt Gate A và Gate B ở mục 5 áp dụng cho commit và change set được chọn.
+
 ## 1. Bằng chứng local và GitHub
 
 | Hạng mục | Kết quả |
