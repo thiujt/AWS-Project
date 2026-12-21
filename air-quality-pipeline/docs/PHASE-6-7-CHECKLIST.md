@@ -86,4 +86,12 @@ Phép thử dùng metric riêng và tắt action gửi SNS trên alarm tạm. Vi
 
 Đến 01:05 ngày 17/12, log production có **53/53 lượt theo lịch**, mỗi lượt ghi đủ 34 điểm. AWS Budget ghi nhận **$0,12 lũy kế tháng trước credits** ở lần kiểm tra đó. Mốc đối chiếu Billing sau bảy ngày chạy liên tục là **21:05 ngày 21/12/2026**, giờ Việt Nam.
 
-**Phase 7 · IN PROGRESS.** Bản sửa đã qua kiểm thử timing và phục hồi trên AWS QA. Còn phê duyệt, triển khai và xác minh cấu hình Heartbeat cùng các sửa giao diện trên production, cùng đối chiếu Billing sau bảy ngày. [Master Plan §10–11](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md#10-roadmap--cổng-nghiệm-thu)
+### Triển khai bản sửa Heartbeat ngày 17/12/2026
+
+Change set dùng bản `e1a178d` và gói Lambda đang chạy. Bản xem trước hiển thị `HeartbeatAlarm` được cập nhật và `OpsDashboard` được đánh giá lại vì tham chiếu ARN của alarm. Nội dung template của dashboard giống nhau trước và sau. Cả hai mục có `Replacement=False` và phạm vi đã được duyệt trước khi thực thi. [Commit tích hợp](https://github.com/thiujt/AWS-Project/commit/e1a178d2d755f798606dec188cbf218f45bab993)
+
+Lúc **23:13:20 ngày 17/12** (giờ Việt Nam), CloudFormation báo `UPDATE_COMPLETE` và ghi sự kiện hoàn tất cho `HeartbeatAlarm`. AWS đọc lại được cấu hình `FILL(age, 181)`, kỳ 15 phút, 9/9 kỳ, trạng thái `OK` và cả hai SNS action. Scheduler vẫn `ENABLED`. [Bằng chứng production](phase-6-7-evidence/heartbeat-production-2026-12-17.json)
+
+CloudWatch có **76/76 lượt theo lịch** từ **21:05 ngày 14/12** đến **00:05 ngày 18/12**, giờ Việt Nam. Mỗi lượt xử lý đủ 34 điểm, ghi 68 tệp và không có điểm lỗi. Lượt `00:05` là lượt đầu sau thay đổi. CloudFront trả snapshot lúc `00:05:44` đúng danh mục 34 điểm. Heartbeat `OK` sau lượt chạy. [Log và snapshot sau cập nhật](phase-6-7-evidence/heartbeat-production-2026-12-17.json)
+
+**Phase 7 · IN PROGRESS.** T11 đạt khi đối chiếu phép thử ngắt và phục hồi trên AWS QA, rule mới trên production và lượt chạy tự động đầu tiên sau cập nhật. Còn đối chiếu Billing sau bảy ngày và tải bản sửa giao diện lên production: ngày 21/12, `assets/app.js` trên CloudFront vẫn là bản trước `ui/sky-ux-polish` và còn `max-age=86400`. [Master Plan §10–11](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md#10-roadmap--cổng-nghiệm-thu)
