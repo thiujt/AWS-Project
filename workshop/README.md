@@ -2,7 +2,9 @@
 
 Thư mục này chứa **mục 5 – Workshop** của báo cáo thực tập FCAJ, viết sẵn theo đúng cấu trúc template Hugo (`hugo-theme-learn`), **song ngữ**: `_index.vi.md` (tiếng Việt) và `_index.md` (tiếng Anh).
 
-[Bản duyệt nhanh](QUICK-REVIEW.md) có link dashboard, sơ đồ và kết quả đã xác minh để nhóm mở xem khi sát hạn.
+[Bản duyệt nhanh](QUICK-REVIEW.md) · [Tóm tắt nhóm](summary.md) · [Workshop VI](https://d24mmvmp0on6hb.cloudfront.net/workshop/vi.html) · [Workshop EN](https://d24mmvmp0on6hb.cloudfront.net/workshop/en.html) · [Video](demo.mp4)
+
+Ngày 23/12, đã kiểm tra 40 tệp công khai dưới đường dẫn `/workshop/`. Bản đọc ghép các trang đã build bằng Hugo thành một trang cho mỗi ngôn ngữ, dùng CSS riêng. Bản Hugo theo template FCAJ vẫn nằm trong `content` và `static`. Lưu lại bản đọc trước khi dọn stack chính.
 
 Nhóm triển khai 34 điểm tại Sydney, nạp dữ liệu lịch sử 90 ngày và dùng Athena để kiểm tra dữ liệu. Hai bản Workshop ghi lại những gì nhóm thấy khi chạy, từ số phân vùng trong S3 đến thời gian Heartbeat báo lỗi và phục hồi. [Nghiệm thu triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026) · [Kiểm thử Phase 6–7](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/PHASE-6-7-CHECKLIST.md)
 
@@ -37,11 +39,11 @@ workshop/
 
 ## Danh sách 27 minh chứng
 
-Đã có minh chứng cho **23/27 mục**. Có hai ảnh chụp dashboard, 18 hình trích đầu ra và ba hình đối chiếu từ hồ sơ lần chạy gốc. Bảng dùng `◐` cho ba mục đối chiếu để nhóm có thể duyệt cách dùng khi nộp. Các hình đã bỏ thông tin tài khoản và người nhận. [Dữ liệu CLI đã lọc](static/images/5-Workshop/checks-2026-12-17.json) · [Dữ liệu ba mục đối chiếu](static/images/5-Workshop/verification-alternatives-2026-12-17.json)
+Đã có minh chứng cho **24/27 mục**. Có hai ảnh chụp dashboard, 19 hình trích đầu ra và ba hình đối chiếu từ hồ sơ lần chạy gốc. Bảng dùng `◐` cho ba mục đối chiếu để nhóm có thể duyệt cách dùng khi nộp. Các hình đã bỏ thông tin tài khoản và người nhận. [Dữ liệu CLI đã lọc](static/images/5-Workshop/checks-2026-12-17.json) · [Dữ liệu ba mục đối chiếu](static/images/5-Workshop/verification-alternatives-2026-12-17.json)
 
-Ba mục đối chiếu dựa trên hồ sơ Gate A và số tài nguyên CloudFormation, kiểm kê đầy đủ cặp điểm–ngày trong S3, cùng lịch sử CloudWatch/SNS và xác nhận nhận email. Còn bốn mục cần minh chứng cuối kỳ gồm sơ đồ nộp, Billing tuần đầu và hai ảnh cleanup. [Hồ sơ triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
+Ba mục đối chiếu dựa trên hồ sơ Gate A và số tài nguyên CloudFormation, kiểm kê đầy đủ cặp điểm–ngày trong S3, cùng lịch sử CloudWatch/SNS và xác nhận nhận email. Còn sơ đồ nhóm tự hoàn thiện và hai ảnh cleanup production. [Hồ sơ triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026)
 
-Bản sơ đồ tham chiếu đã đối chiếu với SAM và Data Contract v1. Kiểm tra được 10 biểu tượng AWS và 12 kết nối chính, từ Scheduler và Lambda tới hai bucket S3, Athena, CloudFront và đường cảnh báo SNS. Nhóm có thể chọn bản nộp sau khi rà nội dung. [Draw.io](static/images/5-Workshop/5.1-Workshop-overview/architecture-reference.drawio) · [XML](static/images/5-Workshop/5.1-Workshop-overview/architecture-reference.xml) · [PNG](static/images/5-Workshop/5.1-Workshop-overview/architecture-reference.png)
+Sơ đồ kỹ thuật trong 5.1 đồng bộ với [bản tích hợp ngày 21/12](https://github.com/thiujt/AWS-Project/commit/3dfdf47). Bản này do AI hỗ trợ dựng, chờ nhóm hoàn thiện theo Master Plan. [XML](static/images/5-Workshop/5.1-Workshop-overview/architecture-reference.xml)
 
 | | File | Chụp gì | Khi nào |
 |---|---|---|---|
@@ -69,7 +71,7 @@ Bản sơ đồ tham chiếu đã đối chiếu với SAM và Data Contract v1.
 | ☑ | `5.6-Monitoring-and-alarms/alarms.png` | Trạng thái của 8 alarm từ AWS CLI | Đọc lại ngày 17/12 |
 | ◐ | `5.6-Monitoring-and-alarms/alarm-email.png` | Lịch sử `ALARM`/`OK`, hai action SNS và xác nhận từ người nhận | Hồ sơ T12, ngày 15/12 |
 | ☑ | `5.7-Cost-and-security/pricing-calculator.png` | Trích file xuất Pricing Calculator của kịch bản năm điểm | Hồ sơ Phase 0 |
-| ☐ | `5.7-Cost-and-security/billing.png` | Billing / Cost Explorer trong thời gian chạy | Trước cleanup |
+| ☑ | `5.7-Cost-and-security/billing.png` | Trích Cost Explorer 15–21/12 UTC | 23/12/2026 |
 | ☐ | `5.8-Cleanup/cleanup.png` | Kết quả `node scripts/cleanup.mjs` | Cuối cùng |
 | ☐ | `5.8-Cleanup/stack-deleted.png` | CloudFormation không còn stack `aqi-pipeline` | Cuối cùng |
 
@@ -77,4 +79,4 @@ Bản sơ đồ tham chiếu đã đối chiếu với SAM và Data Contract v1.
 
 - So với template đã triển khai, bản `e1a178d` chỉ sửa `HeartbeatAlarm` trong SAM. Mã Lambda giữ nguyên theo kết quả đối chiếu. Bản sửa dùng kỳ 15 phút, 9/9 kỳ và `FILL(age, 181)`. Bộ test cục bộ đạt 51/51, SAM lint đạt. Bản SAM của `e1a178d` trùng bản đã thử T11 trên AWS QA. [Bản sửa](https://github.com/thiujt/AWS-Project/commit/3ebe193912300cde8d42f543f8903fdb9b1d710a) · [Bằng chứng T11](https://github.com/thiujt/AWS-Project/blob/e1a178d2d755f798606dec188cbf218f45bab993/air-quality-pipeline/docs/phase-6-7-evidence/qa-t11-retest-2026-12-17.json)
 - Bản xem trước CloudFormation có `HeartbeatAlarm` và một mục đánh giá động cho `OpsDashboard` vì dashboard tham chiếu ARN của alarm. Nội dung template của dashboard khớp trước và sau. Change set được duyệt lại với phạm vi này. CloudFormation báo `UPDATE_COMPLETE` lúc **23:13 ngày 17/12**. Lượt đầu sau cập nhật lúc **00:05 ngày 18/12** xử lý đủ 34 điểm, ghi 68 tệp và đưa snapshot mới lên CloudFront. Heartbeat `OK` ở rule `FILL(age, 181)` với 9/9 kỳ 15 phút. Các giờ trên đều theo giờ Việt Nam. [Bằng chứng production](static/images/5-Workshop/heartbeat-production-2026-12-17.json)
-- Kiểm tra công khai ngày 17/12 trả HTTP 200 và đủ đúng 34 mã trong danh mục. Kết quả xác minh snapshot tại thời điểm kiểm tra. Billing tuần đầu lấy sau **21:05 ngày 21/12/2026**, giờ Việt Nam, nếu lịch chạy đủ bảy ngày. [Kết quả kiểm tra công khai](static/images/5-Workshop/verification-alternatives-2026-12-17.json) · [Mốc Billing trên Task Board](https://github.com/thiujt/AWS-Project/blob/e1a178d2d755f798606dec188cbf218f45bab993/air-quality-pipeline/docs/TASK-BOARD.md)
+- Ngày 23/12, CloudFront khớp bản tích hợp, 34/34 điểm cập nhật. [Video](DEMO.md) · [Báo cáo nhóm](summary.md) · [Số liệu Billing](static/images/5-Workshop/billing-2026-12-23.json)

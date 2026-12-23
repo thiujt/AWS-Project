@@ -24,3 +24,9 @@ The AWS CLI figures show selected fields with account and subscriber details mas
 6. [Monitoring and alarms](5.6-Monitoring-and-alarms/)
 7. [Cost and security](5.7-Cost-and-security/)
 8. [Clean up](5.8-Cleanup/)
+
+#### Results and limits
+
+All 168 scheduled slots in the first week passed. A single CAMS model point per province cannot capture differences between neighborhoods. A next step is to match nearby station readings by hour and location and measure seasonal errors.
+
+[Video · 05:12](https://github.com/thiujt/AWS-Project/raw/refs/heads/docs/workshop-report-draft/workshop/demo.mp4) · [VI / EN](https://github.com/thiujt/AWS-Project/blob/docs/workshop-report-draft/workshop/DEMO.md)

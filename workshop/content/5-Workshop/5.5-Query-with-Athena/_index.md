@@ -66,3 +66,7 @@ The figures below use Athena's stored results. Q1 scanned 767,859 bytes. The Q5 
 {{% notice tip %}}
 Always filter on `dt` (and on `city` when you can). With partition projection, Athena reads only the folders it needs, so far less data is scanned: in our run, a query for Hanoi on a single day scanned about 8 KB, while all loaded days for Hanoi scanned about 716 KB. Check the **Data scanned** line under the results.
 {{% /notice %}}
+
+The deployment record lists 816 rows for Q2 and 34 for Q3. Athena history confirms 8,250,144 bytes scanned per query. On 23 December only the execution metadata was retrievable. [Athena · JSON](/images/5-Workshop/athena-2026-12-23.json)
+
+![Q2 & Q3](/images/5-Workshop/analysis.png)

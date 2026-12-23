@@ -24,3 +24,9 @@ Các hình kết quả AWS CLI dùng trường đã lọc để che số tài kh
 6. [Giám sát và cảnh báo](5.6-Monitoring-and-alarms/)
 7. [Chi phí và bảo mật](5.7-Cost-and-security/)
 8. [Dọn dẹp tài nguyên](5.8-Cleanup/)
+
+#### Kết quả và giới hạn
+
+Tuần đầu đạt 168/168 lượt theo lịch. Mỗi địa phương chỉ có một điểm mô hình CAMS, vì vậy không thể dùng một giá trị để mô tả chênh lệch giữa các khu dân cư. Bước phát triển tiếp theo là đối chiếu cùng giờ, cùng tọa độ với số liệu trạm quan trắc và đo sai lệch theo mùa.
+
+[Video · 05:12](https://github.com/thiujt/AWS-Project/raw/refs/heads/docs/workshop-report-draft/workshop/demo.mp4) · [VI / EN](https://github.com/thiujt/AWS-Project/blob/docs/workshop-report-draft/workshop/DEMO.md)

@@ -16,7 +16,7 @@ Ngoài chỉ số AQI hiện tại, nhóm muốn trả lời hai câu hỏi từ
 
 <!-- ![Sơ đồ kiến trúc](/images/5-Workshop/5.1-Workshop-overview/architecture.png) -->
 
-Sơ đồ tham chiếu dùng phạm vi 34 điểm và luồng đang triển khai ở Sydney. Nhóm có thể chỉnh file nguồn trước khi chốt sơ đồ nộp. [File draw.io](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.drawio) · [Bản XML](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.xml)
+Sơ đồ kỹ thuật 34 điểm theo bản tích hợp ngày 21/12, có sử dụng AI để dựng hình. Nhóm còn phải trực tiếp hoàn thiện và xác nhận bản nộp. [Draw.io](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.drawio) · [XML](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.xml)
 
 ![Sơ đồ tham chiếu cho hệ thống chất lượng không khí 34 điểm tại Sydney](/images/5-Workshop/5.1-Workshop-overview/architecture-reference.png)
 

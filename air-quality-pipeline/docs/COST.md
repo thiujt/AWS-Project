@@ -59,3 +59,11 @@ Dùng đơn giá và tải tham chiếu ở trên. Kết quả ngoại suy **kho
 | **Tổng tăng trên mốc $6,20829** | **0,9806** |
 
 Kịch bản giữ số lượng truy vấn, GET/LIST dự phòng và Logs Insights theo mốc cũ. Mỗi 100.000 LIST tăng thêm khoảng $0,55. Khi được duyệt chạy AWS, đo thời lượng Lambda, log, dữ liệu truyền và LIST thực tế trong tuần đầu. Nếu mở 29 chuỗi `USAQI` riêng, riêng phần metric sẽ tăng thêm khoảng $8,70 trước khi tính alarm. [Giá CloudWatch](https://aws.amazon.com/cloudwatch/pricing/)
+
+## Đối chiếu ngày 23/12/2026
+
+AWS Cost Explorer ghi nhận **0,06514 USD** tiền sử dụng toàn tài khoản trước credits từ ngày 15 đến hết 21/12/2026 (UTC). Credits bù số tiền này, còn **0,00 USD** sau khi làm tròn đến cent. AWS đang đánh dấu cả bảy ngày là tạm tính. Tuần đo gồm bảy ngày UTC trọn vẹn sau ngày triển khai, lệch 9 giờ 55 phút so với tuần chạy đầu của Scheduler.
+
+Dự toán 7,19 USD cho 30 ngày tương đương khoảng 1,68 USD nếu phân bổ đều cho 7 ngày. Dự toán dùng giá niêm yết cho một stack, gồm lần nạp lịch sử và tải giả định. Số đo gộp mọi dịch vụ và Region của tài khoản, bao gồm hoạt động QA trong kỳ và không tính ngày nạp ban đầu. Chưa đủ dữ liệu để phân bổ cho từng stack hay suy ra mức tiết kiệm. AWS Budgets ngày 23/12 ghi nhận 0,184 USD lũy kế tháng trước credits và thuế trên ngân sách 10 USD.
+
+[Cost Explorer và Budget đã lọc](../../workshop/static/images/5-Workshop/billing-2026-12-23.json) · [Bảng từng ngày](../../workshop/static/images/5-Workshop/5.7-Cost-and-security/billing.png)

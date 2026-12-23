@@ -66,3 +66,9 @@ Hình dưới trích lịch sử hai lần đổi trạng thái và xác nhận 
 ![Lịch sử thử cảnh báo và xác nhận nhận hai email](/images/5-Workshop/5.6-Monitoring-and-alarms/alarm-email.png)
 
 Để đo riêng thời gian Heartbeat (T11), nhóm dùng alarm QA và metric riêng, tắt action gửi SNS. Sau điểm khỏe đầu tiên, nhóm để metric trống tới khi alarm chuyển sang `ALARM`, gửi điểm mới để xác minh `OK`, rồi xóa alarm tạm. Scheduler của stack chính tiếp tục chạy trong suốt phép thử.
+
+#### Kiểm tra từng giờ
+
+Từ 21:05 ngày 14/12 tới 22:05 ngày 23/12 (giờ Việt Nam), log có đủ 218/218 khung giờ. Trong năm phút đầu mỗi khung có ít nhất một lượt hoàn tất với 34 điểm thành công, 0 lỗi và 68 tệp ghi ra. Tuần đầu đạt 168/168. [CloudWatch · JSON](/images/5-Workshop/runs-2026-12-23.json)
+
+![CloudWatch Logs](/images/5-Workshop/weekly.png)

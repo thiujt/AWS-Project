@@ -27,11 +27,16 @@ pre : " <b> 5.7. </b> "
 
 **Khi mở rộng lên 34 điểm**, nhóm ước tính **khoảng $7,19** cho 30 ngày có một lần backfill 90 ngày. Phần tăng thêm đến từ CloudFront (file dữ liệu lớn hơn, +$0,60), S3 PUT (+$0,26), log CloudWatch (+$0,07) và thời gian chạy Lambda (+$0,06). Số custom metric và alarm giữ nguyên vì chỉ 5 thành phố lớn có metric `USAQI` riêng.
 
-Chi phí thực tế của tuần đầu sẽ được bổ sung sau đợt đo bảy ngày chạy liên tục. Khi đối chiếu, dùng **Billing → Bills** hoặc **Cost Explorer** cho đúng khoảng thời gian và ghi rõ số liệu trước hay sau credits. [Giả định dự toán 34 điểm](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện)
+#### Đo chi phí trong bảy ngày
 
-Lúc **00:21 ngày 18/12/2026**, giờ Việt Nam, AWS Budgets ghi nhận **0,13 USD lũy kế tháng của tài khoản**, trước credits và thuế, trên Budget **10 USD**. Đây là mốc giữa kỳ. Dữ liệu Billing đủ bảy ngày sẽ đối chiếu sau **21:05 ngày 21/12** nếu lịch chạy liên tục. [Bản ghi AWS đã lọc](/images/5-Workshop/interim-budget-2026-12-18.json)
+AWS Cost Explorer ghi nhận **0,06514 USD** tiền sử dụng toàn tài khoản trước credits từ ngày 15 đến hết 21/12/2026 (UTC). Credits bù số tiền này, còn **0,00 USD** sau khi làm tròn đến cent. AWS đang đánh dấu cả bảy ngày là tạm tính. Tuần đo gồm bảy ngày UTC trọn vẹn sau ngày triển khai, lệch 9 giờ 55 phút so với tuần chạy đầu của Scheduler.
 
-<!-- ![Chi phí thực tế](/images/5-Workshop/5.7-Cost-and-security/billing.png) -->
+Dự toán 7,19 USD cho 30 ngày tương đương khoảng 1,68 USD nếu phân bổ đều cho 7 ngày. Dự toán dùng giá niêm yết cho một stack, gồm lần nạp lịch sử và tải giả định. Số đo gộp mọi dịch vụ và Region của tài khoản, bao gồm hoạt động QA trong kỳ và không tính ngày nạp ban đầu. Chưa đủ dữ liệu để phân bổ cho từng stack hay suy ra mức tiết kiệm. AWS Budgets ngày 23/12 ghi nhận 0,184 USD lũy kế tháng trước credits và thuế trên ngân sách 10 USD.
+
+[Cost Explorer · JSON](/images/5-Workshop/billing-2026-12-23.json)
+
+![AWS Cost Explorer · 15–21 Dec 2026 · USD](/images/5-Workshop/5.7-Cost-and-security/billing.png)
+
 
 #### Bảo mật
 

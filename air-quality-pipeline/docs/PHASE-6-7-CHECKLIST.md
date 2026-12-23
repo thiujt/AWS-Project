@@ -49,7 +49,7 @@ CloudWatch có thể lấy thêm các điểm cũ ngoài hai kỳ đánh giá tr
 
 Mẫu CloudWatch từ 21:05 ngày 14/12 đến 15:05 ngày 15/12, giờ Việt Nam, có 19/19 lượt theo lịch trên stack chính. Mỗi lượt ghi 68 phân vùng, đủ 34 điểm và 0 điểm lỗi. Chi phí tháng của tài khoản do AWS Budget trả sau lượt 14:05 là **$0,107**, trước credits theo thiết lập của Budget. Mốc đủ bảy ngày theo lịch tính từ lượt đầu là **21:05 ngày 21/12/2026**. [Dự toán và giới hạn chi phí](COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện)
 
-### Bản sửa Heartbeat T11 (16/12/2026, chưa deploy)
+### Bản sửa Heartbeat T11 (16/12/2026, chưa deploy lên production)
 
 Bằng chứng QA khớp với tài liệu AWS: khi thiếu điểm dữ liệu, CloudWatch lấy thêm điểm cũ ngoài hai kỳ đánh giá và chỉ áp dụng `TreatMissingData` khi không còn đủ điểm thật. `HeartbeatAlarm` trong [template](../template.yaml) đã đổi sang metric math `FILL(age, 181)`, kỳ 15 phút, 9/9 kỳ, ngưỡng giữ nguyên `> 180`.
 
@@ -59,9 +59,7 @@ Bằng chứng QA khớp với tài liệu AWS: khi thiếu điểm dữ liệu,
 | Lỡ hai lượt liên tiếp | `ALARM` khoảng 2 giờ 15 phút sau lượt chạy cuối, cộng độ trễ đánh giá của CloudWatch |
 | Có lượt chạy mới thành công | Về `OK` ở lần đánh giá kế tiếp |
 
-Bản sửa đạt `sam validate --lint`. T11 giữ kết quả **FAIL** cho tới khi change set được duyệt, deploy và thử lại trên AWS.
-
-**Cách thử lại, không dừng lịch của stack chính** (tránh làm gián đoạn lượt đo bảy ngày tới 21:05 ngày 21/12): tạo một alarm tạm cùng cấu hình trên namespace thử riêng, gửi đúng một điểm `DataAgeMinutes=5` bằng `put-metric-data`, chờ alarm về `OK` rồi đo thời gian tới `ALARM`. Gửi thêm một điểm để kiểm tra `OK`, sau đó xoá alarm tạm. Phép thử này chứng minh thời gian kích hoạt của alarm. Đường gửi email CloudWatch → SNS đã đạt ở T12.
+Bản sửa đạt `sam validate --lint`. Phép thử lại trên alarm QA ngày 17/12 đã đạt, xem mục kế tiếp.
 
 ### Sửa giao diện kèm theo (16/12/2026, chưa deploy)
 
@@ -71,4 +69,36 @@ Bản sửa đạt `sam validate --lint`. T11 giữ kết quả **FAIL** cho t�
 
 Kiểm tra tại máy: 51/51 test đạt, thao tác chọn tỉnh, Back và Forward đạt trong Chrome 1280 px, không có lỗi JavaScript.
 
-**Phase 7 · IN PROGRESS.** Các ca QA đã chạy và stack QA đã dọn. Còn deploy bản sửa và kiểm thử lại thời gian kích hoạt của Heartbeat T11, đồng thời đối chiếu chi phí sau bảy ngày. [Master Plan §10–11](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md#10-roadmap--cổng-nghiệm-thu)
+### Kiểm thử lại Heartbeat T11 ngày 17/12/2026
+
+**PASS trên alarm QA tại Sydney.** Alarm tạm dùng cấu hình của commit `3ebe193` trên `integration/phase-7` với `FILL(age, 181)`, kỳ 15 phút, 9/9 kỳ và ngưỡng `> 180`. Kết quả đạt mốc khoảng 2 giờ 15 phút trong bản Master Plan của nhánh tích hợp. `npm test` đạt 51/51, SAM lint và build đều đạt trên cùng commit. [Mã nguồn và Master Plan đã kiểm tra](https://github.com/thiujt/AWS-Project/tree/3ebe193912300cde8d42f543f8903fdb9b1d710a) · [Kết quả CloudWatch JSON](phase-6-7-evidence/qa-t11-retest-2026-12-17.json)
+
+| Sự kiện | Giờ Việt Nam ngày 17/12 |
+| --- | --- |
+| Gửi điểm Heartbeat đầu tiên | 01:24:54 |
+| Alarm về `OK` lần đầu | 01:26:11 |
+| Alarm chuyển sang `ALARM` | 03:40:11, sau 2 giờ 15 phút 17 giây |
+| Gửi điểm Heartbeat phục hồi | 03:40:46 |
+| Alarm về `OK` | 03:41:11, khoảng 26 giây sau điểm phục hồi |
+| Xóa alarm và xác minh trên AWS | 03:41:48, API trả về 0 alarm cùng tên |
+
+Phép thử dùng metric riêng và tắt action gửi SNS trên alarm tạm. Việc nhận email đã được xác nhận ở T12. Kiểm tra chỉ đọc sau phép thử cho thấy alarm production `OK` và vẫn dùng `DataAgeMinutes` mỗi giờ với 2/2 kỳ. Kết quả T11 trên alarm QA xác minh bản sửa trước khi áp dụng lên production.
+
+Đến 01:05 ngày 17/12, log production có **53/53 lượt theo lịch**, mỗi lượt ghi đủ 34 điểm. AWS Budget ghi nhận **$0,12 lũy kế tháng trước credits** ở lần kiểm tra đó. Mốc đối chiếu Billing sau bảy ngày chạy liên tục là **21:05 ngày 21/12/2026**, giờ Việt Nam.
+
+### Triển khai bản sửa Heartbeat ngày 17/12/2026
+
+Change set dùng bản `e1a178d` và gói Lambda đang chạy. Bản xem trước hiển thị `HeartbeatAlarm` được cập nhật và `OpsDashboard` được đánh giá lại vì tham chiếu ARN của alarm. Nội dung template của dashboard giống nhau trước và sau. Cả hai mục có `Replacement=False` và phạm vi đã được duyệt trước khi thực thi. [Commit tích hợp](https://github.com/thiujt/AWS-Project/commit/e1a178d2d755f798606dec188cbf218f45bab993)
+
+Lúc **23:13:20 ngày 17/12** (giờ Việt Nam), CloudFormation báo `UPDATE_COMPLETE` và ghi sự kiện hoàn tất cho `HeartbeatAlarm`. AWS đọc lại được cấu hình `FILL(age, 181)`, kỳ 15 phút, 9/9 kỳ, trạng thái `OK` và cả hai SNS action. Scheduler vẫn `ENABLED`. [Bằng chứng production](phase-6-7-evidence/heartbeat-production-2026-12-17.json)
+
+CloudWatch có **76/76 lượt theo lịch** từ **21:05 ngày 14/12** đến **00:05 ngày 18/12**, giờ Việt Nam. Mỗi lượt xử lý đủ 34 điểm, ghi 68 tệp và không có điểm lỗi. Lượt `00:05` là lượt đầu sau thay đổi. CloudFront trả snapshot lúc `00:05:44` đúng danh mục 34 điểm. Heartbeat `OK` sau lượt chạy. [Log và snapshot sau cập nhật](phase-6-7-evidence/heartbeat-production-2026-12-17.json)
+
+### Đối chiếu ngày 23/12/2026
+
+**Phase 7 · READY FOR ACCEPTANCE.** Bản sửa T11 đã qua kiểm thử lại và áp dụng trên production. Hàng T11 trong bảng ngày 15/12 ghi kết quả lần thử đầu.
+
+- CloudWatch Logs có đủ **218/218** khung giờ từ 21:05 ngày 14/12 tới 22:05 ngày 23/12, gồm **168/168** trong tuần đầu. Đếm khung giờ có ít nhất một sự kiện `run_completed` ở chế độ `hourly` từ phút 05 đến trước phút 10, đủ 34 điểm, không lỗi, ghi 68 tệp. Scheduler bật, Heartbeat ở `OK`. [Thời gian và số đếm](../../workshop/static/images/5-Workshop/runs-2026-12-23.json)
+- Đã sửa sai lệch giao diện ngày 21/12. Giữ bản sao bảy tệp cũ, cập nhật JS/CSS rồi làm mới cache. Hai HTML và bảy JS/CSS từ CloudFront đều trả 200, khớp `3dfdf47` sau chuẩn hóa CRLF và dùng `max-age=60`. Snapshot 22:05:44 có đủ 34 mã, 0 điểm cũ. [Đối chiếu và SHA-256](../../workshop/static/images/5-Workshop/ui-proof-2026-12-23.json)
+- Hai phép thử HTTPS ẩn danh với web bucket và data bucket đều trả 403. [Kết quả S3 và Athena](../../workshop/static/images/5-Workshop/athena-2026-12-23.json)
+- Cost Explorer ghi nhận 0,06514 USD trước credits cho bảy ngày UTC trọn vẹn trên toàn tài khoản. [Phạm vi và giới hạn so sánh](COST.md#đối-chiếu-ngày-23122026)

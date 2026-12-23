@@ -1,0 +1,77 @@
+{
+  "at": "2026-12-23T15:22:21.349243+00:00",
+  "website": "https://d24mmvmp0on6hb.cloudfront.net/",
+  "source": "3dfdf473d3728d2fa2eef5a76efce1af14a28129",
+  "comparison": "normalize CRLF to LF; SHA256 of served bytes",
+  "files": [
+    {
+      "key": "assets/app.js",
+      "status": 200,
+      "cache": "public, max-age=60",
+      "matches": true,
+      "sha256": "f9b54b56058164f1a5d40695f6e917670e6cef95f2a1c6f303d8b930250aa833"
+    },
+    {
+      "key": "assets/city-locator.js",
+      "status": 200,
+      "cache": "public, max-age=60",
+      "matches": true,
+      "sha256": "89a30fcda682e80fc2613a0d81e62ce4f45c5605cbd24673c19fbe652dbf93af"
+    },
+    {
+      "key": "assets/dashboard-data.js",
+      "status": 200,
+      "cache": "public, max-age=60",
+      "matches": true,
+      "sha256": "fe05faf1560d47fb84ba6349b46b382bfef7ed95b38f910b71333435c866edc0"
+    },
+    {
+      "key": "assets/locations.js",
+      "status": 200,
+      "cache": "public, max-age=60",
+      "matches": true,
+      "sha256": "320217a13a62f76a03177e260d1d265f7d20dd4f0c10ee9c532b518130d1fd5d"
+    },
+    {
+      "key": "assets/styles.css",
+      "status": 200,
+      "cache": "public, max-age=60",
+      "matches": true,
+      "sha256": "1b14b78620367c442655922c6a572ef369c696451b0347afd22e60ad280e0464"
+    },
+    {
+      "key": "assets/vendor/chart.umd.min.js",
+      "status": 200,
+      "cache": "public, max-age=60",
+      "matches": true,
+      "sha256": "2c8bf8979f811bda58120aa42780f8539a45e63b5c2dcf826c735e9e41f713a5"
+    },
+    {
+      "key": "assets/vietnam-outline.js",
+      "status": 200,
+      "cache": "public, max-age=60",
+      "matches": true,
+      "sha256": "97884e57f1f493ca9ad23f1a5d9c112a88ae60dce25b30be6ebc19454393e1d2"
+    },
+    {
+      "key": "index.html",
+      "status": 200,
+      "cache": "public, max-age=60",
+      "matches": true,
+      "sha256": "af0b6902d2cd88f7078d5ed4075bc2ce5080c8f538857755321c8ca8e03d814b"
+    },
+    {
+      "key": "about.html",
+      "status": 200,
+      "cache": "public, max-age=60",
+      "matches": true,
+      "sha256": "1d94e41890ce8ca0b386dd2d40dd3e317d8942ad9e36199f713a68af82865f6b"
+    }
+  ],
+  "dashboard": {
+    "generatedAt": "2026-12-23T15:05:44Z",
+    "catalogMatches": true,
+    "count": 34,
+    "stale": 0
+  }
+}

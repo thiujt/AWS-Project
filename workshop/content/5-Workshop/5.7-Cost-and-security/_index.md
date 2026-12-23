@@ -27,11 +27,16 @@ Estimated with the **AWS Pricing Calculator** for 30 days of one stack in Sydney
 
 **After extending to 34 locations**, we estimate **about $7.19** for 30 days including one 90-day backfill. The increase comes from CloudFront (larger data file, +$0.60), S3 PUT requests (+$0.26), CloudWatch logs (+$0.07) and Lambda run time (+$0.06). The number of custom metrics and alarms stays the same because only the 5 major cities have their own `USAQI` metric.
 
-The first week's actual cost will be added after seven consecutive days of operation. Use **Billing → Bills** or **Cost Explorer** for the matching period and note whether the figure includes credits. [Cost assumptions for 34 locations](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/COST.md#kịch-bản-mở-rộng-34-điểm-đại-diện)
+#### Seven days of measured costs
 
-At **00:21 on 18 December 2026**, Vietnam time, AWS Budgets showed **USD 0.13 in month-to-date account spend**, before credits and tax, against the **USD 10** budget. This is an interim reading. The seven-day billing check is due after **21:05 on 21 December** if scheduled runs continue. [Filtered AWS evidence](/images/5-Workshop/interim-budget-2026-12-18.json)
+AWS Cost Explorer recorded **USD 0.06514** of account-wide usage before credits for 15–21 December 2026 inclusive (UTC). Credits offset usage, leaving **USD 0.00** rounded to cents. AWS marks all seven days as estimated. These are seven complete UTC days beginning 9 hours 55 minutes after the first scheduled run.
 
-<!-- ![Actual cost](/images/5-Workshop/5.7-Cost-and-security/billing.png) -->
+Prorating the USD 7.19 estimate evenly gives about USD 1.68 for seven days. That estimate assumes list prices, one stack and a historical load. The observed period includes all account services and regions, including QA activity, and excludes the initial load day. These different scopes prevent attributing savings to the stack. On 23 December, AWS Budgets reported month-to-date usage of USD 0.184 before credits and tax against a USD 10 budget.
+
+[Cost Explorer · JSON](/images/5-Workshop/billing-2026-12-23.json)
+
+![AWS Cost Explorer · 15–21 Dec 2026 · USD](/images/5-Workshop/5.7-Cost-and-security/billing.png)
+
 
 #### Security
 

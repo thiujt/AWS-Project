@@ -36,3 +36,9 @@ The script asks you to **type the stack name** to confirm, then runs 4 steps:
 #### After 24–48 hours
 
 Review **Billing → Bills** after 24–48 hours and save the result. Retain the `fcaj-workshop-monthly` Budget and the account Spend Limit defined for the project. [Cleanup checklist](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#4-rollback-và-cleanup-khi-có-phê-duyệt)
+
+#### QA cleanup
+
+On 15 December CloudFormation deleted 26 test resources. No QA buckets or alarms remained. The main stack still serves the demo. Keep the Budget and Spend Limit in place.
+
+![QA DELETE_COMPLETE](/images/5-Workshop/cleanup-qa.png)

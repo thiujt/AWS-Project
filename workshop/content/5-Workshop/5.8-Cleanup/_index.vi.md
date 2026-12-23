@@ -36,3 +36,9 @@ Script yêu cầu **gõ lại tên stack** để xác nhận, rồi thực hiệ
 #### Sau 24–48 giờ
 
 Đối chiếu **Billing → Bills** sau 24–48 giờ và lưu kết quả. Giữ Budget `fcaj-workshop-monthly` và Spend Limit của tài khoản theo cấu hình dự án. [Checklist cleanup](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#4-rollback-và-cleanup-khi-có-phê-duyệt)
+
+#### Lần dọn thử nghiệm
+
+Ngày 15/12, CloudFormation đã xóa 26 tài nguyên QA. Hai bucket và các alarm QA đều đã được dọn. Stack chính vẫn phục vụ demo. Giữ nguyên Budget và Spend Limit.
+
+![QA DELETE_COMPLETE](/images/5-Workshop/cleanup-qa.png)

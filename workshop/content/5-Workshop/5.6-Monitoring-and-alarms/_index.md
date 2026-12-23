@@ -66,3 +66,9 @@ The figure uses the recorded state changes and the recipient's confirmation. The
 ![Alarm test history and recipient confirmation for both emails](/images/5-Workshop/5.6-Monitoring-and-alarms/alarm-email.png)
 
 To measure Heartbeat timing (T11), the team used a QA alarm and a separate metric with SNS actions disabled. After sending the first healthy metric point, the team waited for `ALARM`, sent a new point to verify `OK`, and deleted the temporary alarm. The production Scheduler ran throughout the test.
+
+#### Hourly verification
+
+From 14 December at 21:05 to 23 December at 22:05 Vietnam time, all 218 scheduled slots had a completed run within five minutes, with 34 successful locations, zero failures and 68 files written. All 168 slots in the first week passed. [CloudWatch · JSON](/images/5-Workshop/runs-2026-12-23.json)
+
+![CloudWatch Logs](/images/5-Workshop/weekly.png)

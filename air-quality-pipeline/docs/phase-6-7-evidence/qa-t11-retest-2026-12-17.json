@@ -1,0 +1,31 @@
+{
+  "commit": "3ebe193912300cde8d42f543f8903fdb9b1d710a",
+  "region": "ap-southeast-2",
+  "alarmName": "aqi-pipeline-qa-t11-20261216T182450",
+  "namespace": "AQIPipelineQA/T11-20261216T182450",
+  "period": 900,
+  "evaluationPeriods": 9,
+  "datapointsToAlarm": 9,
+  "threshold": 180,
+  "healthySampleAt": "2026-12-16T18:24:54.735Z",
+  "initialOk": {
+    "state": "OK",
+    "at": "2026-12-17T01:26:11.861000+07:00",
+    "reason": "Threshold Crossed: 1 out of the last 9 datapoints [5.0 (16/12/26 18:11:00)] was not greater than the threshold (180.0) (minimum 1 datapoint for ALARM -> OK transition)."
+  },
+  "alarm": {
+    "state": "ALARM",
+    "at": "2026-12-17T03:40:11.865000+07:00",
+    "reason": "Threshold Crossed: 9 out of the last 9 datapoints were greater than the threshold (180.0). The most recent datapoints which crossed the threshold: [181.0 (16/12/26 20:25:00), 181.0 (16/12/26 20:10:00), 181.0 (16/12/26 19:55:00), 181.0 (16/12/26 19:40:00), 181.0 (16/12/26 19:25:00)] (minimum 9 datapoints for OK -> ALARM transition)."
+  },
+  "alarmDelaySeconds": 8117,
+  "recoverySampleAt": "2026-12-16T20:40:46.304Z",
+  "recovered": {
+    "state": "OK",
+    "at": "2026-12-17T03:41:11.867000+07:00",
+    "reason": "Threshold Crossed: 1 out of the last 9 datapoints [5.0 (16/12/26 20:26:00)] was not greater than the threshold (180.0) (minimum 1 datapoint for ALARM -> OK transition)."
+  },
+  "result": "PASS",
+  "alarmDeleted": true,
+  "deletedAt": "2026-12-16T20:41:48.857Z"
+}

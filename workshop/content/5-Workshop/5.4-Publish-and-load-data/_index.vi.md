@@ -62,3 +62,5 @@ Ngày 15/12/2026, nhóm kiểm tra dashboard ở 1.440 px và 375 px. Cả hai c
 Mở **EventBridge → Scheduler → Schedules → `aqi-pipeline-hourly`**: biểu thức `cron(5 * * * ? *)`, múi giờ `Asia/Ho_Chi_Minh`, trạng thái **Enabled**. Sau vài giờ, dòng "Cập nhật lúc" trên dashboard sẽ tự đổi theo từng giờ.
 
 ![Trạng thái và biểu thức lịch từ AWS CLI](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png)
+
+Ngày 23/12, nhóm đối chiếu hai trang HTML và bảy tệp JS/CSS trên CloudFront với commit `3dfdf47`. Cả chín tệp đều khớp sau khi chuẩn hóa xuống dòng và có cache 60 giây. Bản dữ liệu lúc 22:05 có đủ 34 điểm, không có điểm cũ. [CloudFront · JSON](/images/5-Workshop/ui-proof-2026-12-23.json)

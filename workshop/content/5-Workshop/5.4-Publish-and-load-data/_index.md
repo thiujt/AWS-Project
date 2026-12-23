@@ -62,3 +62,5 @@ On 15 December 2026, the team checked the dashboard at 1,440 px and 375 px. Both
 Open **EventBridge → Scheduler → Schedules → `aqi-pipeline-hourly`**: expression `cron(5 * * * ? *)`, time zone `Asia/Ho_Chi_Minh`, state **Enabled**. After a few hours, the "Updated at" line on the dashboard changes every hour on its own.
 
 ![Schedule state and expression from AWS CLI](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png)
+
+On 23 December, both HTML pages and all seven JS/CSS files served by CloudFront matched commit `3dfdf47` after line-ending normalization. Each had a 60-second cache lifetime. At 22:05 Vietnam time, all 34 locations were current. [CloudFront · JSON](/images/5-Workshop/ui-proof-2026-12-23.json)

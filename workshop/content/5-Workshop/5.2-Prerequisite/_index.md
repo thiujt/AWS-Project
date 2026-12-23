@@ -43,7 +43,9 @@ Create an **AWS Budget** so you get an email if spending goes above plan. The te
 
 ```bash
 git clone https://github.com/thiujt/AWS-Project.git
-cd AWS-Project/air-quality-pipeline
+cd AWS-Project
+git switch --detach 3dfdf473d3728d2fa2eef5a76efce1af14a28129
+cd air-quality-pipeline
 npm test
 ```
 

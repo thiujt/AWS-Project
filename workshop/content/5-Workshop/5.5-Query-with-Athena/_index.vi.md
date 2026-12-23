@@ -66,3 +66,7 @@ Hai hình dưới lấy từ kết quả Athena đã lưu. Q1 quét 767.859 byte
 {{% notice tip %}}
 Luôn lọc theo `dt` (và `city` nếu có thể). Nhờ partition projection, Athena chỉ đọc các thư mục cần thiết, nên lượng quét giảm rõ rệt: trong lần chạy của nhóm, một truy vấn chỉ lấy Hà Nội trong một ngày quét khoảng 8 KB, còn lấy mọi ngày của Hà Nội quét khoảng 716 KB. Xem dòng **Data scanned** dưới kết quả.
 {{% /notice %}}
+
+Theo biên bản triển khai, Q2 trả 816 dòng và Q3 trả 34 dòng. Lịch sử Athena xác nhận mỗi truy vấn quét 8.250.144 byte. Ngày 23/12 chỉ đọc lại được metadata, không lấy lại được bảng kết quả. [Athena · JSON](/images/5-Workshop/athena-2026-12-23.json)
+
+![Q2 & Q3](/images/5-Workshop/analysis.png)
