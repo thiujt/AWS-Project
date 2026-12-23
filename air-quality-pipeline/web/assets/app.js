@@ -29,7 +29,7 @@ import { createCityLocator } from './city-locator.js';
 
   // Colours shared by the canvas-drawn charts; CSS owns everything else.
   const THEME = {
-    font: '"Be Vietnam Pro", system-ui, sans-serif',
+    font: 'system-ui, sans-serif',
     ink: '#0B1B2E',
     muted: '#56657A',
     grid: 'rgba(15, 35, 64, 0.07)',
@@ -103,6 +103,8 @@ import { createCityLocator } from './city-locator.js';
       methodNav: 'Phương pháp',
       dashboardSummary: 'Theo dõi US AQI và bụi mịn tại một điểm đại diện ở mỗi tỉnh, thành từ mô hình khí quyển CAMS.',
       dataSourceLine: 'Dữ liệu mô hình khí quyển CAMS từ Open-Meteo',
+      chartsLoading: 'Đang tải biểu đồ…',
+      chartsFailed: 'Không tải được biểu đồ. Bạn vẫn có thể xem số liệu theo giờ bên dưới.',
       statusLoading: 'Đang tải',
       statusFresh: 'Đã cập nhật',
       statusStale: 'Dữ liệu cũ',
@@ -256,6 +258,8 @@ import { createCityLocator } from './city-locator.js';
       methodNav: 'Methodology',
       dashboardSummary: 'Explore US AQI and particulate matter at one representative point in each of Vietnam’s 34 provinces and cities, using the CAMS model.',
       dataSourceLine: 'CAMS atmospheric model data via Open-Meteo',
+      chartsLoading: 'Loading charts…',
+      chartsFailed: 'Charts could not load. Hourly readings are still available below.',
       statusLoading: 'Loading',
       statusFresh: 'Updated',
       statusStale: 'Outdated data',
@@ -407,10 +411,7 @@ import { createCityLocator } from './city-locator.js';
     fetching: false,
     updateLocator: null,
     selectedCityId: null,
-    prevDisplayedAqi: null,
-    aqiAnimRafId: null,
-    leadFadeTimer: null,
-    hasRenderedHeroOnce: false,
+    chartStatus: 'idle',
     sortBy: 'aqi',
     locationsExpanded: false,
     barsRevealed: false,
@@ -454,15 +455,21 @@ import { createCityLocator } from './city-locator.js';
     return entry !== undefined ? entry : key;
   }
 
+  const numberFormats = new Map();
+
   function formatNumber(val, decimals = 0) {
     if (typeof val !== 'number' || !Number.isFinite(val)) {
       return '—';
     }
     const locale = state.lang === 'en' ? 'en-US' : 'vi-VN';
-    return new Intl.NumberFormat(locale, {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals
-    }).format(val);
+    const key = locale + decimals;
+    if (!numberFormats.has(key)) {
+      numberFormats.set(key, new Intl.NumberFormat(locale, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }));
+    }
+    return numberFormats.get(key).format(val);
   }
 
   function pad2(n) {
@@ -705,7 +712,6 @@ import { createCityLocator } from './city-locator.js';
   function openCityDetail(cityId) {
     selectCity(cityId);
     document.getElementById('lead-headline').focus({ preventScroll: true });
-    // The headline moves with the hero parallax, so scroll to the band, which does not move.
     document.querySelector('.hero-band').scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
@@ -749,61 +755,8 @@ import { createCityLocator } from './city-locator.js';
     }
   }
 
-  function animateHeroAqiNumeral(targetVal, hasAqi) {
-    const wrapper = document.getElementById('hero-aqi');
-    const realEl = document.getElementById('hero-aqi-real');
-    const animEl = document.getElementById('hero-aqi-anim');
-    if (!wrapper || !realEl || !animEl) return;
-
-    if (state.aqiAnimRafId !== null) {
-      window.cancelAnimationFrame(state.aqiAnimRafId);
-      state.aqiAnimRafId = null;
-    }
-
-    const finalText = hasAqi ? formatNumber(targetVal, 0) : '—';
-    realEl.textContent = finalText;
-
-    if (!hasAqi || prefersReducedMotion()) {
-      realEl.classList.remove('is-animating');
-      animEl.textContent = '';
-      state.prevDisplayedAqi = hasAqi ? targetVal : null;
-      return;
-    }
-
-    const startVal = state.prevDisplayedAqi !== null ? state.prevDisplayedAqi : 0;
-    state.prevDisplayedAqi = targetVal;
-    if (startVal === targetVal) {
-      realEl.classList.remove('is-animating');
-      animEl.textContent = '';
-      return;
-    }
-
-    const duration = 600;
-    const startTime = performance.now();
-    realEl.classList.add('is-animating');
-    animEl.textContent = formatNumber(startVal, 0);
-
-    const step = (now) => {
-      const elapsed = now - startTime;
-      // rAF timestamps can precede startTime; clamp so the eased value never undershoots.
-      const rawT = Math.min(1, Math.max(0, elapsed / duration));
-      const eased = 1 - Math.pow(1 - rawT, 3);
-      const current = Math.round(startVal + (targetVal - startVal) * eased);
-      animEl.textContent = formatNumber(current, 0);
-      if (rawT < 1) {
-        state.aqiAnimRafId = window.requestAnimationFrame(step);
-      } else {
-        state.aqiAnimRafId = null;
-        realEl.classList.remove('is-animating');
-        animEl.textContent = '';
-      }
-    };
-    state.aqiAnimRafId = window.requestAnimationFrame(step);
-  }
-
   function renderLead() {
     const specimenEl = document.getElementById('lead-specimen');
-    const copyEl = document.getElementById('lead-copy');
     const headlineEl = document.getElementById('lead-headline');
     const standfirstEl = document.getElementById('lead-standfirst');
     const aqiWrapEl = document.getElementById('hero-aqi');
@@ -826,15 +779,6 @@ import { createCityLocator } from './city-locator.js';
 
     specimenEl.className = `lead-specimen aqi-tone--${category}`;
     document.body.dataset.tone = category;
-
-    if (state.hasRenderedHeroOnce && !prefersReducedMotion() && copyEl) {
-      if (state.leadFadeTimer) window.clearTimeout(state.leadFadeTimer);
-      copyEl.classList.add('is-fading');
-      state.leadFadeTimer = window.setTimeout(() => {
-        copyEl.classList.remove('is-fading');
-      }, 200);
-    }
-    state.hasRenderedHeroOnce = true;
 
     headlineEl.textContent = cityName;
     const picker = document.getElementById('hero-location');
@@ -869,7 +813,8 @@ import { createCityLocator } from './city-locator.js';
         t('heroAqiAria', hasAqi ? formatNumber(latest.usAqi, 0) : '—', catText.label)
       );
     }
-    animateHeroAqiNumeral(hasAqi ? latest.usAqi : null, hasAqi);
+    // Always show the actual reading, including during a location change.
+    document.getElementById('hero-aqi-real').textContent = hasAqi ? formatNumber(latest.usAqi) : '—';
 
     if (catEl) {
       const swatch = el('span', 'aqi-swatch');
@@ -1044,6 +989,10 @@ import { createCityLocator } from './city-locator.js';
       table.classList.add('is-bars-visible');
     }
 
+    // Unobserve rows removed by a quick filter before their reveal callback ran.
+    if (state.revealObserver) {
+      for (const row of tbody.children) state.revealObserver.unobserve(row);
+    }
     tbody.replaceChildren();
     // Rows fly in on first render, re-sort and expand; plain re-renders (selection, search) stay still.
     const animateRows = state.animateRows && Boolean(state.revealObserver);
@@ -1163,43 +1112,52 @@ import { createCityLocator } from './city-locator.js';
       window.setTimeout(() => {
         node.removeAttribute('data-reveal');
         node.style.removeProperty('--reveal-delay');
-      }, delay + 1100);
+      }, delay + 400);
     };
     state.revealObserver = new window.IntersectionObserver((entries) => {
       let batch = 0;
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        reveal(entry.target, Math.min(batch, 10) * 70 + (Number(entry.target.dataset.revealDelay) || 0));
+        reveal(entry.target, Math.min(batch, 5) * 25 + (Number(entry.target.dataset.revealDelay) || 0) / 2);
         batch += 1;
       }
-    }, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.01, rootMargin: '0px 0px 100px 0px' });
     document.querySelectorAll('[data-reveal]').forEach((node) => state.revealObserver.observe(node));
 
     // Content at the very bottom may never cross the trigger line: release it at the end of the page.
     window.addEventListener('scroll', () => {
       if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 4) return;
       document.querySelectorAll('[data-reveal]:not(.is-revealed)').forEach((node, i) => {
-        if (node.getBoundingClientRect().top < window.innerHeight) reveal(node, Math.min(i, 6) * 70);
+        if (node.getBoundingClientRect().top < window.innerHeight) reveal(node, Math.min(i, 5) * 25);
       });
     }, { passive: true });
   }
 
-  // Hero parallax: the sky drifts slower than the page and the hero copy eases away.
-  function setupParallax() {
-    const band = document.querySelector('.hero-band');
-    if (!band || prefersReducedMotion()) return;
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const y = Math.min(window.scrollY, band.offsetHeight);
-      band.style.setProperty('--sy', y.toFixed(1));
-    };
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
-    }, { passive: true });
-    update();
+  function setupSectionNav() {
+    if (!window.IntersectionObserver) return;
+    const sections = [
+      ['.hero-band', '#main-content'],
+      ['#locations-section', '#locations-heading'],
+      ['#history', '#history'],
+    ].map(([selector, href]) => ({
+      node: document.querySelector(selector),
+      link: document.querySelector(`.header-nav a[href="${href}"]`),
+    }));
+    // The first section still visible below the sticky header owns the highlight.
+    const visible = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      const active = sections.find(({ node }) => visible.has(node));
+      if (!active) return;
+      for (const section of sections) {
+        if (section === active) section.link.setAttribute('aria-current', 'location');
+        else section.link.removeAttribute('aria-current');
+      }
+    }, { rootMargin: '-128px 0px 0px' });
+    for (const { node } of sections) observer.observe(node);
   }
 
   function setupBarsObserver() {
@@ -1614,7 +1572,7 @@ import { createCityLocator } from './city-locator.js';
     const tickUnit = daily ? dayMs : HOUR_MS;
     const targetTicks = isNarrow ? 4 : 6;
     const interval = Math.max(1, Math.ceil(span / tickUnit / targetTicks)) * tickUnit;
-    const animDuration = prefersReducedMotion() ? 0 : (state.trendDrawnOnce ? 250 : 700);
+    const animDuration = prefersReducedMotion() ? 0 : (state.trendDrawnOnce ? 150 : 300);
     state.trendDrawnOnce = true;
 
     state.trendChart = new window.Chart(canvas.getContext('2d'), {
@@ -1785,7 +1743,7 @@ import { createCityLocator } from './city-locator.js';
     const plotted = isSparse ? validEntries : allEntries;
     const labels = plotted.map((entry) => entry.label);
     const values = plotted.map((entry) => entry.value);
-    const animDuration = prefersReducedMotion() ? 0 : (state.hourlyDrawnOnce ? 250 : 700);
+    const animDuration = prefersReducedMotion() ? 0 : (state.hourlyDrawnOnce ? 150 : 300);
     state.hourlyDrawnOnce = true;
 
     state.hourlyChart = new window.Chart(canvas.getContext('2d'), {
@@ -1887,6 +1845,50 @@ import { createCityLocator } from './city-locator.js';
     }
   }
 
+  // Keep Chart.js off the initial request path. Always read the latest selection
+  // when the script finishes, even if the user changed city while it loaded.
+  function renderCharts() {
+    if (state.chartStatus === 'idle' || !state.data || state.overview.empty) return;
+    const status = document.getElementById('chart-status');
+    if (status) {
+      status.hidden = state.chartStatus === 'ready';
+      status.textContent = status.hidden ? '' : t(state.chartStatus === 'loading' ? 'chartsLoading' : 'chartsFailed');
+    }
+    if (state.chartStatus === 'loading') return;
+    renderTrendChart();
+    renderHourlyChart();
+  }
+
+  function setupCharts() {
+    const history = document.getElementById('history');
+    let observer;
+    function load() {
+      if (state.chartStatus !== 'idle') return;
+      observer?.disconnect();
+      state.chartStatus = 'loading';
+      renderCharts();
+      const script = document.createElement('script');
+      script.src = 'assets/vendor/chart.umd.min.js';
+      script.onload = script.onerror = () => {
+        state.chartStatus = typeof window.Chart === 'function' ? 'ready' : 'failed';
+        renderCharts();
+      };
+      document.head.append(script);
+    }
+    if (location.hash === '#history' || !window.IntersectionObserver) {
+      load();
+      return;
+    }
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some(entry => entry.isIntersecting)) load();
+    }, { rootMargin: '700px 0px' });
+    observer.observe(history);
+    history.addEventListener('focusin', load, { once: true });
+    document.querySelectorAll('a[href="#history"]').forEach(link => {
+      link.addEventListener('click', load, { once: true });
+    });
+  }
+
   function renderDashboard() {
     const loadingEl = document.getElementById('loading-state');
     const contentEl = document.getElementById('dashboard-content');
@@ -1918,8 +1920,7 @@ import { createCityLocator } from './city-locator.js';
     renderLead();
     renderLocatorAndSummary();
     renderLocationsTable();
-    renderTrendChart();
-    renderHourlyChart();
+    renderCharts();
     if (showingDashboard) {
       const section = window.location.hash.slice(1);
       if (section === 'history' || section === 'locations-heading') {
@@ -1997,16 +1998,7 @@ import { createCityLocator } from './city-locator.js';
     if (state.sortBy === nextSort) return;
     state.sortBy = nextSort;
     state.animateRows = true;
-    const wrap = document.querySelector('.locations-table-wrap');
-    if (wrap && !prefersReducedMotion()) {
-      wrap.classList.add('is-resorting');
-      window.setTimeout(() => {
-        renderLocationsTable();
-        wrap.classList.remove('is-resorting');
-      }, 120);
-    } else {
-      renderLocationsTable();
-    }
+    renderLocationsTable();
   }
 
   function init() {
@@ -2018,7 +2010,6 @@ import { createCityLocator } from './city-locator.js';
     if (btnEn) btnEn.addEventListener('click', () => setLanguage('en'));
 
     setupReveal();
-    setupParallax();
 
     if (document.body.getAttribute('data-page') !== 'dashboard') {
       return;
@@ -2026,7 +2017,9 @@ import { createCityLocator } from './city-locator.js';
 
     state.updateLocator = createCityLocator(document.getElementById('locator-area'), selectCity);
     window.addEventListener('popstate', restoreCityFromUrl);
+    if (document.querySelector('.header-nav a[href="#main-content"]')) setupSectionNav();
     setupBarsObserver();
+    setupCharts();
     compactTrendViewport.addEventListener('change', () => {
       if (state.trendChart) renderTrendChart();
     });

@@ -1,6 +1,6 @@
 /* ==========================================================================
    Vietnam Air Quality — "Sky" design system
-   Fonts are self-hosted (OFL): Bricolage Grotesque for display, Be Vietnam Pro for text.
+   Self-hosted variable Bricolage Grotesque for display, system fonts for text.
    ========================================================================== */
 
 @font-face {
@@ -30,127 +30,19 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("fonts/be-vietnam-pro/vietnamese-400-normal.woff2") format("woff2");
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("fonts/be-vietnam-pro/latin-ext-400-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("fonts/be-vietnam-pro/latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url("fonts/be-vietnam-pro/vietnamese-500-normal.woff2") format("woff2");
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url("fonts/be-vietnam-pro/latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url("fonts/be-vietnam-pro/latin-500-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("fonts/be-vietnam-pro/vietnamese-600-normal.woff2") format("woff2");
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("fonts/be-vietnam-pro/latin-ext-600-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("fonts/be-vietnam-pro/latin-600-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url("fonts/be-vietnam-pro/vietnamese-700-normal.woff2") format("woff2");
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url("fonts/be-vietnam-pro/latin-ext-700-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url("fonts/be-vietnam-pro/latin-700-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 /* --------------------------------------------------------------------------
    Tokens
    -------------------------------------------------------------------------- */
 :root {
-  --font-display: "Bricolage Grotesque", "Be Vietnam Pro", system-ui, sans-serif;
-  --font-text: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --night-0: #050E1C;
   --night-1: #071426;
   --night-2: #0C2240;
   --on-night: #EAF2FF;
   --on-night-2: rgba(226, 236, 250, 0.84);
-  --on-night-3: rgba(219, 231, 247, 0.68);
+  --on-night-3: #C4D4EA;
 
   --ink: #0B1B2E;
   --ink-2: #33445A;
@@ -400,7 +292,7 @@ a {
   color: var(--ink);
 }
 
-.nav-link[aria-current="page"] {
+.nav-link[aria-current] {
   background: #102D40;
   color: #FFF;
 }
@@ -459,7 +351,7 @@ a {
   }
 
   .nav-link {
-    min-height: 34px;
+    min-height: 36px;
   }
 }
 
@@ -527,10 +419,7 @@ a {
 .sky__blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.68;
-  will-change: transform;
-  transition: background-color 1.6s var(--ease-out);
+  opacity: 0.38;
 }
 
 .sky__blob--a {
@@ -538,8 +427,7 @@ a {
   aspect-ratio: 1;
   top: -22%;
   left: -10%;
-  background-color: var(--sky-a);
-  animation: drift-a 24s ease-in-out infinite alternate;
+  background: radial-gradient(closest-side, var(--sky-a), transparent);
 }
 
 .sky__blob--b {
@@ -547,9 +435,8 @@ a {
   aspect-ratio: 1;
   top: 4%;
   right: -12%;
-  background-color: var(--sky-b);
+  background: radial-gradient(closest-side, var(--sky-b), transparent);
   opacity: 0.55;
-  animation: drift-b 28s ease-in-out infinite alternate;
 }
 
 .sky__blob--c {
@@ -557,18 +444,17 @@ a {
   aspect-ratio: 1.4;
   bottom: -46%;
   left: 24%;
-  background-color: var(--sky-c);
+  background: radial-gradient(closest-side, var(--sky-c), transparent);
   opacity: 0.45;
-  animation: drift-c 32s ease-in-out infinite alternate;
 }
 
-/* Floating particles: more of them show up as the air gets worse */
+/* Sky texture: more of them show up as the air gets worse */
 .sky__dust {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: calc(100% + 840px);
+  bottom: 0;
   background-image:
     radial-gradient(circle, rgba(255, 255, 255, 0.85) 1px, transparent 1.7px),
     radial-gradient(circle, rgba(255, 255, 255, 0.55) 0.8px, transparent 1.5px);
@@ -576,31 +462,12 @@ a {
   background-position: 0 0, 35px 48px;
   opacity: var(--dust);
   transition: opacity 1.6s var(--ease-out);
-  animation: dust-rise 70s linear infinite;
 }
 
 .sky__dust--far {
   background-size: 56px 56px, 84px 84px;
   background-position: 12px 20px, 40px 6px;
   opacity: calc(var(--dust) * 0.6);
-  animation-duration: 140s;
-  filter: blur(0.6px);
-}
-
-@keyframes drift-a {
-  to { transform: translate3d(12%, 14%, 0) scale(1.12); }
-}
-
-@keyframes drift-b {
-  to { transform: translate3d(-16%, 18%, 0) scale(0.9); }
-}
-
-@keyframes drift-c {
-  to { transform: translate3d(-12%, -16%, 0) scale(1.1); }
-}
-
-@keyframes dust-rise {
-  to { transform: translate3d(0, -840px, 0); }
 }
 
 /* Status line */
@@ -818,15 +685,6 @@ a {
   min-width: 0;
 }
 
-.hero-story__copy {
-  transition: opacity 200ms ease, transform 200ms ease;
-}
-
-.hero-story__copy.is-fading {
-  opacity: 0.2;
-  transform: translateY(4px);
-}
-
 .hero-kicker {
   display: inline-flex;
   align-items: center;
@@ -915,8 +773,6 @@ a {
   border-radius: var(--r-xl);
   background: linear-gradient(140deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 60%);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 40px 80px -40px rgba(0, 0, 0, 0.6);
 }
 
@@ -931,8 +787,7 @@ a {
   top: -150px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--tone-glow), transparent 68%);
-  opacity: 0.45;
-  transition: background 1s var(--ease-out);
+  opacity: 0.29;
 }
 
 .lead-specimen__top {
@@ -952,17 +807,6 @@ a {
   font-variant-numeric: tabular-nums;
   color: #fff;
   text-shadow: 0 0 48px color-mix(in srgb, var(--tone-glow) 55%, transparent);
-}
-
-.lead-specimen__real.is-animating {
-  opacity: 0;
-}
-
-.lead-specimen__anim {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  user-select: none;
 }
 
 .lead-specimen__meta {
@@ -1010,6 +854,28 @@ a {
 }
 
 @media (max-width: 520px) {
+  .lead-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .lead-picker {
+    max-width: none;
+  }
+
+  .lead-picker select,
+  .lead-history-link {
+    padding-inline: 8px;
+    font-size: .82rem;
+  }
+
+  .lead-specimen {
+    margin-top: 14px;
+    padding: 16px;
+  }
+
   .lead-specimen__top {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -1021,12 +887,29 @@ a {
   }
 
   .lead-specimen__category {
+    max-width: 100%;
+    overflow-wrap: anywhere;
     padding-inline: 10px;
     font-size: .88rem;
   }
 
   .lead-specimen__observed .icon {
     flex: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .brand__name {
+    font-size: .9rem;
+  }
+
+  .nav-link {
+    font-size: .73rem;
+    padding-inline: 2px;
+  }
+
+  .lead-history-link .icon {
+    display: none;
   }
 }
 
@@ -1113,11 +996,12 @@ a {
   }
 
   .lead-metric {
-    padding: 12px;
+    padding: 12px clamp(7px, 2.5vw, 12px);
     border-radius: 14px;
   }
 
   .lead-metric__label {
+    min-height: 3.2em;
     font-size: 0.68rem;
     letter-spacing: 0.02em;
   }
@@ -1148,8 +1032,6 @@ a {
   border-radius: var(--r-xl);
   background: rgba(9, 26, 50, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
@@ -1272,68 +1154,8 @@ a {
 
 .map-attribution {
   margin: 12px 0 0;
-  color: rgba(219, 231, 247, 0.55);
+  color: var(--on-night-3);
   font-size: 0.72rem;
-}
-
-/* Entrance choreography for the hero: copy rises, specimen pops, map glides in from the right */
-html.motion-ok .hero-live:not(.is-hidden) .hero-story > *,
-html.motion-ok .about-header > * {
-  animation: rise-in 900ms var(--ease-out) backwards;
-}
-
-html.motion-ok .hero-live:not(.is-hidden) .lead-specimen {
-  animation-name: pop-in;
-  animation-duration: 1000ms;
-}
-
-html.motion-ok .hero-live:not(.is-hidden) .map-panel {
-  animation: glide-left 1100ms var(--ease-out) 180ms backwards;
-}
-
-html.motion-ok .hero-live:not(.is-hidden) .lead-metric {
-  animation: rise-in 800ms var(--ease-out) backwards;
-}
-
-html.motion-ok .hero-story > :nth-child(2),
-html.motion-ok .about-header > :nth-child(2) { animation-delay: 100ms; }
-html.motion-ok .hero-story > :nth-child(3),
-html.motion-ok .about-header > :nth-child(3) { animation-delay: 200ms; }
-html.motion-ok .hero-story > :nth-child(4),
-html.motion-ok .about-header > :nth-child(4) { animation-delay: 280ms; }
-html.motion-ok .lead-metric:nth-child(1) { animation-delay: 360ms; }
-html.motion-ok .lead-metric:nth-child(2) { animation-delay: 430ms; }
-html.motion-ok .lead-metric:nth-child(3) { animation-delay: 500ms; }
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 26px, 0);
-  }
-}
-
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 30px, 0) scale(0.95);
-  }
-}
-
-@keyframes glide-left {
-  from {
-    opacity: 0;
-    transform: translate3d(60px, 0, 0);
-  }
-}
-
-/* Parallax while scrolling past the hero (--sy is the scroll offset in px, set by app.js) */
-.hero-band .sky {
-  transform: translate3d(0, calc(var(--sy, 0) * 0.35px), 0);
-}
-
-.hero-band > .container {
-  transform: translate3d(0, calc(var(--sy, 0) * 0.12px), 0);
-  opacity: calc(1 - var(--sy, 0) / 1400);
 }
 
 /* Small lifts on hover */
@@ -1518,17 +1340,16 @@ html.motion-ok .lead-metric:nth-child(3) { animation-delay: 500ms; }
 html.motion-ok [data-reveal] {
   opacity: 0;
   transition:
-    opacity 900ms var(--ease-out) var(--reveal-delay, 0ms),
-    transform 1000ms var(--ease-out) var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
+    opacity 260ms var(--ease-out) var(--reveal-delay, 0ms),
+    transform 320ms var(--ease-out) var(--reveal-delay, 0ms);
 }
 
-html.motion-ok [data-reveal="up"] { transform: translate3d(0, 48px, 0); }
-html.motion-ok [data-reveal="left"] { transform: translate3d(-64px, 0, 0); }
-html.motion-ok [data-reveal="right"] { transform: translate3d(64px, 0, 0); }
+html.motion-ok [data-reveal="up"] { transform: translate3d(0, 14px, 0); }
+html.motion-ok [data-reveal="left"] { transform: translate3d(-16px, 0, 0); }
+html.motion-ok [data-reveal="right"] { transform: translate3d(16px, 0, 0); }
 html.motion-ok [data-reveal="zoom"] { transform: translate3d(0, 24px, 0) scale(0.94); }
 
-html.motion-ok tr[data-reveal="up"] { transform: translate3d(0, 28px, 0); }
+html.motion-ok tr[data-reveal="up"] { transform: translate3d(0, 10px, 0); }
 
 html.motion-ok [data-reveal].is-revealed {
   opacity: 1;
@@ -1803,14 +1624,6 @@ html.motion-ok .is-revealed .mix__bar {
 
 /* Ranking table — laid out as a stack of grid rows so each row can lift as one card.
    role attributes in the markup keep the table semantics for assistive tech. */
-.locations-table-wrap {
-  transition: opacity 160ms ease;
-}
-
-.locations-table-wrap.is-resorting {
-  opacity: 0.3;
-}
-
 .locations-table,
 .locations-table thead,
 .locations-table tbody {

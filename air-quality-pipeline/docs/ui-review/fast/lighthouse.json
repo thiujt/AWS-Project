@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-23",
+  "lighthouse": "12.8.2",
+  "screen": {
+    "mobile": true,
+    "width": 412,
+    "height": 823,
+    "deviceScaleFactor": 1.75,
+    "disabled": false
+  },
+  "throttling": "simulate",
+  "source": "localhost, web/dev-fixtures/dashboard.json, gzip except WOFF2, cold navigation",
+  "before": [
+    {
+      "performance": 63,
+      "accessibility": 100,
+      "first-contentful-paint": 2556.4862,
+      "largest-contentful-paint": 4283.9862,
+      "total-blocking-time": 746,
+      "cumulative-layout-shift": 0,
+      "total-byte-weight": 431720,
+      "fonts": 15,
+      "dashboardFetches": 1,
+      "chartAtStartup": true
+    },
+    {
+      "performance": 69,
+      "accessibility": 100,
+      "first-contentful-paint": 2368.1901,
+      "largest-contentful-paint": 3888.5923,
+      "total-blocking-time": 660,
+      "cumulative-layout-shift": 0.0146,
+      "total-byte-weight": 431720,
+      "fonts": 15,
+      "dashboardFetches": 1,
+      "chartAtStartup": true
+    },
+    {
+      "performance": 72,
+      "accessibility": 100,
+      "first-contentful-paint": 2373.8993,
+      "largest-contentful-paint": 3977.1194,
+      "total-blocking-time": 487.0,
+      "cumulative-layout-shift": 0,
+      "total-byte-weight": 431720,
+      "fonts": 15,
+      "dashboardFetches": 1,
+      "chartAtStartup": true
+    }
+  ],
+  "after": [
+    {
+      "performance": 98,
+      "accessibility": 100,
+      "first-contentful-paint": 1381.1676,
+      "largest-contentful-paint": 1981.1676,
+      "total-blocking-time": 120,
+      "cumulative-layout-shift": 0.0013,
+      "total-byte-weight": 163258,
+      "fonts": 3,
+      "dashboardFetches": 1,
+      "chartAtStartup": false
+    },
+    {
+      "performance": 77,
+      "accessibility": 100,
+      "first-contentful-paint": 1465.4655,
+      "largest-contentful-paint": 1986.4655,
+      "total-blocking-time": 999.5,
+      "cumulative-layout-shift": 0,
+      "total-byte-weight": 163258,
+      "fonts": 3,
+      "dashboardFetches": 1,
+      "chartAtStartup": false
+    },
+    {
+      "performance": 98,
+      "accessibility": 100,
+      "first-contentful-paint": 1551.3438,
+      "largest-contentful-paint": 2001.3438,
+      "total-blocking-time": 78.0,
+      "cumulative-layout-shift": 0.0013,
+      "total-byte-weight": 163258,
+      "fonts": 3,
+      "dashboardFetches": 1,
+      "chartAtStartup": false
+    }
+  ]
+}

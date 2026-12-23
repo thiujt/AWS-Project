@@ -7,9 +7,14 @@
   <meta name="theme-color" content="#F8FAFB">
   <title>Chất lượng không khí Việt Nam</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="data/dashboard.json" as="fetch" crossorigin>
+  <link rel="modulepreload" href="assets/dashboard-data.js">
+  <link rel="modulepreload" href="assets/locations.js">
+  <link rel="modulepreload" href="assets/city-locator.js">
+  <link rel="modulepreload" href="assets/vietnam-outline.js">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque/latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/bricolage-grotesque/vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/styles.css">
-  <script src="assets/vendor/chart.umd.min.js" defer></script>
   <script type="module" src="assets/app.js"></script>
 </head>
 <body data-page="dashboard" data-tone="unknown">
@@ -23,7 +28,7 @@
       </a>
 
       <nav class="header-nav" aria-label="Điều hướng chính" data-i18n-aria-label="mainNavLabel">
-        <a class="nav-link" href="index.html" aria-current="page" data-i18n="dashboardNav">Bảng tin</a>
+        <a class="nav-link" href="#main-content" aria-current="location" data-i18n="dashboardNav">Bảng tin</a>
         <a class="nav-link" href="#locations-heading" data-i18n="cityNav">Tỉnh, thành</a>
         <a class="nav-link" href="#history" data-i18n="historyNav">Xu hướng</a>
         <a class="nav-link" href="about.html" data-i18n="methodNav">Phương pháp</a>
@@ -99,7 +104,6 @@
               <div class="lead-specimen__top">
                 <div class="lead-specimen__numeral" id="hero-aqi" aria-label="Chỉ số US AQI">
                   <span class="lead-specimen__real" id="hero-aqi-real">—</span>
-                  <span class="lead-specimen__anim" id="hero-aqi-anim" aria-hidden="true"></span>
                 </div>
                 <div class="lead-specimen__meta">
                   <span class="lead-specimen__unit">US AQI</span>
@@ -111,6 +115,17 @@
                 </div>
               </div>
               <div class="lead-specimen__scale" id="hero-scale"></div>
+            </div>
+
+            <div class="lead-actions">
+              <label class="lead-picker" for="hero-location">
+                <span data-i18n="heroChooseLocation">Đổi tỉnh, thành</span>
+                <select id="hero-location"></select>
+              </label>
+              <a class="lead-history-link" href="#history">
+                <span data-i18n="heroViewTrend">Xem xu hướng</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+              </a>
             </div>
 
             <p class="lead-standfirst" id="lead-standfirst">—</p>
@@ -129,16 +144,6 @@
                 <dd class="lead-metric__value" id="hero-avg-pm25">—</dd>
               </div>
             </dl>
-            <div class="lead-actions">
-              <label class="lead-picker" for="hero-location">
-                <span data-i18n="heroChooseLocation">Đổi tỉnh, thành</span>
-                <select id="hero-location"></select>
-              </label>
-              <a class="lead-history-link" href="#history">
-                <span data-i18n="heroViewTrend">Xem xu hướng</span>
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
-              </a>
-            </div>
           </div>
 
           <aside class="map-panel" aria-labelledby="map-heading">
@@ -260,6 +265,7 @@
           </div>
           <p class="chart-summary" id="trend-summary" aria-live="polite"></p>
           <div class="chart-empty is-hidden" id="trend-empty"></div>
+          <p id="chart-status" class="chart-summary" role="status" hidden></p>
           <div class="chart-box" id="trend-chart-box">
             <canvas id="trend-chart" role="img" aria-label="Biểu đồ xu hướng US AQI"></canvas>
           </div>

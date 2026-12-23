@@ -1,5 +1,30 @@
 # Rà soát giao diện Sky
 
+## Hiệu năng mở dashboard ngày 23/12/2026
+
+So sánh nhánh `ui/fast-dashboard` với `3dfdf47`. Chrome dùng cùng bộ dữ liệu mẫu 34 điểm ở `web/dev-fixtures/dashboard.json`, cùng CSP và máy chủ cục bộ nén gzip trừ WOFF2. Mỗi bản đo ba lần với Lighthouse 12.8.2, cấu hình mobile mặc định và cache trống. Bảng lấy trung vị từng chỉ số. Thời gian thực tế qua CloudFront còn phụ thuộc đường truyền và thiết bị.
+
+| Chỉ số | Trước | Sau |
+|---|---:|---:|
+| Hiệu năng | 69/100 | 98/100 |
+| Khả năng truy cập | 100/100 | 100/100 |
+| Hiển thị nội dung đầu tiên (FCP) | 2,37 giây | 1,47 giây |
+| Hiển thị nội dung lớn nhất (LCP) | 3,98 giây | 1,99 giây |
+| Tổng thời gian chặn (TBT) | 660 ms | 120 ms |
+| Dung lượng tải ban đầu | 431.720 byte | 163.258 byte |
+| Tệp font | 15 | 3 |
+
+Ba lượt sau tối ưu đạt 98, 77 và 98. Lượt thứ hai có TBT gần 1 giây, trong đó Lighthouse ghi nhận một tác vụ khoảng 851 ms không xác định được nguồn. [Kết quả từng lượt](ui-review/fast/lighthouse.json)
+
+### Kiểm tra trên Chrome
+
+- Mở trang ở 320, 375, 768 và 1440 px. Kiểm tra không tràn ngang, dữ liệu chỉ tải một lần và biểu đồ chưa tải khi ở đầu trang. So sánh [trước](ui-review/fast/before375.png) và [sau](ui-review/fast/final375.png). [320 px](ui-review/fast/final320.png) · [1440 px](ui-review/fast/final1440.png)
+- Chọn Hà Nội bằng bản đồ, gõ `da nang` và nhấn Enter. Chuyển ngôn ngữ, thử 24 và 72 giờ, bật so sánh. Khi chuyển giữa các phần, [menu đánh dấu đúng vị trí](ui-review/fast/final-chart.png). Quay về đầu trang giữ địa phương đã chọn.
+- Thử đường dẫn `?location=hanoi#history` khi chặn Chart.js. Trang vẫn hiện số liệu theo giờ. Khi mạng chậm, đổi ngôn ngữ trong lúc tải biểu đồ, xác nhận hai canvas hoạt động sau khi tải.
+- Giả lập HTTP 503 và danh sách trống, nhấn thử lại để khôi phục. Kiểm tra dữ liệu thiếu một điểm và cảnh báo cũ. Trang Phương pháp không tải JSON hoặc Chart.js.
+
+## Bản Sky trước tối ưu
+
 Nhánh `ui/sky-ux-polish` dựa trên `main` tại `99f5fea`, đã gộp giao diện Sky và danh mục 34 tỉnh, thành. Bản local dùng fixture CAMS có sẵn, được gắn nhãn **Dữ liệu mẫu**.
 
 ## Thay đổi để review

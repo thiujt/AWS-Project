@@ -43,14 +43,6 @@ function boxesOverlap(a, b, gap = 3) {
   return a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
 }
 
-function easeOutCubic(t) {
-  return 1 - Math.pow(1 - t, 3);
-}
-
-function prefersReducedMotion() {
-  return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-}
-
 export function createCityLocator(container, onSelect) {
   const canvas = container.querySelector('canvas');
   const layer = container.querySelector('.map-markers');
@@ -60,11 +52,6 @@ export function createCityLocator(container, onSelect) {
 
   let locations = [];
   let selectedId;
-  let prevSelectedId;
-  let hasAnimatedIntro = false;
-  let introStartTime = 0;
-  let ringAnimStartTime = 0;
-  let ringFromCityId = null;
   let rafId = null;
 
   function computeProjection(width, height) {
@@ -80,7 +67,8 @@ export function createCityLocator(container, onSelect) {
     ];
   }
 
-  function drawFrame(now) {
+  function drawFrame() {
+    rafId = null;
     const width = container.clientWidth;
     const height = container.clientHeight;
     if (!context || !width || !height) return;
@@ -91,7 +79,6 @@ export function createCityLocator(container, onSelect) {
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
     const projection = computeProjection(width, height);
-    const reduced = prefersReducedMotion();
 
     // Subtle editorial graticule
     context.strokeStyle = MAP.graticule;
@@ -139,14 +126,23 @@ export function createCityLocator(container, onSelect) {
       }
     }
 
+    // Measure all labels before writing positions to avoid repeated layout passes.
+    const labelled = locations.filter((city) => city.city === selectedId || Object.hasOwn(placement, city.city));
+    labelled.sort((a, b) => Number(b.city === selectedId) - Number(a.city === selectedId));
+    const buttons = labelled.map(city => markers.get(city.city));
+    for (const button of buttons) button.hidden = false;
+    const sizes = new Map([...islandLabels, ...buttons].map(node => [
+      node, { width: node.offsetWidth, height: node.offsetHeight },
+    ]));
+
     // Always place and reserve Hoang Sa & Truong Sa labels first
     const occupiedBoxes = [];
     for (const label of islandLabels) {
       const group = VIETNAM_ISLANDS.find(({ id }) => id === label.dataset.island);
       if (!group) continue;
       const [rawX, rawY] = projection(...group.label);
-      const halfW = label.offsetWidth / 2;
-      const h = label.offsetHeight;
+      const halfW = sizes.get(label).width / 2;
+      const h = sizes.get(label).height;
       const clampedX = Math.max(6 + halfW, Math.min(width - 6 - halfW, rawX));
       const clampedY = Math.max(8 + h, Math.min(height - 6, rawY));
       label.style.left = `${clampedX}px`;
@@ -159,29 +155,13 @@ export function createCityLocator(container, onSelect) {
       });
     }
 
-    // Intro animation timing for dots
-    const introElapsed = reduced || !introStartTime ? Infinity : Math.max(0, now - introStartTime);
-    let needsNextFrame = false;
-
-    for (let i = 0; i < locations.length; i += 1) {
-      const city = locations[i];
+    for (const city of locations) {
       const [x, y] = projection(city.lon, city.lat);
       const cat = aqiCategory(city.latest?.usAqi);
 
-      let progress = 1;
-      if (!reduced && introStartTime > 0) {
-        const delay = i * 11;
-        const raw = Math.max(0, Math.min(1, (introElapsed - delay) / 220));
-        progress = easeOutCubic(raw);
-        if (raw < 1) needsNextFrame = true;
-      }
-
-      if (progress <= 0) continue;
-
       context.save();
-      context.globalAlpha = progress;
       context.beginPath();
-      context.arc(x, y, 3 * (0.4 + 0.6 * progress), 0, Math.PI * 2);
+      context.arc(x, y, 3, 0, Math.PI * 2);
       context.fillStyle = CATEGORY_DOT_COLORS[cat] || CATEGORY_DOT_COLORS.unknown;
       context.shadowColor = context.fillStyle;
       context.shadowBlur = 8;
@@ -194,20 +174,15 @@ export function createCityLocator(container, onSelect) {
     }
 
     // Place default & selected city labels without overlapping islands or each other
-    const labelled = locations.filter((city) => city.city === selectedId || Object.hasOwn(placement, city.city));
-    labelled.sort((a, b) => Number(b.city === selectedId) - Number(a.city === selectedId));
-
     const dyOffsets = [0, -14, 14, -26, 26, -38, 38];
 
     for (const city of labelled) {
       const button = markers.get(city.city);
-      if (!button) continue;
-      button.hidden = false;
       const pref = placement[city.city] ?? { side: city.lon > 106.5 ? 1 : -1, dy: 0 };
       const [x, y] = projection(city.lon, city.lat);
       const sideOrder = [pref.side, -pref.side];
-      const btnW = button.offsetWidth || 72;
-      const btnH = button.offsetHeight || 20;
+      const btnW = sizes.get(button).width || 72;
+      const btnH = sizes.get(button).height || 20;
 
       let chosen = null;
       for (const dyOffset of dyOffsets) {
@@ -270,29 +245,9 @@ export function createCityLocator(container, onSelect) {
       context.stroke();
     }
 
-    // Selection ring (transitions smoothly between provinces)
-    const selectedCity = locations.find((c) => c.city === selectedId);
+    const selectedCity = locations.find((city) => city.city === selectedId);
     if (selectedCity) {
-      const [targetX, targetY] = projection(selectedCity.lon, selectedCity.lat);
-      let ringX = targetX;
-      let ringY = targetY;
-
-      if (!reduced && ringFromCityId && ringAnimStartTime > 0) {
-        const fromCity = locations.find((c) => c.city === ringFromCityId);
-        if (fromCity && fromCity !== selectedCity) {
-          const [fromX, fromY] = projection(fromCity.lon, fromCity.lat);
-          const rawT = Math.max(0, Math.min(1, (now - ringAnimStartTime) / 280));
-          const eased = easeOutCubic(rawT);
-          ringX = fromX + (targetX - fromX) * eased;
-          ringY = fromY + (targetY - fromY) * eased;
-          if (rawT < 1) {
-            needsNextFrame = true;
-          } else {
-            ringFromCityId = null;
-          }
-        }
-      }
-
+      const [ringX, ringY] = projection(selectedCity.lon, selectedCity.lat);
       context.beginPath();
       context.arc(ringX, ringY, 12, 0, Math.PI * 2);
       context.fillStyle = MAP.ringHalo;
@@ -310,20 +265,10 @@ export function createCityLocator(container, onSelect) {
       context.lineWidth = 2;
       context.stroke();
     }
-
-    if (needsNextFrame) {
-      rafId = window.requestAnimationFrame(drawFrame);
-    } else {
-      rafId = null;
-    }
   }
 
   function scheduleDraw() {
-    if (rafId !== null) {
-      window.cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    rafId = window.requestAnimationFrame(drawFrame);
+    if (rafId === null) rafId = window.requestAnimationFrame(drawFrame);
   }
 
   const observer = new ResizeObserver(scheduleDraw);
@@ -361,18 +306,7 @@ export function createCityLocator(container, onSelect) {
 
   return function update(cities, selected, describe) {
     locations = cities;
-
-    if (selectedId && selected && selectedId !== selected) {
-      ringFromCityId = selectedId;
-      ringAnimStartTime = performance.now();
-    }
-    prevSelectedId = selectedId;
     selectedId = selected;
-
-    if (!hasAnimatedIntro && cities.length > 0 && !prefersReducedMotion()) {
-      hasAnimatedIntro = true;
-      introStartTime = performance.now();
-    }
 
     for (const city of cities) {
       let button = markers.get(city.city);
@@ -398,10 +332,6 @@ export function createCityLocator(container, onSelect) {
       button.setAttribute('aria-label', label);
     }
 
-    if (prefersReducedMotion() || (!introStartTime && !ringFromCityId)) {
-      drawFrame(performance.now());
-    } else {
-      scheduleDraw();
-    }
+    scheduleDraw();
   };
 }
