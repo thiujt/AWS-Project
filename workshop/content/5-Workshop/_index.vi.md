@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 5. </b> "
 ---
 
-# Pipeline dữ liệu chất lượng không khí Việt Nam trên AWS Serverless
+## Pipeline dữ liệu chất lượng không khí Việt Nam trên AWS Serverless
 
 Trên dashboard, người xem chọn một tỉnh hoặc thành phố để xem US AQI hiện tại và diễn biến theo giờ. Nhóm lấy dữ liệu Open-Meteo cho 34 điểm đại diện, lưu lịch sử trên S3 để truy vấn bằng Athena và đưa bản tổng hợp lên CloudFront. [Mở dashboard](https://d24mmvmp0on6hb.cloudfront.net/)
 

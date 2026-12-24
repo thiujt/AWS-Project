@@ -1,0 +1,25 @@
+baseURL = "https://d24mmvmp0on6hb.cloudfront.net/workshop/fcaj/"
+theme = "hugo-theme-learn"
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = true
+enableRobotsTXT = true
+disableKinds = ["taxonomy", "term", "RSS", "sitemap", "404"]
+
+[params]
+themeVariant = "workshop"
+disableSearch = true
+disableAssetsBusting = true
+showVisitedLinks = false
+
+[languages.en]
+title = "FCAJ Internship Report"
+languageName = "English"
+weight = 1
+
+[languages.vi]
+title = "Báo cáo thực tập FCAJ"
+languageName = "Tiếng Việt"
+weight = 2
+
+[markup.highlight]
+noClasses = false

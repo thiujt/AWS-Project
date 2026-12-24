@@ -1,0 +1,64 @@
+#sidebar .highlightable {
+  height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+#logo svg path {
+  fill: #fff;
+}
+#sidebar select {
+  display: block;
+  width: calc(100% - 24px);
+  margin: 8px 12px;
+  padding: 6px;
+  color: #172b40;
+  background: #fff;
+  border-radius: 4px;
+}
+#sidebar a:focus-visible,
+#report-menu:focus-visible {
+  outline: 2px solid #f1b240;
+  outline-offset: 2px;
+}
+#body-inner img {
+  height: auto;
+}
+#body-inner table {
+  width: 100%;
+}
+#body-inner .table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+#report-menu {
+  display: none;
+}
+#sidebar-toggle-span[hidden] {
+  display: none;
+}
+@media (max-width: 47.938em) {
+  #body-inner h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+  #body-inner h2 {
+    font-size: 1.55rem;
+    line-height: 1.3;
+  }
+  #report-menu {
+    display: inline-block;
+    margin: 12px 0 4px;
+    padding: 8px 14px;
+    color: white;
+    background: #232f3e;
+    border: 1px solid #232f3e;
+    border-radius: 5px;
+    font: inherit;
+    cursor: pointer;
+  }
+  #sidebar {
+    visibility: hidden;
+  }
+  .sidebar-hidden #sidebar {
+    visibility: visible;
+  }
+}

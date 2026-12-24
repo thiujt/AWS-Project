@@ -1,10 +1,10 @@
-# Workshop (mục 5 của báo cáo FCAJ) — bản nháp chung của nhóm
+# Báo cáo thực tập FCAJ — bản duyệt của nhóm
 
-Thư mục này chứa **mục 5 – Workshop** của báo cáo thực tập FCAJ, viết sẵn theo đúng cấu trúc template Hugo (`hugo-theme-learn`), **song ngữ**: `_index.vi.md` (tiếng Việt) và `_index.md` (tiếng Anh).
+Thư mục này chứa báo cáo Hugo song ngữ trên [template FCAJ](https://github.com/thienluhoan/fcj-workshop-template). Proposal và Workshop dùng nội dung của dự án. Trang đầu, Nhật ký 12 tuần, Bài viết, Sự kiện, Tự đánh giá và Góp ý có cấu trúc để sinh viên điền theo hồ sơ cá nhân. Xem [quy định Workshop](https://hcm-rules.awsfcaj.com/3-project/) để đối chiếu trước khi nộp.
 
 [Bản duyệt nhanh](QUICK-REVIEW.md) · [Tóm tắt nhóm](summary.md) · [Workshop VI](https://d24mmvmp0on6hb.cloudfront.net/workshop/vi.html) · [Workshop EN](https://d24mmvmp0on6hb.cloudfront.net/workshop/en.html) · [Video](demo.mp4)
 
-Ngày 23/12, đã kiểm tra 40 tệp công khai dưới đường dẫn `/workshop/`. Bản đọc ghép các trang đã build bằng Hugo thành một trang cho mỗi ngôn ngữ, dùng CSS riêng. Bản Hugo theo template FCAJ vẫn nằm trong `content` và `static`. Lưu lại bản đọc trước khi dọn stack chính.
+Ngày 23/12, nhóm xuất bản bản đọc gộp của mục Workshop để duyệt nhanh. Bản Hugo dùng chung các nội dung và minh chứng đó, có menu theo mẫu và trang riêng cho mỗi bước. Thông tin nhận dạng cá nhân và minh chứng chưa có được để dành cho hồ sơ nộp của từng người. Lưu bản nguồn trước khi dọn stack chính.
 
 Nhóm triển khai 34 điểm tại Sydney, nạp dữ liệu lịch sử 90 ngày và dùng Athena để kiểm tra dữ liệu. Hai bản Workshop ghi lại những gì nhóm thấy khi chạy, từ số phân vùng trong S3 đến thời gian Heartbeat báo lỗi và phục hồi. [Nghiệm thu triển khai](https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-bằng-chứng-triển-khai-14122026) · [Kiểm thử Phase 6–7](https://github.com/thiujt/AWS-Project/blob/78f9ad33ec5faa0a18e9be41a037be910e935b5c/air-quality-pipeline/docs/PHASE-6-7-CHECKLIST.md)
 
@@ -24,6 +24,20 @@ workshop/
 ```
 
 ## Cách dùng
+
+### Dựng bản duyệt bằng Hugo
+
+Ở thư mục repo, lấy đúng bản template và chạy script với Hugo 0.134.3. Lệnh dùng thư mục đầu ra mới để giữ bản build cũ.
+
+```bash
+git clone https://github.com/thienluhoan/fcj-workshop-template.git fcj-template
+git -C fcj-template checkout c49d6013b9339beee033cfb09bf97e6690180511
+python workshop/build-report.py --template fcj-template --output out/fcaj-review
+```
+
+Script tạo `manifest.txt` ghi các trang và tệp cần phục vụ. Tham số `--base-url` đổi địa chỉ khi xem local hoặc chuyển hosting. Ví dụ, dùng `http://127.0.0.1:5321/workshop/fcaj/` với đầu ra `out/preview/workshop/fcaj`, rồi chạy `python -m http.server 5321 --directory out/preview`. Trang tiếng Việt nằm ở `/workshop/fcaj/vi/index.html`.
+
+### Chép mục Workshop vào site cá nhân
 
 1. Trong site Hugo cá nhân (tạo từ template FCAJ), **xoá** thư mục mẫu `content/5-Workshop/` (bài VPC endpoint) và `static/images/5-Workshop/`.
 2. Chép `workshop/content/5-Workshop/` và `workshop/static/images/5-Workshop/` vào đúng vị trí tương ứng.
