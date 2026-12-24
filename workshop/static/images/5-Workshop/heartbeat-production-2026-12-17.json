@@ -1,0 +1,62 @@
+{
+  "status": "UPDATE_COMPLETE",
+  "completedAt": "2026-12-17T16:13:20.610000+00:00",
+  "revision": "e1a178d2d755f798606dec188cbf218f45bab993",
+  "stack": "aqi-pipeline",
+  "region": "ap-southeast-2",
+  "resourceEvents": {
+    "HeartbeatAlarm": "UPDATE_COMPLETE"
+  },
+  "heartbeat": {
+    "period": 900,
+    "metric": "DataAgeMinutes",
+    "expression": "FILL(age, 181)",
+    "evaluationPeriods": 9,
+    "datapointsToAlarm": 9,
+    "threshold": 180,
+    "state": "OK",
+    "actionsEnabled": true,
+    "alarmActions": 1,
+    "okActions": 1
+  },
+  "scheduler": "ENABLED",
+  "schedulerTimezone": "Asia/Ho_Chi_Minh",
+  "expectedScheduledRun": "2026-12-17T17:05:00+00:00",
+  "firstScheduledRun": {
+    "logAt": "2026-12-17T17:05:53.598Z",
+    "citiesOk": 34,
+    "citiesFailed": 0,
+    "filesWritten": 68
+  },
+  "publicDashboard": {
+    "httpStatus": 200,
+    "generatedAt": "2026-12-17T17:05:44Z",
+    "locations": 34,
+    "catalogMatches": true,
+    "stale": 0
+  },
+  "heartbeatAfterRun": {
+    "period": 900,
+    "expression": "FILL(age, 181)",
+    "threshold": 180,
+    "evaluationPeriods": 9,
+    "datapointsToAlarm": 9,
+    "state": "OK",
+    "actionsEnabled": true
+  },
+  "continuousRun": {
+    "source": "CloudWatch Logs filter-log-events (read-only)",
+    "logGroup": "/aws/lambda/aqi-pipeline-ingest",
+    "fromUtc": "2026-12-14T14:05:00+00:00",
+    "throughUtc": "2026-12-17T17:05:00+00:00",
+    "expectedHourlySlots": 76,
+    "verifiedHealthySlots": 76,
+    "healthyRun": {
+      "citiesOk": 34,
+      "citiesFailed": 0,
+      "filesWritten": 68
+    },
+    "exceptions": []
+  },
+  "result": "PASS"
+}

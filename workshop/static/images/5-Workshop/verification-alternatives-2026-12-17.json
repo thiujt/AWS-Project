@@ -1,0 +1,55 @@
+{
+  "scope": "Archived evidence reconstructed from verified records, and public snapshot checked on 17 December.",
+  "changeSet": {
+    "archivedChangeSet": "samcli-deploy1797256082",
+    "added": 26,
+    "removed": 0,
+    "replaced": 0,
+    "stackCrossCheck": {
+      "source": "AWS CLI, prior saved read on 17 December",
+      "status": "CREATE_COMPLETE",
+      "total": 26
+    },
+    "originalChangeSetRead": "ChangeSetNotFound",
+    "source": "https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-b%E1%BA%B1ng-ch%E1%BB%A9ng-tri%E1%BB%83n-khai-14122026"
+  },
+  "backfill": {
+    "historicalInventory": {
+      "start": "2026-09-14",
+      "end": "2026-12-12",
+      "locations": 34,
+      "days": 90,
+      "matchingS3Keys": 3060,
+      "reportedLambdaInvocations": 15
+    },
+    "laterSample": {
+      "source": "S3 list-objects-v2, prior saved read on 17 December",
+      "prefix": "raw/air_quality/city=hanoi/",
+      "sampleKeys": 6
+    },
+    "source": "https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-b%E1%BA%B1ng-ch%E1%BB%A9ng-tri%E1%BB%83n-khai-14122026"
+  },
+  "t12Email": {
+    "test": "TEST 20261215-032143",
+    "alarm": "aqi-pipeline-aqi-high-hanoi",
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "date": "2026-12-15",
+    "stateChanges": {
+      "ALARM": "10:21:44",
+      "OK": "10:21:46"
+    },
+    "snsActionsConfirmed": 2,
+    "recipientConfirmedBoth": true,
+    "source": "https://github.com/thiujt/AWS-Project/blob/3ebe193912300cde8d42f543f8903fdb9b1d710a/air-quality-pipeline/docs/PHASE-2-CHECKLIST.md#5-b%E1%BA%B1ng-ch%E1%BB%A9ng-tri%E1%BB%83n-khai-14122026"
+  },
+  "publicDashboard": {
+    "checkedAt": "2026-12-17T11:30:55.720Z",
+    "generatedAt": "2026-12-17T11:05:44Z",
+    "expected": 34,
+    "points": 34,
+    "stale": 0,
+    "locationIdsMatch": true,
+    "pageStatus": 200,
+    "dataStatus": 200
+  }
+}

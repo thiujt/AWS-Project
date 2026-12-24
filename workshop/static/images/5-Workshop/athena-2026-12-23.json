@@ -1,0 +1,14 @@
+{
+  "WebBucketName": 403,
+  "DataBucketName": 403,
+  "Q2": {
+    "bytes": 8250144,
+    "at": "2026-12-14T21:00:15.446000+07:00",
+    "status": "SUCCEEDED"
+  },
+  "Q3": {
+    "bytes": 8250144,
+    "at": "2026-12-14T21:00:20.862000+07:00",
+    "status": "SUCCEEDED"
+  }
+}

@@ -94,4 +94,11 @@ Lúc **23:13:20 ngày 17/12** (giờ Việt Nam), CloudFormation báo `UPDATE_CO
 
 CloudWatch có **76/76 lượt theo lịch** từ **21:05 ngày 14/12** đến **00:05 ngày 18/12**, giờ Việt Nam. Mỗi lượt xử lý đủ 34 điểm, ghi 68 tệp và không có điểm lỗi. Lượt `00:05` là lượt đầu sau thay đổi. CloudFront trả snapshot lúc `00:05:44` đúng danh mục 34 điểm. Heartbeat `OK` sau lượt chạy. [Log và snapshot sau cập nhật](phase-6-7-evidence/heartbeat-production-2026-12-17.json)
 
-**Phase 7 · IN PROGRESS.** T11 đạt khi đối chiếu phép thử ngắt và phục hồi trên AWS QA, rule mới trên production và lượt chạy tự động đầu tiên sau cập nhật. Còn đối chiếu Billing sau bảy ngày và tải bản sửa giao diện lên production: ngày 21/12, `assets/app.js` trên CloudFront vẫn là bản trước `ui/sky-ux-polish` và còn `max-age=86400`. [Master Plan §10–11](../../AWS_Air_Quality_Pipeline_Master_Plan_v2.2.md#10-roadmap--cổng-nghiệm-thu)
+### Đối chiếu ngày 23/12/2026
+
+**Phase 7 · READY FOR ACCEPTANCE.** Bản sửa T11 đã qua kiểm thử lại và áp dụng trên production. Hàng T11 trong bảng ngày 15/12 ghi kết quả lần thử đầu.
+
+- CloudWatch Logs có đủ **218/218** khung giờ từ 21:05 ngày 14/12 tới 22:05 ngày 23/12, gồm **168/168** trong tuần đầu. Đếm khung giờ có ít nhất một sự kiện `run_completed` ở chế độ `hourly` từ phút 05 đến trước phút 10, đủ 34 điểm, không lỗi, ghi 68 tệp. Scheduler bật, Heartbeat ở `OK`. [Thời gian và số đếm](../../workshop/static/images/5-Workshop/runs-2026-12-23.json)
+- Đã sửa sai lệch giao diện ngày 21/12. Giữ bản sao bảy tệp cũ, cập nhật JS/CSS rồi làm mới cache. Hai HTML và bảy JS/CSS từ CloudFront đều trả 200, khớp `3dfdf47` sau chuẩn hóa CRLF và dùng `max-age=60`. Snapshot 22:05:44 có đủ 34 mã, 0 điểm cũ. [Đối chiếu và SHA-256](../../workshop/static/images/5-Workshop/ui-proof-2026-12-23.json)
+- Hai phép thử HTTPS ẩn danh với web bucket và data bucket đều trả 403. [Kết quả S3 và Athena](../../workshop/static/images/5-Workshop/athena-2026-12-23.json)
+- Cost Explorer ghi nhận 0,06514 USD trước credits cho bảy ngày UTC trọn vẹn trên toàn tài khoản. [Phạm vi và giới hạn so sánh](COST.md#đối-chiếu-ngày-23122026)
