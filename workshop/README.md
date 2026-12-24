@@ -1,5 +1,7 @@
 # Workshop (mục 5 của báo cáo FCAJ) — bản nháp chung của nhóm
 
+> **Đã thay thế (24/12/2026).** Bản chung chính thức của Proposal và Workshop là báo cáo [FCAJ-Report](https://thiujt.github.io/FCAJ-Report/) ([repo](https://github.com/thiujt/FCAJ-Report)), gồm 11 trang 5.1–5.11. Thư mục này là bản nháp 8 trang ngày 04/12, chỉ giữ để tra lịch sử; ảnh và tệp JSON minh chứng trong `static/images/5-Workshop/` vẫn được các tài liệu khác dẫn tới. Không sửa thêm nội dung ở đây.
+
 Thư mục này chứa **mục 5 – Workshop** của báo cáo thực tập FCAJ, viết sẵn theo đúng cấu trúc template Hugo (`hugo-theme-learn`), **song ngữ**: `_index.vi.md` (tiếng Việt) và `_index.md` (tiếng Anh).
 
 Nội dung bám theo dự án thật: lệnh, tên tài nguyên, tham số và chi phí lấy từ `air-quality-pipeline/` (SAM template, scripts, `docs/COST.md`). Trang 5.3–5.8 đồng thời là **hướng dẫn deploy từng bước**: người deploy làm theo và chụp ảnh ở đúng các chỗ đã đánh dấu.

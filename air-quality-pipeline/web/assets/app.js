@@ -130,7 +130,6 @@ import { createCityLocator } from './city-locator.js';
       mainNavLabel: 'Điều hướng chính',
       langSwitchLabel: 'Chọn ngôn ngữ',
       backToDashboard: 'Quay lại bảng tin',
-      workshopLink: 'Xem báo cáo Workshop',
       aqiScaleJumpLink: 'Cách đọc US AQI',
       loadingAria: 'Đang tải dữ liệu',
       loadingUpdated: 'Đang tải thời gian cập nhật…',
@@ -272,7 +271,6 @@ import { createCityLocator } from './city-locator.js';
       mainNavLabel: 'Main navigation',
       langSwitchLabel: 'Language selector',
       backToDashboard: 'Back to dashboard',
-      workshopLink: 'Read the Workshop report',
       aqiScaleJumpLink: 'How to read US AQI',
       loadingAria: 'Loading air quality data',
       loadingUpdated: 'Loading update time…',
@@ -546,14 +544,6 @@ import { createCityLocator } from './city-locator.js';
     document.documentElement.lang = state.lang;
     const page = document.body.getAttribute('data-page');
     document.title = page === 'about' ? t('aboutPageTitle') : t('dashboardPageTitle');
-
-    const workshopLink = document.getElementById('workshop-link');
-    if (workshopLink) {
-      const target = new URL(workshopLink.href);
-      target.pathname = `/workshop/${state.lang}.html`;
-      workshopLink.href = target.href;
-      workshopLink.hreflang = state.lang;
-    }
 
     const btnVi = document.getElementById('lang-vi');
     const btnEn = document.getElementById('lang-en');
