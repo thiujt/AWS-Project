@@ -72,3 +72,14 @@ Hình dưới trích lịch sử hai lần đổi trạng thái và xác nhận 
 Từ 21:05 ngày 14/12 tới 22:05 ngày 23/12 (giờ Việt Nam), log có đủ 218/218 khung giờ. Trong năm phút đầu mỗi khung có ít nhất một lượt hoàn tất với 34 điểm thành công, 0 lỗi và 68 tệp ghi ra. Tuần đầu đạt 168/168. [CloudWatch · JSON](/images/5-Workshop/runs-2026-12-23.json)
 
 ![CloudWatch Logs](/images/5-Workshop/weekly.png)
+#### Đối chiếu kiểm thử và xử lý sự cố
+
+| Tình huống | Kết quả kiểm tra | Minh chứng |
+|---|---|---|
+| Chạy lại cùng giờ | Hai lần chạy ghi lại đúng khóa theo điểm và ngày. Số giờ duy nhất được kiểm tra bằng Q7. | T01–T02, Q7 |
+| API trả lỗi ở toàn bộ 34 điểm | Lambda QA báo lỗi, snapshot giữ ETag cũ, alarm lỗi kích hoạt SNS. | T03 trên stack QA |
+| Thiếu dữ liệu theo lịch | Heartbeat lần đầu báo sau khoảng 4 giờ 1 phút. Với rule mới, phép thử riêng đạt 2 giờ 15 phút 17 giây và về `OK` khoảng 26 giây sau điểm phục hồi. | T11 lần đầu và lần thử lại |
+| Web và S3 | Dashboard qua CloudFront trả 200. Truy cập ẩn danh trực tiếp hai bucket trả 403. | T14–T16 và phép thử ngày 23/12 |
+| Lỗi mạng hoặc dữ liệu không hợp lệ | Dashboard hiện trạng thái tương ứng và khôi phục sau khi người xem chọn thử lại. | T19 trên Chrome với phản hồi giả lập |
+
+Khi alarm báo muộn, nhóm xem lịch sử trạng thái và điểm metric CloudWatch, rồi thử rule mới trên môi trường QA. Quy tắc dùng `FILL(age, 181)` cho kỳ thiếu, với ngưỡng 180 trong 9 kỳ, mỗi kỳ 15 phút. Giá trị 181 là quy ước cho kỳ thiếu. Nó không phải tuổi dữ liệu đo được. Phép thử thời gian đã tắt gửi email. Hai email thử nghiệm `ALARM` và `OK` được xác nhận qua ca T12 riêng. [Ma trận kiểm thử và bằng chứng Phase 7](https://github.com/thiujt/AWS-Project/blob/dc65bc7/air-quality-pipeline/docs/PHASE-6-7-CHECKLIST.md)

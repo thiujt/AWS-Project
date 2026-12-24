@@ -72,3 +72,14 @@ To measure Heartbeat timing (T11), the team used a QA alarm and a separate metri
 From 14 December at 21:05 to 23 December at 22:05 Vietnam time, all 218 scheduled slots had a completed run within five minutes, with 34 successful locations, zero failures and 68 files written. All 168 slots in the first week passed. [CloudWatch · JSON](/images/5-Workshop/runs-2026-12-23.json)
 
 ![CloudWatch Logs](/images/5-Workshop/weekly.png)
+#### Validation and troubleshooting
+
+| Scenario | Observed result | Evidence |
+|---|---|---|
+| Repeat an hourly run | Both runs write the expected keys for each location and date. Q7 checks the unique hourly records. | T01–T02, Q7 |
+| All 34 source requests fail | The QA Lambda returned an error, the snapshot retained its ETag, and the error alarm invoked SNS. | T03 on the QA stack |
+| Scheduled data is missing | The original Heartbeat fired after about 4 hours and 1 minute. The new rule fired after 2 hours, 15 minutes and 17 seconds on the isolated retest and returned to `OK` about 26 seconds after the recovery point. | Initial T11 and retest |
+| Web and buckets | The dashboard returned 200 through CloudFront. Both buckets returned 403 to direct anonymous probes. | T14–T16 and the 23 December checks |
+| Invalid data or a network failure | The dashboard displayed the matching state and recovered when the reader retried. | T19 in Chrome with simulated responses |
+
+After the late alarm, the team inspected CloudWatch state history and metric data points, then exercised the new rule in QA. The rule fills missing values with `FILL(age, 181)` and checks nine 15-minute periods against a threshold of 180. A filled value of 181 is a sentinel for a missing sample. The timing test disabled email actions. The recipient confirmed both test emails, `ALARM` and `OK`, in T12. [Test matrix and Phase 7 evidence](https://github.com/thiujt/AWS-Project/blob/dc65bc7/air-quality-pipeline/docs/PHASE-6-7-CHECKLIST.md)

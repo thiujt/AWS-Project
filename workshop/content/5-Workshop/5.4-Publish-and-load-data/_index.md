@@ -64,3 +64,8 @@ Open **EventBridge → Scheduler → Schedules → `aqi-pipeline-hourly`**: expr
 ![Schedule state and expression from AWS CLI](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png)
 
 On 23 December, both HTML pages and all seven JS/CSS files served by CloudFront matched commit `3dfdf47` after line-ending normalization. Each had a 60-second cache lifetime. At 22:05 Vietnam time, all 34 locations were current. [CloudFront · JSON](/images/5-Workshop/ui-proof-2026-12-23.json)
+#### Dashboard checks after optimization
+
+By 24 December, `main` included the dashboard improvements and the **About the data** guide. The dashboard loads AQI data first and loads the chart library as readers approach the trends or choose the Trends link. About the data explains the limitations of CAMS and links to the Workshop architecture.
+
+Across three Lighthouse runs per version with the same local mobile setup, the initial transfer decreased from about **432 KB to 163 KB**. Median Largest Contentful Paint decreased from **3.98 seconds to 1.99 seconds**. One run after optimization scored 77, while the other two scored 98. The review records local measurements and CloudFront functional checks separately. [UI review and raw measurements](https://github.com/thiujt/AWS-Project/blob/dc65bc7/air-quality-pipeline/docs/UI-SKY-REVIEW.md)

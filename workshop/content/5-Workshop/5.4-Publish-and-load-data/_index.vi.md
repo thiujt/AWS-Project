@@ -64,3 +64,8 @@ Mở **EventBridge → Scheduler → Schedules → `aqi-pipeline-hourly`**: bi�
 ![Trạng thái và biểu thức lịch từ AWS CLI](/images/5-Workshop/5.4-Publish-and-load-data/scheduler.png)
 
 Ngày 23/12, nhóm đối chiếu hai trang HTML và bảy tệp JS/CSS trên CloudFront với commit `3dfdf47`. Cả chín tệp đều khớp sau khi chuẩn hóa xuống dòng và có cache 60 giây. Bản dữ liệu lúc 22:05 có đủ 34 điểm, không có điểm cũ. [CloudFront · JSON](/images/5-Workshop/ui-proof-2026-12-23.json)
+#### Kiểm tra giao diện sau tối ưu
+
+Nhánh `main` ngày 24/12 đã có bản tối ưu giao diện và trang **Về dữ liệu**. Dashboard tải dữ liệu AQI trước, tải biểu đồ khi người xem cuộn tới hoặc chọn mục Xu hướng. Trang Về dữ liệu giải thích giới hạn của CAMS và dẫn đến kiến trúc trong Workshop.
+
+Trong ba lượt đo Lighthouse mobile trên cùng môi trường thử nghiệm, dung lượng tải ban đầu giảm từ khoảng **432 KB xuống 163 KB**. Thời gian hiển thị nội dung lớn nhất giảm từ **3,98 giây xuống 1,99 giây** theo trung vị từng bản. Một lượt sau tối ưu chỉ đạt 77 điểm, so với 98 điểm ở hai lượt còn lại. Bảng số liệu gốc ghi riêng phép đo local và kiểm tra chức năng trên CloudFront. [Báo cáo UI và số đo](https://github.com/thiujt/AWS-Project/blob/dc65bc7/air-quality-pipeline/docs/UI-SKY-REVIEW.md)
