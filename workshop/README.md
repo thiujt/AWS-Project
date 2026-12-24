@@ -2,7 +2,7 @@
 
 Thư mục này chứa báo cáo Hugo song ngữ trên [template FCAJ](https://github.com/thienluhoan/fcj-workshop-template). Proposal và Workshop dùng nội dung của dự án. Trang đầu, Nhật ký 12 tuần, Bài viết, Sự kiện, Tự đánh giá và Góp ý có cấu trúc để sinh viên điền theo hồ sơ cá nhân. Xem [quy định Workshop](https://hcm-rules.awsfcaj.com/3-project/) để đối chiếu trước khi nộp.
 
-[Bản duyệt nhanh](QUICK-REVIEW.md) · [Tóm tắt nhóm](summary.md) · [Workshop VI](https://d24mmvmp0on6hb.cloudfront.net/workshop/vi.html) · [Workshop EN](https://d24mmvmp0on6hb.cloudfront.net/workshop/en.html) · [Video](demo.mp4)
+[Bản duyệt nhanh](QUICK-REVIEW.md) · [Tóm tắt nhóm](summary.md) · [Báo cáo VI](https://d24mmvmp0on6hb.cloudfront.net/workshop/fcaj/vi/index.html) · [Report EN](https://d24mmvmp0on6hb.cloudfront.net/workshop/fcaj/en/index.html) · [Video](demo.mp4)
 
 Ngày 23/12, nhóm xuất bản bản đọc gộp của mục Workshop để duyệt nhanh. Bản Hugo dùng chung các nội dung và minh chứng đó, có menu theo mẫu và trang riêng cho mỗi bước. Thông tin nhận dạng cá nhân và minh chứng chưa có được để dành cho hồ sơ nộp của từng người. Lưu bản nguồn trước khi dọn stack chính.
 

@@ -2,7 +2,7 @@
 
 **FCAJ · Try Catch Finally · Sydney (ap-southeast-2) · 23/12/2026**
 
-[Dashboard](https://d24mmvmp0on6hb.cloudfront.net/) · [Workshop tiếng Việt](https://d24mmvmp0on6hb.cloudfront.net/workshop/vi.html) · [English Workshop](https://d24mmvmp0on6hb.cloudfront.net/workshop/en.html) · [Video 05:12](https://d24mmvmp0on6hb.cloudfront.net/workshop/demo.mp4)
+[Dashboard](https://d24mmvmp0on6hb.cloudfront.net/) · [Báo cáo FCAJ tiếng Việt](https://d24mmvmp0on6hb.cloudfront.net/workshop/fcaj/vi/index.html) · [English FCAJ report](https://d24mmvmp0on6hb.cloudfront.net/workshop/fcaj/en/index.html) · [Video 05:12](https://d24mmvmp0on6hb.cloudfront.net/workshop/demo.mp4)
 
 ## Bài toán
 
