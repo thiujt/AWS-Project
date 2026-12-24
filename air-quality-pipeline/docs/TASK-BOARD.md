@@ -4,6 +4,8 @@ Xem [PROJECT-STATUS](../PROJECT-STATUS.md) để biết tiến độ chung và [
 
 Trạng thái sử dụng trong bảng là `TODO`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
+**Bàn giao Phase 8.** Có [bảng phân công đề xuất cho `thiujt` và `hoangbuu113`](PHASE-8-HANDOFF.md) với người làm, người rà và đầu ra cho sơ đồ, báo cáo, demo và cleanup. Các mục đang chờ hai thành viên xác nhận.
+
 **Cách làm việc:** Phase 1 đã duyệt và deploy đã được phép (04/12). Thành viên nào cũng được nhận lượt deploy và làm trên máy của mình, nhưng phải nhận lượt trước (PROJECT-STATUS §G.0); mỗi lúc chỉ một người thao tác với stack chung. Làm xong phần kỹ thuật rồi mới chỉnh sơ đồ nộp và làm báo cáo. [Lượt và quy tắc làm việc](../PROJECT-STATUS.md#g0-lượt-làm-việc-hiện-tại-041226) · [Checklist P2](PHASE-2-CHECKLIST.md)
 
 | Task ID | Phase | Mô tả | Priority | Status | Owner | Dependencies | Acceptance criteria | Evidence |
