@@ -1,6 +1,6 @@
 # Data contract
 
-The public dashboard schema is version **1**. The nationwide extension keeps the Phase 1 field types, existing city keys and S3 prefixes. See [Phase 1 verification](PHASE-1.md) and [Vietnam coverage](VIETNAM-COVERAGE.md).
+The public dashboard schema is version **1**. The nationwide extension keeps the Phase 1 field types, existing city keys and S3 prefixes. See [Vietnam coverage](VIETNAM-COVERAGE.md) for the 34 locations.
 
 ## 1. Raw data lake (S3 data bucket)
 

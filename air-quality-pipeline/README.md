@@ -11,9 +11,7 @@ EventBridge Scheduler (hourly) → Lambda (Node.js 22) → S3 data lake ─→ A
 
 Data: [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS model data, non-commercial use, no API key).
 
-Current milestone **Phase 2 — READY FOR DEPLOYMENT REVIEW**. See the [Phase 2 report](docs/PHASE-2.md), [deployment checklist](docs/PHASE-2-CHECKLIST.md), and [team status](PROJECT-STATUS.md).
-
-For onboarding and review, see [PROJECT-STATUS](PROJECT-STATUS.md), [TASK-BOARD](docs/TASK-BOARD.md), and [Start Here for Team Members](../README.md#start-here-for-team-members).
+Deployed in Sydney since 14 December 2026: [live dashboard](https://d24mmvmp0on6hb.cloudfront.net/) · [deployment record](docs/PHASE-2-CHECKLIST.md) · [test and cost results](docs/PHASE-6-7-CHECKLIST.md)
 
 ## Repository layout
 
@@ -29,16 +27,16 @@ For onboarding and review, see [PROJECT-STATUS](PROJECT-STATUS.md), [TASK-BOARD]
 
 ## Prerequisites
 
-- AWS project access with MFA and temporary credentials
+- An AWS account with MFA and temporary credentials
 - AWS CLI v2, AWS SAM CLI, Node.js 22+, Git
-- AWS project **Try Catch Finally**, profile `fcaj-workshop`, Region `ap-southeast-2` (Sydney)
+- A CLI profile (the scripts default to `fcaj-workshop`) and Region `ap-southeast-2` (Sydney)
 
 ```bash
 aws configure list-profiles
 aws sts get-caller-identity --profile fcaj-workshop --region ap-southeast-2
 ```
 
-Review the [Phase 0 report](docs/PHASE-0.md) and [cost estimate](docs/COST.md). Deployment requires a verified budget, verified permissions and owner approval.
+Set an AWS Budget before deploying and review the [cost estimate](docs/COST.md).
 
 ## Test locally (no AWS needed)
 
@@ -47,7 +45,7 @@ npm test                              # or: node --test "tests/**/*.test.mjs"
 node scripts/dev-server.mjs --live    # http://localhost:5173 with real API data
 ```
 
-Run `node tests/live-open-meteo.mjs` for the Phase 1 curl check. It queries Open-Meteo and processes the responses in memory. The regular test suite runs offline. [Phase 1 evidence](docs/PHASE-1.md) · [Data contract v1](docs/DATA-CONTRACT.md) · [Architecture reference](docs/ARCHITECTURE.md)
+Run `node tests/live-open-meteo.mjs` to check the live Open-Meteo API. It processes the responses in memory. The regular test suite runs offline. [Data contract v1](docs/DATA-CONTRACT.md) · [Architecture reference](docs/ARCHITECTURE.md)
 
 ## Deploy
 

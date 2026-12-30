@@ -5,13 +5,6 @@
 .env.*
 **/samconfig.toml
 
-# Local-only files
-CLAUDE.md
-.serena/
-.claude/
-AWS_Air_Quality_Pipeline_Master_Plan_v2.0.md
-fcj-workshop-template-main/
-
 # Build / dependencies
 node_modules/
 **/.aws-sam/

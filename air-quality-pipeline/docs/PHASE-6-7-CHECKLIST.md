@@ -71,7 +71,7 @@ Kiểm tra tại máy: 51/51 test đạt, thao tác chọn tỉnh, Back và Forw
 
 ### Kiểm thử lại Heartbeat T11 ngày 17/12/2026
 
-**PASS trên alarm QA tại Sydney.** Alarm tạm dùng cấu hình của commit `3ebe193` trên `integration/phase-7` với `FILL(age, 181)`, kỳ 15 phút, 9/9 kỳ và ngưỡng `> 180`. Kết quả đạt mốc khoảng 2 giờ 15 phút trong bản Master Plan của nhánh tích hợp. `npm test` đạt 51/51, SAM lint và build đều đạt trên cùng commit. [Mã nguồn và Master Plan đã kiểm tra](https://github.com/thiujt/AWS-Project/tree/3ebe193912300cde8d42f543f8903fdb9b1d710a) · [Kết quả CloudWatch JSON](phase-6-7-evidence/qa-t11-retest-2026-12-17.json)
+**PASS trên alarm QA tại Sydney.** Alarm tạm dùng cấu hình của commit `3ebe193` trên `integration/phase-7` với `FILL(age, 181)`, kỳ 15 phút, 9/9 kỳ và ngưỡng `> 180`. Kết quả đạt mốc mục tiêu khoảng 2 giờ 15 phút. `npm test` đạt 51/51, SAM lint và build đều đạt trên cùng commit. [Mã nguồn đã kiểm tra](https://github.com/thiujt/AWS-Project/tree/3ebe193912300cde8d42f543f8903fdb9b1d710a) · [Kết quả CloudWatch JSON](phase-6-7-evidence/qa-t11-retest-2026-12-17.json)
 
 | Sự kiện | Giờ Việt Nam ngày 17/12 |
 | --- | --- |
@@ -98,7 +98,7 @@ CloudWatch có **76/76 lượt theo lịch** từ **21:05 ngày 14/12** đến *
 
 **Phase 7 · READY FOR ACCEPTANCE.** Bản sửa T11 đã qua kiểm thử lại và áp dụng trên production. Hàng T11 trong bảng ngày 15/12 ghi kết quả lần thử đầu.
 
-- CloudWatch Logs có đủ **218/218** khung giờ từ 21:05 ngày 14/12 tới 22:05 ngày 23/12, gồm **168/168** trong tuần đầu. Đếm khung giờ có ít nhất một sự kiện `run_completed` ở chế độ `hourly` từ phút 05 đến trước phút 10, đủ 34 điểm, không lỗi, ghi 68 tệp. Scheduler bật, Heartbeat ở `OK`. [Thời gian và số đếm](../../workshop/static/images/5-Workshop/runs-2026-12-23.json)
-- Đã sửa sai lệch giao diện ngày 21/12. Giữ bản sao bảy tệp cũ, cập nhật JS/CSS rồi làm mới cache. Hai HTML và bảy JS/CSS từ CloudFront đều trả 200, khớp `3dfdf47` sau chuẩn hóa CRLF và dùng `max-age=60`. Snapshot 22:05:44 có đủ 34 mã, 0 điểm cũ. [Đối chiếu và SHA-256](../../workshop/static/images/5-Workshop/ui-proof-2026-12-23.json)
-- Hai phép thử HTTPS ẩn danh với web bucket và data bucket đều trả 403. [Kết quả S3 và Athena](../../workshop/static/images/5-Workshop/athena-2026-12-23.json)
+- CloudWatch Logs có đủ **218/218** khung giờ từ 21:05 ngày 14/12 tới 22:05 ngày 23/12, gồm **168/168** trong tuần đầu. Đếm khung giờ có ít nhất một sự kiện `run_completed` ở chế độ `hourly` từ phút 05 đến trước phút 10, đủ 34 điểm, không lỗi, ghi 68 tệp. Scheduler bật, Heartbeat ở `OK`. [Thời gian và số đếm](phase-6-7-evidence/runs-2026-12-23.json)
+- Đã sửa sai lệch giao diện ngày 21/12. Giữ bản sao bảy tệp cũ, cập nhật JS/CSS rồi làm mới cache. Hai HTML và bảy JS/CSS từ CloudFront đều trả 200, khớp `3dfdf47` sau chuẩn hóa CRLF và dùng `max-age=60`. Snapshot 22:05:44 có đủ 34 mã, 0 điểm cũ. [Đối chiếu và SHA-256](phase-6-7-evidence/ui-proof-2026-12-23.json)
+- Hai phép thử HTTPS ẩn danh với web bucket và data bucket đều trả 403. [Kết quả S3 và Athena](phase-6-7-evidence/athena-2026-12-23.json)
 - Cost Explorer ghi nhận 0,06514 USD trước credits cho bảy ngày UTC trọn vẹn trên toàn tài khoản. [Phạm vi và giới hạn so sánh](COST.md#đối-chiếu-ngày-23122026)

@@ -66,4 +66,4 @@ AWS Cost Explorer ghi nhận **0,06514 USD** tiền sử dụng toàn tài kho�
 
 Dự toán 7,19 USD cho 30 ngày tương đương khoảng 1,68 USD nếu phân bổ đều cho 7 ngày. Dự toán dùng giá niêm yết cho một stack, gồm lần nạp lịch sử và tải giả định. Số đo gộp mọi dịch vụ và Region của tài khoản, bao gồm hoạt động QA trong kỳ và không tính ngày nạp ban đầu. Chưa đủ dữ liệu để phân bổ cho từng stack hay suy ra mức tiết kiệm. AWS Budgets ngày 23/12 ghi nhận 0,184 USD lũy kế tháng trước credits và thuế trên ngân sách 10 USD.
 
-[Cost Explorer và Budget đã lọc](../../workshop/static/images/5-Workshop/billing-2026-12-23.json) · [Bảng từng ngày](../../workshop/static/images/5-Workshop/5.7-Cost-and-security/billing.png)
+[Cost Explorer và Budget đã lọc](phase-6-7-evidence/billing-2026-12-23.json) · [Bảng từng ngày](phase-6-7-evidence/billing-daily.png)
