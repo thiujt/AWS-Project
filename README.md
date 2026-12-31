@@ -2,7 +2,7 @@
 
 Pipeline serverless thu thập chỉ số chất lượng không khí (dữ liệu mô hình CAMS qua Open-Meteo) mỗi giờ cho 34 điểm đại diện của 34 tỉnh, thành Việt Nam. Dữ liệu lưu trên S3, truy vấn bằng Athena và hiển thị trên một dashboard công khai qua CloudFront. CloudWatch và SNS lo giám sát và gửi email cảnh báo.
 
-[Dashboard](https://d24mmvmp0on6hb.cloudfront.net/) · [Báo cáo Workshop VI/EN](https://thiujt.github.io/FCAJ-Workshop/) · [Video demo](https://drive.google.com/file/d/1bhYf30gYSYFySSt0-tzGt7GnEa_jGYs8/view)
+[Dashboard](https://d24mmvmp0on6hb.cloudfront.net/)· [Video demo](https://drive.google.com/file/d/1bhYf30gYSYFySSt0-tzGt7GnEa_jGYs8/view)
 
 ![Kiến trúc](air-quality-pipeline/docs/architecture.png)
 
